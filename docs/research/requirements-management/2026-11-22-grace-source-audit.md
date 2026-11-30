@@ -46,26 +46,26 @@ grace lint (current / baseline / target / final), optional run-commands
 
 ### G03. Проверяемая структура, реальный запуск и пользовательский intent — разные гарантии
 
-- [evaluateMustVerify](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/assertions.ts#L336-L345) **проверяет наличие** записи V-M-* в verification projection. Он **не запускает тест**.
-- [validateModuleVerificationCoverage](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/projections.ts#L397-L415) требует V-M-* для каждого M-* и обнаруживает ссылки на отсутствующие модули.
-- [evaluateMustPassCommand](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/assertions.ts#L347-L376) анализирует actual command results, timeout/exit code и требует явного включения runCommands.
+- [evaluateMustVerify](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/assertions.ts#L336-L345) **проверяет наличие** записи V-M-* в verification projection. Он **не запускает тест**.
+- [validateModuleVerificationCoverage](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/projections.ts#L397-L415) требует V-M-* для каждого M-* и обнаруживает ссылки на отсутствующие модули.
+- [evaluateMustPassCommand](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/assertions.ts#L347-L376) анализирует actual command results, timeout/exit code и требует явного включения runCommands.
 - [validateAssertions](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/lint/core.ts#L139-L229) различает current active baselines, selected baseline, selected target и final, где проверяется selected target плюс другие approved baselines. Архивные планы не переоцениваются семантически как текущий контракт.
-- [runDeclaredCommands](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/command-runner.ts#L76-L196): последовательные команды, fail-fast, логи, метаданные, таймауты.
+- [runDeclaredCommands](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/command-runner.ts#L76-L196): последовательные команды, fail-fast, логи, метаданные, таймауты.
 - **Вывод:** coverage record ≠ успешный запуск команды ≠ доказательство, что принятый критерий верно выражает исходное пожелание пользователя.
 
 ### G04. Жизненный цикл изменений и происхождение evidence
 
-- [types.ts](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/types.ts#L27-L39) определяет draft/approved и applied/rejected/cancelled/superseded; [grammar.ts](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/grammar.ts#L325-L345) требует ссылку на replacement у superseded.
-- [readVcsIdentity](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/run-log-store.ts#L112-L140) собирает HEAD, branch, dirty, а [command-runner](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/command-runner.ts#L104-L129) связывает их с командным запуском и PID в meta.json.
-- [pruneRuns](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/run-log-store.ts#L186-L230) сохраняет при ротации самый свежий успешный запуск каждого change.
+- [types.ts](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/types.ts#L27-L39) определяет draft/approved и applied/rejected/cancelled/superseded; [grammar.ts](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/grammar.ts#L325-L345) требует ссылку на replacement у superseded.
+- [readVcsIdentity](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/run-log-store.ts#L112-L140) собирает HEAD, branch, dirty, а [command-runner](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/command-runner.ts#L104-L129) связывает их с командным запуском и PID в meta.json.
+- [pruneRuns](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace4/run-log-store.ts#L186-L230) сохраняет при ротации самый свежий успешный запуск каждого change.
 - **Граница:** наличие идентификатора HEAD и dirty-флага не означает криптографической идентификации всех байтов незакоммиченного дерева. Архив change bundles не демонстрирует автоматически историю каждой промежуточной редакции draft.
 
 ### G05. Фактический механизм drift и пределы наблюдаемости
 
-- [collectObservedDrift](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace-status.ts#L361-L395) использует git status --porcelain, делит изменённые файлы на объясняемые approved scope и необъяснённые.
-- [collectApprovedContractDrift](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace-status.ts#L475-L482) отслеживает незакоммиченные изменения tracked approved spec.xml/plan.xml и помечает approved-contract-drift; [chooseNextAction](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace-status.ts#L167-L176) предлагает hard stop.
+- [collectObservedDrift](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace-status.ts#L361-L395) использует git status --porcelain, делит изменённые файлы на объясняемые approved scope и необъяснённые.
+- [collectApprovedContractDrift](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace-status.ts#L475-L482) отслеживает незакоммиченные изменения tracked approved spec.xml/plan.xml и помечает approved-contract-drift; [chooseNextAction](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/src/grace-status.ts#L167-L176) предлагает hard stop.
 - **Граница:** это контроль наблюдаемого worktree, а не доказательство неизменности любых ранее закоммиченных утверждённых редакций без внешней политики.
-- [grace-refresh](https://github.com/osovv/grace-marketplace/blob/70f5ec4305bb2cc6ed82dea9470a3b810603874b/skills/grace/grace-refresh/SKILL.md) предписывает оформлять reconciliations новым change, не переписывая молча текущие документы.
+- [grace-refresh](../../../sources/repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/skills/grace/grace-refresh/SKILL.md) предписывает оформлять reconciliations новым change, не переписывая молча текущие документы.
 
 ## 3. Кандидаты для универсального каталога
 

@@ -6,7 +6,7 @@
 
 | Источник | Ревизия исследования | Право копирования | Статус |
 | --- | --- | --- | --- |
-| [GRACE Marketplace](https://github.com/osovv/grace-marketplace) | 70f5ec4305bb2cc6ed82dea9470a3b810603874b | MIT, LICENSE прочитан в этой ревизии | Частично сохранён: [снимок цитируемых файлов](repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/README.source.md); 8 файлов и лицензия, остаток ссылок требует архивирования |
+| [GRACE Marketplace](https://github.com/osovv/grace-marketplace) | 70f5ec4305bb2cc6ed82dea9470a3b810603874b | MIT, LICENSE прочитан в этой ревизии | Частично сохранён: [снимок цитируемых файлов](repositories/osovv/grace-marketplace/70f5ec4305bb2cc6ed82dea9470a3b810603874b/README.source.md); 15 файлов и лицензия; все закреплённые ссылки технического аудита локализованы, исторические незакреплённые ссылки отдельно |
 | [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 0c737dc1b543249b38b0f4716816fcf493d894dd | MIT, LICENSE прочитан в этой ревизии | Частично сохранён: [снимок цитируемых файлов](repositories/Fission-AI/OpenSpec/0c737dc1b543249b38b0f4716816fcf493d894dd/README.source.md); 5 файлов, лицензия; справочная документация отдельно |
 | [Vector Grace](https://github.com/Osmosy/vector-grace) | 4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62 | В корне исследованной ревизии не найден LICENSE; разрешение на распространение не установлено | Не сохранён; [анализ кода](../docs/research/requirements-management/2026-12-01-vector-grace-registry-first-pass.md) сохраняет оригинальные ссылки |
 | [Architect First](https://github.com/styrumg/Architect-First-Article) | e8407e6067cdc5f70f81e906ca57f5d2556b4142 | Отдельно проверить право на код, примеры и статью | Не сохранён |
