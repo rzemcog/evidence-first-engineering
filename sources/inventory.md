@@ -1,0 +1,23 @@
+# Инвентаризация источников
+
+Дата начала ретроспективного архивирования: 2026-12-01. Репозиторий EFE публичный. Статус «не сохранён» означает, что исходный материал пока недоступен локально; наличие внешней ссылки не устраняет этот пробел.
+
+## Исследованные репозитории
+
+| Источник | Ревизия исследования | Право копирования | Статус |
+| --- | --- | --- | --- |
+| [GRACE Marketplace](https://github.com/osovv/grace-marketplace) | 70f5ec4305bb2cc6ed82dea9470a3b810603874b | MIT, LICENSE прочитан в этой ревизии | Не сохранён; запланировано архивирование непосредственно цитируемых файлов |
+| [OpenSpec](https://github.com/Fission-AI/OpenSpec) | 0c737dc1b543249b38b0f4716816fcf493d894dd | MIT, LICENSE прочитан в этой ревизии | Не сохранён; запланировано архивирование непосредственно цитируемых файлов |
+| [Vector Grace](https://github.com/Osmosy/vector-grace) | 4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62 | В корне исследованной ревизии не найден LICENSE; разрешение на распространение не установлено | Не сохранён; [анализ кода](../docs/research/requirements-management/2026-12-01-vector-grace-registry-first-pass.md) сохраняет оригинальные ссылки |
+| [Architect First](https://github.com/styrumg/Architect-First-Article) | e8407e6067cdc5f70f81e906ca57f5d2556b4142 | Отдельно проверить право на код, примеры и статью | Не сохранён |
+| [idea-generator-2](https://github.com/fltman/idea-generator-2) | f3f29b443db6e1db916af03c7b49942cacd681d8 | MIT указан в исследовании; требуется проверка LICENSE | Не сохранён |
+
+## Публикации и документация
+
+- [TurboProject](https://t.me/s/turboproject), [пост 5424](https://t.me/turboproject/5424), [5425](https://t.me/turboproject/5425), [статья автора](https://vk.com/@turboplanner-grace-freimvork-sozdaniya-koda-llm-v-bolshih-kontekstah-s-uc), [зеркало](https://tgchannels.org/channel/turboproject?first=-60&lang=all&size=30&start=5441): не сохранены; право на воспроизведение не установлено, текст статьи VK ранее недоступен. См. [проверку происхождения](../docs/research/requirements-management/2026-12-01-grace-provenance.md).
+- Документация Spec Kit, OpenSpec, Kiro, Doorstop, Eclipse TSF, Cucumber, Lean, NASA Systems Engineering, NASA assurance cases, Structurizr, ArchUnit, OPA, TLA+, Vibe PPM: внешние ссылки находятся в [реестре кандидатов](../docs/reuse-candidates.md), [первом сравнении](../docs/research/requirements-management/2026-11-12-comparison.md) и [Architect First](../docs/research/architecture/2026-11-22-architect-first.md). Не сохранены; требуется разделить справочные ссылки и доказательные основания, проверить лицензии и точные исторические версии.
+- Научные статьи и стандарты из предыдущих обсуждений: полный перечень и доступность исходных файлов ещё не установлены. Не считать сохранёнными.
+
+## Пользовательские материалы
+
+[Инвентарь обнаруженных вложений](user-materials/README.md). Публичные копии не созданы.
