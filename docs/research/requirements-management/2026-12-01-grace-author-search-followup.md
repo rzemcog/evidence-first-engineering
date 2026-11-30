@@ -1,6 +1,6 @@
 # GRACE: дополнительный поиск авторского проекта и Vector Grace
 
-Дата: 2026-12-01. Продолжение [проверки происхождения](2026-12-01-grace-provenance.md). Статус: исследовательские находки, не утверждённые требования.
+Дата: 2026-12-01. Дополнительные результаты [проверки происхождения](2026-12-01-grace-provenance.md). Статус: исследовательские находки, не утверждённые требования.
 
 ## Поиск оригинальной реализации
 
@@ -19,4 +19,4 @@
 - [registry](https://github.com/Osmosy/vector-grace/tree/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry): README описывает parse, coverage, drift, replay, measure, привязку к байтовым спанам, пример mini и 35 тестов. Исходный код и результаты тестов в этой проверке не аудировались.
 - [EBT](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/references/ebt-evidence-based-testing.md), [семантические инварианты](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/references/semantic-invariants-soft-logic.md), [журналы и evidence](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/references/grace-tests-as-logs-and-evidence.md), [experiments](https://github.com/Osmosy/vector-grace/tree/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/experiments): обнаружены в README; требуют самостоятельной проверки.
 
-Рекомендация для исследования: рассматривать отдельно авторскую методологию, GRACE Marketplace и Vector Grace. Vector Grace особенно релевантен поздним публикациям EBT/LDD и RFC, но каноничность не установлена. Выбор композиции не сделан. Не приписывать заявленные возможности авторскому проекту и не считать README доказательством выполнения проверок.
+Объекты исследования: авторская методология, GRACE Marketplace и Vector Grace рассматриваются раздельно. Vector Grace особенно релевантен поздним публикациям EBT/LDD и RFC, но каноничность не установлена. Выбор композиции не сделан. Не приписывать заявленные возможности авторскому проекту и не считать README доказательством выполнения проверок.
