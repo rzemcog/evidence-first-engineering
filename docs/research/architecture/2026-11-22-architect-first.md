@@ -29,7 +29,7 @@
 
 ### Decision memory / authority
 
-[Decision memory](https://github.com/styrumg/Architect-First-Article/blob/main/examples/reference-run/03-decision-memory.jsonl) фиксирует `decision/value/authority/status/after` и обоснования; например, `5 per minute` и ack/delivery выбран агентом по умолчанию, а gateway idempotency contract — автором примера. Это полезная provenance-запись, но **нельзя автоматически считать agent defaults утверждёнными пользовательскими требованиями**. Наша D-010 требует отдельного принятия новых/изменённых нормативных требований.
+[Decision memory](https://github.com/styrumg/Architect-First-Article/blob/main/examples/reference-run/03-decision-memory.jsonl) фиксирует `decision/value/authority/status/after` и обоснования; например, `5 per minute` и ack/delivery выбран агентом по умолчанию, а gateway idempotency contract — автором примера. Это полезная provenance-запись, но **нельзя автоматически считать agent defaults утверждёнными пользовательскими требованиями**. D-010 требует отдельного принятия новых/изменённых нормативных требований.
 
 ### FAM / Gate 2 (Formal Architecture)
 
