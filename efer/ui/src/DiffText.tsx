@@ -77,7 +77,7 @@ function alignChangedLines(before: string[], after: string[]): Edit[] {
   return result
 }
 
-export function DiffText({ before, after }: { before: string; after: string }) {
+export function DiffText({ before, after, beforeLabel = 'Было', afterLabel = 'Стало' }: { before: string; after: string; beforeLabel?: string; afterLabel?: string }) {
   const rows: { before: ReactNode; after: ReactNode }[] = []
   let removed: string[] = [], added: string[] = []
   function flush() {
@@ -96,5 +96,5 @@ export function DiffText({ before, after }: { before: string; after: string }) {
     else if (edit.after !== undefined) added.push(edit.after)
   }
   flush()
-  return <div className="ir-diff"><strong>Было</strong><strong>Стало</strong>{rows.map((row, i) => <div className="ir-diff-row" key={i}><div className="ir-diff-before">{row.before}</div><div className="ir-diff-after">{row.after}</div></div>)}</div>
+  return <div className="ir-diff"><strong>{beforeLabel}</strong><strong>{afterLabel}</strong>{rows.map((row, i) => <div className="ir-diff-row" key={i}><div className="ir-diff-before">{row.before}</div><div className="ir-diff-after">{row.after}</div></div>)}</div>
 }
