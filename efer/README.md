@@ -23,7 +23,7 @@ docker volume create efer-data-local
 docker compose up -d --build --wait
 ```
 
-Open http://127.0.0.1:8000/docs for the API schema. Use the same volume and passwords on subsequent starts. Update the development stack with `docker compose up -d --build --wait`. Database initialization runs once for an empty volume. Recreating containers with `docker compose down` followed by `docker compose up -d --wait` preserves data. The volume is independent of the source tree. No schema migration mechanism is provided yet.
+Open http://127.0.0.1:8000/ui/ for the read-only project registry interface and http://127.0.0.1:8000/docs for the API schema. The UI supports project selection, entity filters, exact revision links, history and side-by-side revision comparison. Use the same volume and passwords on subsequent starts. Update the development stack with `docker compose up -d --build --wait`. Database initialization runs once for an empty volume. Recreating containers with `docker compose down` followed by `docker compose up -d --wait` preserves data. The volume is independent of the source tree. No schema migration mechanism is provided yet.
 
 ## API
 
@@ -34,6 +34,7 @@ Open http://127.0.0.1:8000/docs for the API schema. Use the same volume and pass
 | POST / GET | /projects/{project_id}/entities | Create / list project entities |
 | GET | /projects/{project_id}/entities/{entity_id} | Latest and approved revisions |
 | POST | /projects/{project_id}/entities/{entity_id}/revisions | Append revision with exact base_rev |
+| GET | /projects/{project_id}/entities/{entity_id}/revisions | Ordered revision summaries and digests |
 | GET | /projects/{project_id}/entities/{entity_id}/revisions/{rev} | Immutable historical revision |
 | POST | /projects/{project_id}/entities/{entity_id}/approvals | Record exact revision and digest approval |
 | GET | /projects/{project_id}/check | Read-only integrity and potential term impacts |

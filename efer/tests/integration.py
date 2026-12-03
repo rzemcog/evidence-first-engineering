@@ -90,6 +90,7 @@ def initial():
     assert len(call(f"/projects/{b}/entities")) == 1
     call(f"/projects/{a}/entities/{foreign_id}", expected=404)
     call(f"/projects/{a}/entities/{foreign_id}/revisions/1", expected=404)
+    call(f"/projects/{a}/entities/{foreign_id}/revisions", expected=404)
     call(f"/projects/{a}/entities/{foreign_id}/revisions", {
         "base_rev": 1, "content": {}, "provenance": {}}, 404)
     entity(a, "intent", "cross project", [link(foreign, "forbidden")], 409)
@@ -108,6 +109,12 @@ def initial():
     assert view["approved"]["normative_status"] == "candidate"
     assert view["latest"]["normative_status"] == "candidate"
     assert call(f"/projects/{a}/entities/{req_id}/revisions/1") == req
+    assert call(f"/projects/{a}/entities/{req_id}/revisions") == [
+        {key: record[key] for key in ("rev", "digest", "normative_status")}
+        for record in (req, draft)
+    ]
+    summary = next(item for item in call(f"/projects/{a}/entities") if item["id"] == req_id)
+    assert (summary["head_rev"], summary["approved_rev"], summary["normative_status"]) == (2, 1, "candidate")
     check = call(f"/projects/{a}/check")
     assert check["integrity"] == "pass", check
     assert not any(item["code"].startswith("approval_") or item["code"] == "broken_approval"

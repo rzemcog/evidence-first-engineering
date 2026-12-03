@@ -3,11 +3,13 @@
 import hashlib
 import json
 from contextlib import contextmanager
+from pathlib import Path
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import FastAPI, HTTPException
+from fastapi.staticfiles import StaticFiles
 from psycopg import errors
 from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
@@ -205,7 +207,9 @@ def list_entities(project_id: UUID):
         return conn.execute(
             """SELECT e.id,e.kind,e.head_rev,
                 (SELECT max(a.rev) FROM approvals a WHERE a.project_id=e.project_id
-                AND a.entity_id=e.id) AS approved_rev
+                AND a.entity_id=e.id) AS approved_rev,
+                (SELECT r.payload::jsonb->>'normative_status' FROM revisions r
+                 WHERE (r.project_id,r.entity_id,r.rev)=(e.project_id,e.id,e.head_rev)) AS normative_status
             FROM entities e WHERE e.project_id=%s ORDER BY e.id""", (project_id,)
         ).fetchall()
 
@@ -226,6 +230,17 @@ def get_entity(project_id: UUID, entity_id: UUID):
             "approved": approved,
             "approval": approval,
         }
+
+
+@app.get("/projects/{project_id}/entities/{entity_id}/revisions")
+def list_revisions(project_id: UUID, entity_id: UUID):
+    with transaction(project_id, readonly=True) as conn:
+        read_entity(conn, project_id, entity_id)
+        return conn.execute(
+            """SELECT rev,digest,payload::jsonb->>'normative_status' AS normative_status
+            FROM revisions WHERE project_id=%s AND entity_id=%s ORDER BY rev""",
+            (project_id, entity_id),
+        ).fetchall()
 
 
 @app.get("/projects/{project_id}/entities/{entity_id}/revisions/{rev}")
@@ -343,3 +358,8 @@ def check(project_id: UUID):
             findings.extend({"code": code, "entity_id": key[0], "rev": key[1]} for code in codes)
         return {"integrity": "pass" if not findings else "fail", "findings": findings,
                 "term_impacts": impacts, "revisions_checked": len(revisions)}
+
+
+ui_dist = Path(__file__).parent / "ui-dist"
+if ui_dist.is_dir():
+    app.mount("/ui", StaticFiles(directory=ui_dist, html=True), name="ui")
