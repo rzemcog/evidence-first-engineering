@@ -1,0 +1,131 @@
+CREATE TABLE projects (
+    id uuid PRIMARY KEY,
+    name text NOT NULL CHECK (length(name) BETWEEN 1 AND 200)
+);
+CREATE TABLE entities (
+    project_id uuid NOT NULL REFERENCES projects(id),
+    id uuid NOT NULL,
+    kind text NOT NULL CHECK (kind IN (
+        'source','intent','term','requirement','evidence_ref',
+        'check_action','check_result','evidence'
+    )),
+    head_rev integer NOT NULL DEFAULT 0 CHECK (head_rev >= 0),
+    PRIMARY KEY (project_id, id)
+);
+CREATE TABLE revisions (
+    project_id uuid NOT NULL,
+    entity_id uuid NOT NULL,
+    rev integer NOT NULL CHECK (rev > 0),
+    payload text NOT NULL,
+    digest text NOT NULL CHECK (digest ~ '^[0-9a-f]{64}$'),
+    PRIMARY KEY (project_id, entity_id, rev),
+    UNIQUE (project_id, entity_id, rev, digest),
+    FOREIGN KEY (project_id, entity_id) REFERENCES entities(project_id, id)
+);
+CREATE TABLE revision_links (
+    project_id uuid NOT NULL,
+    from_id uuid NOT NULL,
+    from_rev integer NOT NULL,
+    to_id uuid NOT NULL,
+    to_rev integer NOT NULL,
+    rel_type text NOT NULL CHECK (length(rel_type) BETWEEN 1 AND 100),
+    PRIMARY KEY (project_id, from_id, from_rev, to_id, to_rev, rel_type),
+    FOREIGN KEY (project_id, from_id, from_rev)
+        REFERENCES revisions(project_id, entity_id, rev),
+    FOREIGN KEY (project_id, to_id, to_rev)
+        REFERENCES revisions(project_id, entity_id, rev)
+);
+CREATE TABLE approvals (
+    project_id uuid NOT NULL,
+    entity_id uuid NOT NULL,
+    rev integer NOT NULL,
+    digest text NOT NULL,
+    asserted_by text NOT NULL CHECK (length(asserted_by) BETWEEN 1 AND 200),
+    PRIMARY KEY (project_id, entity_id, rev),
+    FOREIGN KEY (project_id, entity_id, rev, digest)
+        REFERENCES revisions(project_id, entity_id, rev, digest)
+);
+-- The API role cannot mutate revisions, links or approvals after creation.
+CREATE FUNCTION require_unpublished_link() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF NOT EXISTS (
+        SELECT 1 FROM entities
+        WHERE project_id = NEW.project_id AND id = NEW.from_id
+        AND head_rev = NEW.from_rev - 1
+    ) THEN
+        RAISE EXCEPTION 'links can only be inserted for an unpublished next revision';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER unpublished_link BEFORE INSERT ON revision_links
+FOR EACH ROW EXECUTE FUNCTION require_unpublished_link();
+
+-- Publish only consecutive revisions; the API performs both steps atomically.
+CREATE FUNCTION require_next_revision() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE head integer;
+BEGIN
+    SELECT head_rev INTO head FROM entities
+    WHERE project_id=NEW.project_id AND id=NEW.entity_id FOR UPDATE;
+    IF head IS NULL OR NEW.rev <> head + 1 THEN
+        RAISE EXCEPTION 'revision must follow the current head';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER next_revision BEFORE INSERT ON revisions
+FOR EACH ROW EXECUTE FUNCTION require_next_revision();
+
+CREATE FUNCTION require_head_transition() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN
+    IF TG_OP = 'INSERT' THEN
+        IF NEW.head_rev <> 0 THEN
+            RAISE EXCEPTION 'new entity must start at revision zero';
+        END IF;
+    ELSIF NEW.head_rev <> OLD.head_rev + 1 OR NOT EXISTS (
+        SELECT 1 FROM revisions WHERE project_id=NEW.project_id
+        AND entity_id=NEW.id AND rev=NEW.head_rev
+    ) THEN
+        RAISE EXCEPTION 'head must advance to the next existing revision';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER head_transition BEFORE INSERT OR UPDATE OF head_rev ON entities
+FOR EACH ROW EXECUTE FUNCTION require_head_transition();
+
+CREATE FUNCTION require_current_approval() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE head integer;
+BEGIN
+    SELECT head_rev INTO head FROM entities
+    WHERE project_id=NEW.project_id AND id=NEW.entity_id FOR UPDATE;
+    IF head IS NULL OR NEW.rev <> head THEN
+        RAISE EXCEPTION 'approval must refer to the current revision';
+    END IF;
+    RETURN NEW;
+END;
+$$;
+CREATE TRIGGER current_approval BEFORE INSERT ON approvals
+FOR EACH ROW EXECUTE FUNCTION require_current_approval();
+
+-- Every operation on a project-owned table must set a transaction-local scope.
+DO $$
+DECLARE table_name text;
+BEGIN
+    FOREACH table_name IN ARRAY ARRAY['entities','revisions','revision_links','approvals']
+    LOOP
+        EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', table_name);
+        EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', table_name);
+        EXECUTE format(
+            'CREATE POLICY project_scope ON %I TO efer_app
+            USING (project_id = NULLIF(current_setting(''efer.project_id'', true), '''')::uuid)
+            WITH CHECK (project_id = NULLIF(current_setting(''efer.project_id'', true), '''')::uuid)',
+            table_name
+        );
+    END LOOP;
+END;
+$$;
+REVOKE CREATE ON SCHEMA public FROM PUBLIC;
+GRANT USAGE ON SCHEMA public TO efer_app;
+GRANT SELECT, INSERT ON projects, entities, revisions, revision_links, approvals TO efer_app;
+GRANT UPDATE (head_rev) ON entities TO efer_app;
