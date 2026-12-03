@@ -1,0 +1,184 @@
+"""Run in the API container, using only newly registered synthetic projects."""
+import concurrent.futures
+import json
+import sys
+import urllib.error
+import urllib.request
+from uuid import uuid4
+
+import psycopg
+from psycopg import errors
+
+BASE = "http://127.0.0.1:8000"
+
+
+def call(path, body=None, expected=200):
+    data = None if body is None else json.dumps(body).encode()
+    request = urllib.request.Request(BASE + path, data=data,
+                                    headers={"Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:
+            status, value = response.status, json.load(response)
+    except urllib.error.HTTPError as error:
+        status, value = error.code, json.load(error)
+    assert status == expected, (path, expected, status, value)
+    return value
+
+
+def new_project(name):
+    return call("/projects", {"name": name}, 201)["id"]
+
+
+def entity(pid, kind, text, links=None, expected=201, eid=None, normative_status=None):
+    body = {"kind": kind, "base_rev": 0, "content": {"text": text},
+            "provenance": {"synthetic": True}, "normative_status": normative_status,
+            "links": links or []}
+    if eid:
+        body["id"] = eid
+    return call(f"/projects/{pid}/entities", body, expected)
+
+
+def link(revision, rel_type):
+    return {"target_id": revision["entity_id"], "target_rev": revision["rev"],
+            "rel_type": rel_type}
+
+
+def revision(pid, eid, base, text, links=None, expected=201, normative_status=None):
+    return call(f"/projects/{pid}/entities/{eid}/revisions", {
+        "base_rev": base, "content": {"text": text},
+        "provenance": {"synthetic": True}, "normative_status": normative_status,
+        "links": links or []}, expected)
+
+
+def approve(pid, record, expected=201, digest=None):
+    return call(f"/projects/{pid}/entities/{record['entity_id']}/approvals", {
+        "rev": record["rev"], "digest": digest or record["digest"],
+        "asserted_by": "synthetic tester"}, expected)
+
+
+def sql_scope(conn, pid):
+    conn.execute("SELECT set_config('efer.project_id', %s, true)", (pid,))
+
+
+def expect_db_error(pid, sql, args, expected):
+    try:
+        with psycopg.connect() as conn:
+            sql_scope(conn, pid)
+            conn.execute(sql, args)
+    except expected:
+        return
+    raise AssertionError(f"database unexpectedly allowed: {sql}")
+
+
+def initial():
+    a, b = new_project("Synthetic A"), new_project("Synthetic B")
+    source = entity(a, "source", "synthetic source")
+    assert source["normative_status"] is None
+    intent = entity(a, "intent", "synthetic intent", [link(source, "derived_from")])
+    term = entity(a, "term", "term definition v1")
+    req = entity(a, "requirement", "synthetic requirement",
+                 [link(intent, "derived_from"), link(term, "uses_term")],
+                 normative_status="candidate")
+    evidence_ref = entity(a, "evidence_ref", "external synthetic digest")
+    action = entity(a, "check_action", "synthetic check", [link(req, "checks")])
+    result = entity(a, "check_result", "synthetic outcome", [link(action, "result_of")])
+    entity(a, "evidence", "synthetic evidence",
+           [link(result, "A_rel"), link(result, "a_rel"), link(evidence_ref, "references")])
+    foreign = entity(b, "source", "second project only")
+    req_id, foreign_id = req["entity_id"], foreign["entity_id"]
+    assert len(call(f"/projects/{a}/entities")) == 8
+    assert len(call(f"/projects/{b}/entities")) == 1
+    call(f"/projects/{a}/entities/{foreign_id}", expected=404)
+    call(f"/projects/{a}/entities/{foreign_id}/revisions/1", expected=404)
+    call(f"/projects/{a}/entities/{foreign_id}/revisions", {
+        "base_rev": 1, "content": {}, "provenance": {}}, 404)
+    entity(a, "intent", "cross project", [link(foreign, "forbidden")], 409)
+    entity(a, "intent", "broken link",
+           [{"target_id": str(uuid4()), "target_rev": 1, "rel_type": "missing"}], 409)
+    assert len(call(f"/projects/{a}/entities")) == 8
+
+    approve(a, req, 409, "0" * 64)
+    approve(a, req)
+    term2 = revision(a, term["entity_id"], 1, "term definition v2")
+    draft = revision(a, req_id, 1, "draft", [link(term, "uses_term")],
+                     normative_status="candidate")
+    view = call(f"/projects/{a}/entities/{req_id}")
+    assert view["approved"]["digest"] == req["digest"]
+    assert view["latest"]["digest"] == draft["digest"]
+    assert view["approved"]["normative_status"] == "candidate"
+    assert view["latest"]["normative_status"] == "candidate"
+    assert call(f"/projects/{a}/entities/{req_id}/revisions/1") == req
+    check = call(f"/projects/{a}/check")
+    assert check["integrity"] == "pass", check
+    assert not any(item["code"].startswith("approval_") or item["code"] == "broken_approval"
+                   for item in check["findings"])
+    assert any(i["entity_id"] == req_id and i["is_approved"]
+               and i["latest_term_rev"] == term2["rev"] for i in check["term_impacts"])
+    assert call(f"/projects/{a}/check") == check
+    approve(a, req, 409)
+
+    def contender(text):
+        path = f"/projects/{a}/entities/{req_id}/revisions"
+        body = {"base_rev": 2, "content": {"text": text}, "provenance": {}}
+        try:
+            return call(path, body, 201)["rev"]
+        except AssertionError as error:
+            info = error.args[0]
+            assert info[2] == 409 and info[3]["detail"]["code"] == "stale_base", info
+            return "stale"
+
+    with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+        results = list(pool.map(contender, ["concurrent A", "concurrent B"]))
+    assert sorted(map(str, results)) == ["3", "stale"], results
+    assert call(f"/projects/{a}/entities/{req_id}")["approved"]["rev"] == 1
+
+    with psycopg.connect() as conn:
+        assert conn.execute("SELECT count(*) FROM entities").fetchone()[0] == 0
+        sql_scope(conn, a)
+        assert conn.execute("SELECT count(*) FROM entities WHERE project_id=%s", (b,)).fetchone()[0] == 0
+        assert conn.execute("SELECT count(*) FROM entities").fetchone()[0] == 8
+    expect_db_error(a, "INSERT INTO entities(project_id,id,kind) VALUES(%s,%s,'source')",
+                    (b, str(uuid4())), errors.InsufficientPrivilege)
+    expect_db_error(a, "UPDATE revisions SET payload='tampered' WHERE entity_id=%s",
+                    (req_id,), errors.InsufficientPrivilege)
+    expect_db_error(a, "DELETE FROM revisions WHERE entity_id=%s",
+                    (req_id,), errors.InsufficientPrivilege)
+    expect_db_error(a, "INSERT INTO approvals(project_id,entity_id,rev,digest,asserted_by) VALUES(%s,%s,3,%s,'synthetic')",
+                    (a, req_id, "0" * 64), errors.ForeignKeyViolation)
+
+    # Prove the composite FK rejects a cross-project link within a new revision.
+    try:
+        with psycopg.connect() as conn:
+            sql_scope(conn, a)
+            conn.execute("INSERT INTO revisions(project_id,entity_id,rev,payload,digest) VALUES(%s,%s,4,'{}',%s)",
+                         (a, req_id, "0" * 64))
+            conn.execute("INSERT INTO revision_links VALUES(%s,%s,4,%s,1,'cross_project')",
+                         (a, req_id, foreign_id))
+    except errors.ForeignKeyViolation:
+        pass
+    else:
+        raise AssertionError("database accepted cross-project link")
+    assert call(f"/projects/{a}/entities/{req_id}")["latest"]["rev"] == 3
+    assert call(f"/projects/{a}/check")["integrity"] == "pass"
+    return {"a": a, "b": b, "req": req_id, "foreign": foreign_id, "digest": req["digest"]}
+
+
+def persistence(state):
+    a, b, req_id = state["a"], state["b"], state["req"]
+    projects = {p["id"] for p in call("/projects")}
+    assert {a, b} <= projects
+    view = call(f"/projects/{a}/entities/{req_id}")
+    assert view["latest"]["rev"] == 3
+    assert view["approved"]["rev"] == 1 and view["approved"]["digest"] == state["digest"]
+    assert len(call(f"/projects/{a}/entities")) == 8
+    assert len(call(f"/projects/{b}/entities")) == 1
+    call(f"/projects/{a}/entities/{state['foreign']}", expected=404)
+    assert call(f"/projects/{a}/check")["integrity"] == "pass"
+    print("PERSISTENCE_PASS")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "initial":
+        print(json.dumps(initial()))
+    else:
+        persistence(json.loads(sys.argv[2]))
