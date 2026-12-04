@@ -1,9 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { LayoutDashboard, List, Target, ClipboardList, Scale, FileText, BookOpen, Database, GitBranch, History, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react'
 import { Input } from './components/ui/input'
 import { PreferencesProvider, usePreferences } from './preferences'
 import { DiffText } from './DiffText'
+import { StructuredFields } from './StructuredFields'
 import './index.css'
 import './style.css'
 
@@ -69,24 +70,47 @@ function useRoute() {
   return { project: parts[0] || '', entity: parts[1] || '', rev: Number.isSafeInteger(revision) && revision > 0 ? revision : undefined, view }
 }
 
-// Every result is keyed by its full project and revision path. Abort obsolete reads.
+async function readJson<T>(path: string, signal: AbortSignal): Promise<T> {
+  const response = await fetch(path, { signal, headers: { Accept: 'application/json' } })
+  if (!response.ok) throw new Error('HTTP ' + response.status)
+  return await response.json() as T
+}
+function createProjectCache(project: string) {
+  const controller = new AbortController()
+  const entries = new Map<string, Promise<unknown>>()
+  const prefix = entityPath(project) + '/'
+  return {
+    read<T>(path: string): Promise<T> {
+      if (!path.startsWith(prefix)) return Promise.reject(new Error('Invalid project path'))
+      let entry = entries.get(path)
+      if (!entry) {
+        entry = readJson(path, controller.signal).catch(error => { entries.delete(path); throw error })
+        entries.set(path, entry)
+      }
+      return entry as Promise<T>
+    },
+    dispose() { controller.abort(); entries.clear() },
+  }
+}
+const ProjectCache = createContext<ReturnType<typeof createProjectCache> | null>(null)
+
+// Every result is keyed by its full project and revision path. Ignore obsolete consumers.
 function useResource<T>(path: string): Resource<T> {
+  const cache = useContext(ProjectCache)
   const [result, setResult] = useState<{ path: string; data: Resource<T> }>({ path, data: { state: 'loading' } })
   useEffect(() => {
     const controller = new AbortController()
     setResult({ path, data: { state: 'loading' } })
-    fetch(path, { signal: controller.signal, headers: { Accept: 'application/json' } })
-      .then(async response => {
-        if (!response.ok) throw new Error('HTTP ' + response.status)
-        return await response.json() as T
-      })
+    const shared = cache && /\/entities\/[^/]+(?:\/revisions(?:\/\d+)?)?$/.test(path)
+    const pending = shared ? cache.read<T>(path) : readJson<T>(path, controller.signal)
+    pending
       .then(value => {
         if (!controller.signal.aborted) setResult({ path, data: { state: 'ready', value } })
       }, error => {
         if (!controller.signal.aborted) setResult({ path, data: { state: 'error', error: error instanceof Error ? error.message : String(error) } })
       })
     return () => controller.abort()
-  }, [path])
+  }, [path, cache])
   return result.path === path ? result.data : { state: 'loading' }
 }
 function State<T>({ resource, children }: { resource: Resource<T>; children: (value: T) => ReactNode }) {
@@ -107,11 +131,6 @@ function titleOf(revision: Revision): string {
 }
 function JsonValue({ value }: { value: unknown }) {
   return <pre>{typeof value === 'string' && value !== '' ? value : JSON.stringify(value, null, 2)}</pre>
-}
-function ObjectFields({ value }: { value: Record<string, unknown> }) {
-  const { t } = usePreferences()
-  return Object.keys(value).length ? <dl className="fields">{Object.entries(value).map(([key, data]) =>
-    <div key={key}><dt>{key}</dt><dd><JsonValue value={data} /></dd></div>)}</dl> : <p className="muted">{t('Нет данных', 'No data')}</p>
 }
 function Settings() {
   const { t, language, theme, setLanguage, setTheme } = usePreferences()
@@ -148,6 +167,11 @@ function App() {
   </>
 }
 function ProjectWorkspace({ project, view, entity, rev }: { project: Project; view: View; entity: string; rev?: number }) {
+  const cache = useMemo(() => createProjectCache(project.id), [project.id])
+  useEffect(() => () => cache.dispose(), [cache])
+  return <ProjectCache.Provider value={cache}><ProjectContent project={project} view={view} entity={entity} rev={rev} /></ProjectCache.Provider>
+}
+function ProjectContent({ project, view, entity, rev }: { project: Project; view: View; entity: string; rev?: number }) {
   const { t } = usePreferences()
   const list = useResource<Entity[]>(entityPath(project.id))
   const section = sections.find(s => s.id === view)!
@@ -198,6 +222,7 @@ function CheckPanel({ project }: { project: string }) {
 type SearchResult = { items: Entity[]; incomplete: boolean }
 // The API list has no titles. Search titles only when a query is entered, with bounded parallel requests.
 function useSearch(project: string, candidates: Entity[], query: string, language: string) {
+  const cache = useContext(ProjectCache)
   const key = query.trim().toLowerCase()
   const [result, setResult] = useState<{ candidates: Entity[]; key: string; language: string; value: SearchResult } | null>(null)
   useEffect(() => {
@@ -212,9 +237,8 @@ function useSearch(project: string, candidates: Entity[], query: string, languag
           const item = candidates[next++]
           if ((item.id + ' ' + item.kind + ' ' + kindLabel(t, item.kind)).toLowerCase().includes(key)) { found.add(item.id); continue }
           try {
-            const response = await fetch(entityPath(project, item.id), { signal: controller.signal, headers: { Accept: 'application/json' } })
-            if (!response.ok) throw new Error('HTTP ' + response.status)
-            const detail = await response.json() as Detail
+            const path = entityPath(project, item.id)
+            const detail = await (cache ? cache.read<Detail>(path) : readJson<Detail>(path, controller.signal))
             if (titleOf(detail.latest).toLowerCase().includes(key)) found.add(item.id)
           } catch { if (!controller.signal.aborted) incomplete = true }
         }
@@ -223,7 +247,7 @@ function useSearch(project: string, candidates: Entity[], query: string, languag
       if (!controller.signal.aborted) setResult({ candidates, key, language, value: { items: candidates.filter(item => found.has(item.id)), incomplete } })
     }, 250)
     return () => { clearTimeout(timer); controller.abort() }
-  }, [project, candidates, key, language])
+  }, [project, candidates, key, language, cache])
   if (!key) return { items: candidates, incomplete: false }
   return result?.candidates === candidates && result.key === key && result.language === language ? result.value : null
 }
@@ -262,8 +286,8 @@ function EntityRow({ item, project, selected, view }: { item: Entity; project: s
   const title = detail.state === 'ready' ? titleOf(detail.value.latest) : ''
   return <a className={'entity ' + (selected ? 'selected' : '')} href={href(project, item.id, undefined, view)} aria-current={selected ? 'page' : undefined}>
     <div className="entity-meta"><span>{kindLabel(t,item.kind)}</span><span>v{item.head_rev}</span></div>
-    <div className="entity-title" title={title || item.id}>{title || kindLabel(t,item.kind)}</div>
-    <div className="entity-id" title={item.id}>{item.id}</div>
+    <div className="entity-title" title={title || item.id}>{title || (detail.state === 'loading' ? t('Загрузка названия…', 'Loading title…') : item.id)}</div>
+    {title && <div className="entity-id" title={item.id}>{item.id.length > 8 ? item.id.slice(0, 8) + '…' : item.id}</div>}
     <div className="badges"><Badge>{statusLabel(t,item.normative_status)}</Badge><Badge tone={item.approved_rev === null ? 'neutral' : 'approved'}>{item.approved_rev === null ? t('Без утверждения', 'Not approved') : t('Утверждена v', 'Approved v') + item.approved_rev}</Badge></div>
   </a>
 }
@@ -273,31 +297,42 @@ function EntityDetail({ project, entity, rev, view }: { project: string; entity:
   const detail = useResource<Detail>(path)
   const history = useResource<Summary[]>(path + '/revisions')
   return <State resource={detail}>{value => <>
-    <div className="detail-heading"><div><div className="eyebrow">{kindLabel(t,value.latest.kind)}</div><h1>{titleOf(value.latest) || kindLabel(t,value.latest.kind)}</h1><p className="muted entity-id">{entity}</p></div><Badge tone="neutral">{t('Последняя v', 'Latest v')}{value.latest.rev}</Badge></div>
+    <div className="detail-heading"><div><div className="eyebrow">{kindLabel(t,value.latest.kind)}</div><h1>{titleOf(value.latest) || entity}</h1></div><Badge tone="neutral">{t('Последняя v', 'Latest v')}{value.latest.rev}</Badge></div>
     <div className="status-grid"><div><small>{t('Последняя редакция', 'Latest revision')}</small><a href={href(project,entity,value.latest.rev,view)}>v{value.latest.rev}</a></div>
       <div><small>{t('Утверждённая редакция', 'Approved revision')}</small>{value.approved ? <a href={href(project,entity,value.approved.rev,view)}>v{value.approved.rev}</a> : <strong>{t('Отсутствует', 'None')}</strong>}</div>
       <div><small>{t('Статус последней редакции', 'Latest revision status')}</small><strong>{statusLabel(t,value.latest.normative_status)}</strong></div></div>
     {value.approval && <p className="muted">{t('Утверждение v', 'Approval v')}{value.approval.rev} · {t('заявлено', 'asserted by')}: {value.approval.asserted_by}</p>}
+    <RevisionCard project={project} entity={entity} rev={rev ?? value.latest.rev} latestRev={value.latest.rev} />
     <section className="card"><h2>{t('Редакции', 'Revisions')}</h2><State resource={history}>{items => <div className="history">{items.map(item => <a key={item.rev} className={(rev ?? value.latest.rev) === item.rev ? 'active' : ''} href={href(project,entity,item.rev,view)}>
-      <strong>v{item.rev}</strong><span>{statusLabel(t,item.normative_status)}</span><code>{item.digest.slice(0,12)}</code>
+      <strong>v{item.rev}</strong><span>{statusLabel(t,item.normative_status)}</span>
       {item.rev === value.latest.rev && <Badge>{t('Последняя', 'Latest')}</Badge>}{item.rev === value.approved?.rev && <Badge tone="approved">{t('Утверждена', 'Approved')}</Badge>}
     </a>)}{!items.length && <p>{t('Нет редакций', 'No revisions')}</p>}</div>}</State></section>
-    <RevisionCard project={project} entity={entity} rev={rev ?? value.latest.rev} />
     <State resource={history}>{items => items.length > 1 ? <Compare key={entity + '/' + items.length} path={path} revisions={items} /> : null}</State>
   </>}</State>
 }
-function RevisionCard({ project, entity, rev }: { project: string; entity: string; rev: number }) {
+function RevisionCard({ project, entity, rev, latestRev }: { project: string; entity: string; rev: number; latestRev: number }) {
   const { t } = usePreferences()
   const result = useResource<Revision>(entityPath(project, entity) + '/revisions/' + rev)
   return <State resource={result}>{value => <section className="card">
-    <h2>{t('Редакция', 'Revision')} v{value.rev}</h2><div className="badges"><Badge>{t('Нормативный статус', 'Normative status')}: {statusLabel(t,value.normative_status)}</Badge><Badge>{t('Базовая', 'Base revision')}: {value.base_rev || t('нет', 'none')}</Badge></div>
-    <p className="digest">SHA-256: <code>{value.digest}</code></p>
-    <h3>{t('Содержимое', 'Content')}</h3><ObjectFields value={value.content} />
-    <h3>{t('Происхождение', 'Provenance')}</h3><ObjectFields value={value.provenance} />
-    <h3>{t('Связи с точными редакциями', 'Revision-pinned links')}</h3>{value.links.length ? <div className="links">{value.links.map(link => <a key={JSON.stringify(link)} href={href(project,link.target_id,link.target_rev,'traceability')}>
-      <strong>{link.rel_type}</strong><span>v{link.target_rev}</span><code>{link.target_id}</code>
-    </a>)}</div> : <p className="muted">{t('Нет связей', 'No links')}</p>}
+    <h2>{t('Редакция', 'Revision')} v{value.rev}{value.rev !== latestRev && titleOf(value) ? ': ' + titleOf(value) : ''}</h2><div className="badges"><Badge>{t('Нормативный статус', 'Normative status')}: {statusLabel(t,value.normative_status)}</Badge></div>
+    <h3>{t('Содержимое', 'Content')}</h3><StructuredFields value={value.content} />
+    <h3>{t('Связи с точными редакциями', 'Revision-pinned links')}</h3>{value.links.length ? <div className="links">{value.links.map(link => <RevisionLink key={JSON.stringify(link)} project={project} link={link} />)}</div> : <p className="muted">{t('Нет связей', 'No links')}</p>}
+    <details className="technical"><summary>{t('Технические данные и целостность', 'Technical data & integrity')}</summary>
+      <dl className="fields"><div><dt>UUID</dt><dd><code>{value.entity_id}</code></dd></div><div><dt>SHA-256</dt><dd><code>{value.digest}</code></dd></div><div><dt>base_rev</dt><dd>{value.base_rev}</dd></div></dl>
+      <h3>{t('Происхождение', 'Provenance')}</h3><JsonValue value={value.provenance} />
+      <h3>JSON</h3><JsonValue value={value} />
+    </details>
   </section>}</State>
+}
+function RevisionLink({ project, link }: { project: string; link: Link }) {
+  const { t } = usePreferences()
+  const result = useResource<Revision>(entityPath(project, link.target_id) + '/revisions/' + link.target_rev)
+  const title = result.state === 'ready' ? titleOf(result.value) : ''
+  return <a href={href(project, link.target_id, link.target_rev, 'traceability')}>
+    <strong>{title || (result.state === 'loading' ? t('Загрузка названия…', 'Loading title…') : link.target_id)}</strong><span>v{link.target_rev}</span>
+    <span className="link-type">{link.rel_type}{result.state === 'error' && ' · ' + t('Название недоступно', 'Title unavailable')}</span>
+    {title && <code title={link.target_id}>{link.target_id}</code>}
+  </a>
 }
 function Compare({ path, revisions }: { path: string; revisions: Summary[] }) {
   const { t } = usePreferences()
@@ -305,12 +340,12 @@ function Compare({ path, revisions }: { path: string; revisions: Summary[] }) {
   const [after, setAfter] = useState(revisions[revisions.length-1].rev)
   const left = useResource<Revision>(path + '/revisions/' + before)
   const right = useResource<Revision>(path + '/revisions/' + after)
-  const options = revisions.map(r => <option key={r.rev} value={r.rev}>v{r.rev} · {r.digest.slice(0,12)}</option>)
-  return <section className="card"><h2>{t('Сравнение редакций', 'Compare revisions')}</h2><div className="compare-select">
+  const options = revisions.map(r => <option key={r.rev} value={r.rev}>v{r.rev} · {statusLabel(t,r.normative_status)}</option>)
+  return <details className="card comparison"><summary>{t('Сравнение редакций', 'Compare revisions')}</summary><div className="compare-select">
     <label>{t('Было', 'Before')}<select value={before} onChange={e => setBefore(Number(e.target.value))}>{options}</select></label>
     <label>{t('Стало', 'After')}<select value={after} onChange={e => setAfter(Number(e.target.value))}>{options}</select></label></div>
     <State resource={left}>{a => <State resource={right}>{b => <RevisionComparison before={a} after={b} />}</State>}</State>
-  </section>
+  </details>
 }
 function RevisionComparison({ before, after }: { before: Revision; after: Revision }) {
   const { t } = usePreferences()

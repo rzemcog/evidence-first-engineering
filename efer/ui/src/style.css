@@ -126,6 +126,24 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .fields>div:last-child { border-bottom: 0 }
 .fields dt { font-size: .8rem; color: var(--subtle); font-weight: 650; margin-bottom: 4px }
 .fields dd { margin: 0 }
+.structured-fields { overflow-wrap: anywhere }
+.structured-fields dt { font-size: .85rem; margin-bottom: 6px }
+.structured-fields .structured-fields { border-left: 2px solid var(--line); padding-left: 12px }
+.content-text { max-width: 72ch; white-space: pre-wrap; line-height: 1.65 }
+.content-list,.content-cards { margin: 5px 0; padding-left: 1.35rem; list-style: revert }
+.content-list>li,.content-cards>li { margin: 6px 0; padding-left: 2px }
+.content-cards>li { border: 1px solid var(--line); border-radius: 6px; padding: 8px 12px }
+.content-table-scroll { max-width: 100%; overflow-x: auto }
+.content-table { width: 100%; border-collapse: collapse; text-align: left; font-size: .9rem }
+.content-table th,.content-table td { border: 1px solid var(--line); padding: 8px; vertical-align: top; min-width: 80px }
+.content-table th { background: var(--raised); font-weight: 650 }
+.technical { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 12px; overflow-wrap: anywhere }
+.technical summary { cursor: pointer; color: var(--subtle); font-weight: 600 }
+.technical[open] summary { margin-bottom: 10px }
+.comparison>summary { cursor: pointer; font-weight: 650 }
+.comparison[open]>summary { margin-bottom: 16px }
+.links .link-type { grid-column: 1/-1; color: var(--subtle); font-size: .8rem; overflow-wrap: anywhere }
+.links strong,.links code { overflow-wrap: anywhere }
 .links a,.check-list>a,.impact { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 5px; padding: 11px; border: 1px solid var(--line); border-radius: 7px; margin-bottom: 8px }
 .links code,.check-list code { grid-column: 1/-1; color: var(--subtle) }
 .check-list>a { grid-template-columns: minmax(0,1fr) }
