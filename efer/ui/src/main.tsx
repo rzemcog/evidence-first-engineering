@@ -19,7 +19,7 @@ type Check = {
   integrity: 'pass' | 'fail'
   findings: { code: string; entity_id: string; rev?: number; target_id?: string }[]
   term_impacts: { entity_id: string; rev: number; term_id: string; pinned_rev: number; latest_term_rev: number; is_latest: boolean; is_approved: boolean }[]
-  open_conflicts?: { entity_id: string; rev: number; title: string; resolution_status: string | null }[]
+  open_conflicts?: { entity_id: string; rev: number; title: string; resolution_status: string | null; links?: Link[] }[]
   revisions_checked: number
 }
 type Translate = (ru: string, en: string) => string
@@ -214,7 +214,7 @@ function CheckPanel({ project }: { project: string }) {
     <section className="card">
       <div className="detail-heading"><h2>{t('Открытые конфликты', 'Open conflicts')}</h2>{value.open_conflicts !== undefined && <Badge tone={value.open_conflicts.length ? 'danger' : 'approved'}>{value.open_conflicts.length}</Badge>}</div>
       {value.open_conflicts === undefined ? <p>{t('Сведения о конфликтах недоступны.', 'Conflict information unavailable.')}</p> : value.open_conflicts.length ?
-        <div className="check-list">{value.open_conflicts.map(conflict => <a key={conflict.entity_id} href={href(project, conflict.entity_id, conflict.rev, 'registry')}><strong>{conflict.title}</strong><code>{conflict.entity_id} · v{conflict.rev}</code></a>)}</div> :
+        <div className="check-list">{value.open_conflicts.map(conflict => <div key={conflict.entity_id} className="impact"><a href={href(project, conflict.entity_id, conflict.rev, 'registry')}><strong>{conflict.title}</strong><code>{conflict.entity_id} · v{conflict.rev}</code></a>{conflict.links?.map(link => <a key={link.target_id + '@' + link.target_rev} href={href(project, link.target_id, link.target_rev, 'registry')}>{t('Связанная сущность', 'Related entity')} · v{link.target_rev}<code>{link.target_id}</code></a>)}</div>)}</div> :
         <p>{t('Открытых конфликтов не обнаружено.', 'No open conflicts found.')}</p>}
     </section>
     <section className="card"><div className="detail-heading"><h2>{t('Целостность реестра', 'Registry integrity')}</h2><Badge tone={value.integrity === 'pass' ? 'approved' : 'danger'}>{value.integrity === 'pass' ? t('Проверка пройдена', 'Passed') : t('Найдены проблемы', 'Issues found')}</Badge></div><p className="muted">{t('Проверено редакций', 'Revisions checked')}: {value.revisions_checked}</p>

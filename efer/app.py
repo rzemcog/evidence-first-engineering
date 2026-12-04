@@ -303,7 +303,7 @@ def check(project_id: UUID):
         findings = []
         impacts = []
         valid_approvals = set()
-        conflicts = []
+        conflicts = {}
         for approval in approval_rows:
             if approval["revision_digest"] is None:
                 findings.append({"code": "broken_approval", "entity_id": approval["entity_id"],
@@ -362,8 +362,6 @@ def check(project_id: UUID):
             if row["rev"] > 1 and (row["entity_id"], row["rev"] - 1) not in revision_keys:
                 codes.append("missing_predecessor")
             findings.extend({"code": code, "entity_id": key[0], "rev": key[1]} for code in codes)
-            if row["rev"] != entity_heads[key[0]]["head_rev"]:
-                continue
             content = payload.get("content") if isinstance(payload, dict) else None
             content = content if isinstance(content, dict) else {}
             payload_links = payload.get("links") if isinstance(payload, dict) else None
@@ -372,20 +370,28 @@ def check(project_id: UUID):
                 isinstance(link, dict) and link.get("rel_type") == "conflicts_with"
                 for link in payload_links + link_map.get(key, [])
             )
-            if not is_conflict:
+            previous = conflicts.get(key[0])
+            if not is_conflict and previous is None:
                 continue
             status = content.get("resolution_status")
             if (status in ("resolved", "not_a_conflict") and key in valid_approvals
                     and not codes and key not in invalid_keys):
+                conflicts.pop(key[0], None)
                 continue
             title = next((content[field].strip() for field in
                           ("title", "name", "term", "text", "statement", "description")
                           if isinstance(content.get(field), str) and content[field].strip()), str(key[0]))
-            conflicts.append({"entity_id": key[0], "rev": key[1], "title": title,
-                              "resolution_status": status if isinstance(status, str) else None})
+            related_links = {(link["target_id"], link["target_rev"]): link
+                             for link in (previous["links"] if previous else [])}
+            for link in link_map.get(key, []):
+                if link["rel_type"] == "conflicts_with":
+                    related_links[(link["target_id"], link["target_rev"])] = link
+            conflicts[key[0]] = {"entity_id": key[0], "rev": key[1], "title": title,
+                                 "resolution_status": status if isinstance(status, str) else None,
+                                 "links": list(related_links.values())}
         return {"integrity": "pass" if not findings else "fail", "findings": findings,
                 "term_impacts": impacts, "revisions_checked": len(revisions),
-                "open_conflicts": conflicts}
+                "open_conflicts": list(conflicts.values())}
 
 
 ui_dist = Path(__file__).parent / "ui-dist"
