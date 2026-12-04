@@ -131,7 +131,7 @@ function App() {
   const route = useRoute()
   const projects = useResource<Project[]>('/projects')
   return <>
-    <header className="top"><div className="brand-group"><div className="brand-mark">E</div><div><div className="brand">EFER <span>Registry</span></div><div className="subtitle">Evidence-First Engineering</div></div></div>
+    <header className="top"><div className="brand-group"><div className="brand-mark" aria-hidden="true">E</div><div><div className="brand">EFER <span>Registry</span></div><div className="subtitle">Evidence-First Engineering</div></div></div>
       <Badge tone="neutral">{t('Экспериментальный · чтение', 'Experimental · read only')}</Badge><Settings />
     </header>
     <main><State resource={projects}>{items => {
@@ -155,7 +155,7 @@ function ProjectWorkspace({ project, view, entity, rev }: { project: Project; vi
     <nav className="navigation" aria-label={t('Разделы проекта', 'Project sections')}>
       <div className="nav-project"><small>{t('Рабочее пространство', 'Workspace')}</small><strong>{project.name}</strong></div>
       {sections.map(s => <a key={s.id} href={href(project.id, undefined, undefined, s.id)} aria-current={view === s.id ? 'page' : undefined}>
-        <s.icon size={17} aria-hidden="true" /><span>{t(s.label[0], s.label[1])}</span>{'planned' in s && <span className="planned-dot" title={t('Запланировано', 'Planned')} />}
+        <s.icon size={17} aria-hidden="true" /><span>{t(s.label[0], s.label[1])}</span>{'planned' in s && <><span className="planned-dot" title={t('Запланировано', 'Planned')} aria-hidden="true" /><span className="sr-only">{t('Запланировано', 'Planned')}</span></>}
       </a>)}
     </nav>
     <div className="section-body"><div className="section-heading"><h1>{t(section.label[0], section.label[1])}</h1><p className="muted">{project.name}</p></div>

@@ -11,18 +11,34 @@ type Preferences = {
 }
 const Context = createContext<Preferences | null>(null)
 
+function readPreference(key: string) {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null
+  }
+}
+
+function writePreference(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Keep preferences usable for the current session when storage is unavailable.
+  }
+}
+
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const [language, setLanguage] = useState<Language>(() => localStorage.getItem('efer.language') === 'en' ? 'en' : 'ru')
+  const [language, setLanguage] = useState<Language>(() => readPreference('efer.language') === 'en' ? 'en' : 'ru')
   const [theme, setTheme] = useState<Theme>(() => {
-    const saved = localStorage.getItem('efer.theme')
+    const saved = readPreference('efer.theme')
     return saved === 'light' || saved === 'dark' ? saved : 'system'
   })
   useEffect(() => {
-    localStorage.setItem('efer.language', language)
+    writePreference('efer.language', language)
     document.documentElement.lang = language
   }, [language])
   useEffect(() => {
-    localStorage.setItem('efer.theme', theme)
+    writePreference('efer.theme', theme)
     const media = matchMedia('(prefers-color-scheme: dark)')
     const update = () => document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && media.matches))
     update()
