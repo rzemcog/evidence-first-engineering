@@ -359,8 +359,7 @@ function RevisionComparison({ before, after }: { before: Revision; after: Revisi
   const fields = (left: Record<string,unknown>, right: Record<string,unknown>) =>
     [...new Set([...Object.keys(left),...Object.keys(right)])].sort().map(key => {
       const a = left[key], b = right[key]
-      const plainText = typeof a === 'string' && typeof b === 'string' && a !== '' && b !== ''
-      const fieldText = (value: unknown) => value === undefined ? '' : key + ':\n' + (plainText ? String(value) : JSON.stringify(value, null, 2))
+      const fieldText = (value: unknown) => value === undefined ? '' : key + ':\n' + (typeof value === 'string' && value !== '' ? value : JSON.stringify(value, null, 2))
       return <div className="diff-field" key={key}>
         <DiffText before={fieldText(a)} after={fieldText(b)} beforeLabel={t('Было', 'Before')} afterLabel={t('Стало', 'After')} /></div>
     })
