@@ -184,8 +184,85 @@ def persistence(state):
     print("PERSISTENCE_PASS")
 
 
+def conflicts():
+    a, b = new_project("Synthetic conflicts A"), new_project("Synthetic conflicts B")
+    target = entity(a, "requirement", "synthetic target")
+
+    def create(title, status=None, normative="draft", category=True, links=None):
+        content = {"title": title}
+        if category:
+            content["category"] = "conflict"
+        if status is not None:
+            content["resolution_status"] = status
+        return call(f"/projects/{a}/entities", {
+            "kind": "requirement", "base_rev": 0, "content": content,
+            "provenance": {"synthetic": True}, "normative_status": normative,
+            "links": links or []}, 201)
+
+    missing = create("Missing resolution", normative="approved")
+    approve(a, missing)
+    unknown = create("Unknown resolution", "unknown")
+    retired = create("Retired conflict", normative="retired")
+    superseded = create("Superseded conflict", normative="superseded")
+    draft = create("Unapproved closure", "resolved")
+    asserted = create("Status without approval", "resolved", "approved")
+    linked = create("Link-only conflict", category=False, links=[link(target, "conflicts_with")])
+    closed = create("Confirmed closure", "not_a_conflict")
+    approve(a, closed, expected=409, digest="0" * 64)
+    approve(a, closed)
+    reopened = create("Previously confirmed", "resolved")
+    approve(a, reopened)
+    next_rev = call(f"/projects/{a}/entities/{reopened['entity_id']}/revisions", {
+        "base_rev": 1, "content": {"title": "Latest draft", "category": "conflict",
+                                     "resolution_status": "resolved"},
+        "provenance": {"synthetic": True}, "normative_status": "draft", "links": []}, 201)
+    expected = {r["entity_id"]: r["rev"] for r in
+                (missing, unknown, retired, superseded, draft, asserted, linked, next_rev)}
+    report = call(f"/projects/{a}/check")
+    assert report["integrity"] == "pass" and report["findings"] == []
+    assert {r["entity_id"]: r["rev"] for r in report["open_conflicts"]} == expected
+    assert next(r for r in report["open_conflicts"] if r["entity_id"] == next_rev["entity_id"])["title"] == "Latest draft"
+    assert next(r for r in report["open_conflicts"] if r["entity_id"] == linked["entity_id"])["links"] == [link(target, "conflicts_with")]
+    assert call(f"/projects/{b}/check")["open_conflicts"] == []
+    approve(a, draft)
+    approve(a, next_rev)
+    del expected[draft["entity_id"]]
+    del expected[next_rev["entity_id"]]
+    assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
+    stripped = call(f"/projects/{a}/entities/{linked['entity_id']}/revisions", {
+        "base_rev": 1, "content": {"title": "Markers removed"},
+        "provenance": {"synthetic": True}, "normative_status": "draft", "links": []}, 201)
+    expected[linked["entity_id"]] = stripped["rev"]
+    report = call(f"/projects/{a}/check")
+    assert {r["entity_id"]: r["rev"] for r in report["open_conflicts"]} == expected
+    assert next(r for r in report["open_conflicts"] if r["entity_id"] == linked["entity_id"])["links"] == [link(target, "conflicts_with")]
+    approve(a, stripped)
+    assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
+    closure = call(f"/projects/{a}/entities/{linked['entity_id']}/revisions", {
+        "base_rev": 2, "content": {"title": "Explicit closure", "resolution_status": "resolved"},
+        "provenance": {"synthetic": True}, "normative_status": "draft", "links": []}, 201)
+    expected[linked["entity_id"]] = closure["rev"]
+    assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
+    approve(a, closure)
+    del expected[linked["entity_id"]]
+    assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
+    category_and_link = create("Both markers", links=[link(target, "conflicts_with")])
+    expected[category_and_link["entity_id"]] = 1
+    for marked in (unknown, category_and_link):
+        removed = call(f"/projects/{a}/entities/{marked['entity_id']}/revisions", {
+            "base_rev": 1, "content": {"title": "Markers removed"},
+            "provenance": {"synthetic": True}, "normative_status": "draft", "links": []}, 201)
+        expected[marked["entity_id"]] = removed["rev"]
+        assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
+        approve(a, removed)
+        assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
+    print("CONFLICTS_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
+    elif sys.argv[1] == "conflicts":
+        conflicts()
     else:
         persistence(json.loads(sys.argv[2]))

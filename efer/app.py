@@ -270,7 +270,7 @@ def approve(project_id: UUID, entity_id: UUID, request: ApprovalRequest):
 
 @app.get("/projects/{project_id}/check")
 def check(project_id: UUID):
-    """Report integrity and potential term impacts without altering registry state."""
+    """Report integrity, potential term impacts and open conflicts without altering state."""
     with transaction(project_id, readonly=True) as conn:
         revisions = conn.execute(
             """SELECT r.entity_id,r.rev,r.payload,r.digest,e.kind
@@ -302,6 +302,8 @@ def check(project_id: UUID):
         link_map = {}
         findings = []
         impacts = []
+        valid_approvals = set()
+        conflicts = {}
         for approval in approval_rows:
             if approval["revision_digest"] is None:
                 findings.append({"code": "broken_approval", "entity_id": approval["entity_id"],
@@ -310,6 +312,8 @@ def check(project_id: UUID):
                   or sha256(approval["revision_payload"]) != approval["approval_digest"]):
                 findings.append({"code": "approval_digest_mismatch",
                                  "entity_id": approval["entity_id"], "rev": approval["rev"]})
+            else:
+                valid_approvals.add((approval["entity_id"], approval["rev"]))
         for link in links:
             key = (link["from_id"], link["from_rev"])
             link_map.setdefault(key, []).append({
@@ -333,9 +337,11 @@ def check(project_id: UUID):
         for entity in entity_rows:
             if (entity["id"], entity["head_rev"]) not in revision_keys:
                 findings.append({"code": "broken_head", "entity_id": entity["id"]})
+        invalid_keys = {(f["entity_id"], f.get("rev")) for f in findings}
         for row in revisions:
             key = (row["entity_id"], row["rev"])
             codes = []
+            payload = None
             if sha256(row["payload"]) != row["digest"]:
                 codes.append("digest_mismatch")
             try:
@@ -356,8 +362,36 @@ def check(project_id: UUID):
             if row["rev"] > 1 and (row["entity_id"], row["rev"] - 1) not in revision_keys:
                 codes.append("missing_predecessor")
             findings.extend({"code": code, "entity_id": key[0], "rev": key[1]} for code in codes)
+            content = payload.get("content") if isinstance(payload, dict) else None
+            content = content if isinstance(content, dict) else {}
+            payload_links = payload.get("links") if isinstance(payload, dict) else None
+            payload_links = payload_links if isinstance(payload_links, list) else []
+            is_conflict = content.get("category") == "conflict" or any(
+                isinstance(link, dict) and link.get("rel_type") == "conflicts_with"
+                for link in payload_links + link_map.get(key, [])
+            )
+            previous = conflicts.get(key[0])
+            if not is_conflict and previous is None:
+                continue
+            status = content.get("resolution_status")
+            if (status in ("resolved", "not_a_conflict") and key in valid_approvals
+                    and not codes and key not in invalid_keys):
+                conflicts.pop(key[0], None)
+                continue
+            title = next((content[field].strip() for field in
+                          ("title", "name", "term", "text", "statement", "description")
+                          if isinstance(content.get(field), str) and content[field].strip()), str(key[0]))
+            related_links = {(link["target_id"], link["target_rev"]): link
+                             for link in (previous["links"] if previous else [])}
+            for link in link_map.get(key, []):
+                if link["rel_type"] == "conflicts_with":
+                    related_links[(link["target_id"], link["target_rev"])] = link
+            conflicts[key[0]] = {"entity_id": key[0], "rev": key[1], "title": title,
+                                 "resolution_status": status if isinstance(status, str) else None,
+                                 "links": list(related_links.values())}
         return {"integrity": "pass" if not findings else "fail", "findings": findings,
-                "term_impacts": impacts, "revisions_checked": len(revisions)}
+                "term_impacts": impacts, "revisions_checked": len(revisions),
+                "open_conflicts": list(conflicts.values())}
 
 
 ui_dist = Path(__file__).parent / "ui-dist"
