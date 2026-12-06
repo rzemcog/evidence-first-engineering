@@ -43,6 +43,27 @@ Entity creation accepts kind, optional UUID id, base_rev=0, content, provenance,
 
 `open_conflicts` lists the latest revision of each entity with an unresolved conflict, first identified by `content.category: conflict` or an outgoing `conflicts_with` link. Later revisions without those markers retain the open conflict and its pinned related links. Missing or unknown `content.resolution_status` remains open. `resolved` and `not_a_conflict` close a conflict only with a separate matching approval of that exact revision and digest and no detected integrity defect on the revision. A new conflict marker after closure reopens it unless that revision also meets the closure conditions. Normative status is independent. A resolution changing a normative decision must also follow D-010 and reference the separately confirmed exact revision of the decision. Conflict reporting does not change `integrity`, `findings` or term impacts.
 
+## Local MCP adapter
+
+The Python stdio adapter exposes nine EFER tools over the HTTP API. It requires `uv` and a compatible Python installation. Start it from the `efer/` directory with:
+
+```powershell
+uv run --no-project --with-requirements mcp/requirements.txt python mcp/server.py
+```
+
+Configure the equivalent command and absolute file paths in the MCP client. `EFER_API_URL` defaults to `http://127.0.0.1:8000`. The adapter uses the existing HTTP service and does not connect to PostgreSQL.
+
+| Access | Tools |
+| --- | --- |
+| Read | `efer_list_projects`, `efer_list_entities`, `efer_get_entity`, `efer_list_revisions`, `efer_get_revision`, `efer_check_project` |
+| Write | `efer_register_project`, `efer_create_entity`, `efer_append_revision` |
+
+Entity and revision writes require content and provenance, preserve exact revision links and accept only `draft` or `informational` normative status. An append requires the current `base_rev` and the complete intended revision. HTTP errors, including `409 stale_base`, are returned as tool errors without automatic retry. Project registration creates a new project; list existing projects before registering to avoid duplicates.
+
+The adapter exposes no approval tool. D-010 still requires separate user acceptance of the exact normative revision. This tool boundary does not authenticate callers or secure the underlying localhost HTTP API against direct access. Do not expose the HTTP service to untrusted clients.
+
+With a separate synthetic test stack, run `uv run --no-project --with-requirements mcp/requirements.txt python mcp/test_integration.py http://127.0.0.1:18089` (replace the URL with that stack's address). The test creates synthetic projects and checks all nine tools through the stdio protocol, draft-only validation, revision history, stale-base errors and project isolation. Do not run it against a store in which synthetic records are unacceptable.
+
 ## Verification scope
 
 The synthetic integration script checks API semantics, database scope, immutable history, revision concurrency and persistence across container recreation. It creates two new synthetic projects. For routine development, avoid creating separate Compose stacks for each run. Run the synthetic test on the development stack only when synthetic records are acceptable; otherwise temporarily use an isolated test volume and remove the test containers afterward, preserving volumes with data that must be retained. Run `docker compose exec -T api python tests/integration.py initial` before recreating the containers, then run the `persistence` phase with the JSON state returned by the first phase after `docker compose down` and `docker compose up -d --wait`. The test script is included in the image. See tests/integration.py. The experiment adapts stable ID, review fingerprint and suspect-link mechanisms from Doorstop and revision/hash/drift ideas examined in Vector Grace. Hashes demonstrate exact content matching; they do not prove source truth or semantic correctness.
