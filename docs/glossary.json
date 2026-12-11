@@ -1,0 +1,86 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "efe_glossary",
+  "status": "approved_working_definitions",
+  "scope": "Терминология EFE; значения терминов внешних источников сохраняются в контексте источника и сопоставляются отдельно.",
+  "normative_source": "decisions.md#d-016-рабочий-словарь",
+  "terms": [
+    {
+      "id": "T-SOURCE",
+      "label": "Источник (source)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Исходная запись или артефакт, содержащий сведения"
+    },
+    {
+      "id": "T-INTENT",
+      "label": "Намерение (intent)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Желаемое состояние или результат"
+    },
+    {
+      "id": "T-GOAL",
+      "label": "Цель (goal)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Выделенный желаемый результат, относительно которого организуется деятельность"
+    },
+    {
+      "id": "T-REQ",
+      "label": "Требование (requirement)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Обязательное свойство, поведение или ограничение при наличии нормативной силы"
+    },
+    {
+      "id": "T-EXP",
+      "label": "Ожидание (expectation)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Предполагаемый или желаемый наблюдаемый результат в определённых условиях"
+    },
+    {
+      "id": "T-CLAIM",
+      "label": "Утверждение (claim)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Положение, которое можно подтвердить или опровергнуть"
+    },
+    {
+      "id": "T-AC",
+      "label": "Критерий приёмки (acceptance criterion)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Условие оценки приемлемости результата"
+    },
+    {
+      "id": "T-PO",
+      "label": "Обязательство подтверждения (evidence obligation)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Определение того, что необходимо обосновать и какие основания требуются"
+    },
+    {
+      "id": "T-EVID",
+      "label": "Свидетельство (evidence)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Данные или артефакт, используемые для оценки утверждения"
+    },
+    {
+      "id": "T-DEC",
+      "label": "Решение (decision)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Обоснованный выбор уполномоченного субъекта"
+    },
+    {
+      "id": "T-SCOPE",
+      "label": "Область применимости (scope)",
+      "version": 1,
+      "status": "approved",
+      "definition": "Границы объектов, условий и контекстов, к которым относится положение"
+    }
+  ]
+}

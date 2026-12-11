@@ -2021,6 +2021,17 @@
         "C-23"
       ],
       "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-016",
+      "status": "agreed",
+      "groups": [
+        "C-03",
+        "C-07",
+        "C-20",
+        "C-22"
+      ],
+      "note": "Релевантность словаря и смыслового соответствия; не подтверждение реализации."
     }
   ],
   "issues": [
@@ -2061,12 +2072,12 @@
         }
       ],
       "impact": "Раннюю формулировку можно прочитать как waterfall; более узкая трактовка (выбор после достаточного исследования) совместима с D-013.",
-      "next": "Рассмотреть точную редакцию draft-d001-iterative-research по D-010.",
-      "status": "draft_prepared",
+      "next": "Действует уточнённая редакция D-001; исходная формулировка сохранена в истории Git.",
+      "status": "resolved",
       "presentation": {
         "kind": "Неоднозначная норма",
         "basis": "Подтверждено различие формулировок; противоречие не доказано",
-        "state": "Подготовлена точная редакция draft"
+        "state": "Уточнение утверждено и внесено в D-001"
       }
     },
     {
@@ -2411,12 +2422,12 @@
       "HC": 24,
       "P": 10
     },
-    "decision_records": 15,
+    "decision_records": 16,
     "groups": 23,
     "open_questions": 7
   },
   "question_management": {
-    "status": "draft",
+    "status": "concept_agreed_implementation_open",
     "source": "research/2026-12-11-intent-reconciliation.json",
     "locator": "question_evolution"
   },
