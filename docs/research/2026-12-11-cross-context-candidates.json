@@ -1,0 +1,677 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "cross_context_candidate_intake",
+  "status": "partial_reconstruction_unverified_not_normative",
+  "date": "2026-12-11",
+  "basis_revision": "9baba27e8ddeb8a83b12efa06c66adf40144f229",
+  "scope": "Кандидатные механизмы, выявленные при восстановлении смежных инженерных обсуждений и ранних обсуждений EBT. Каталог предназначен для сопоставления с существующими исследованиями и очередью рассмотрения, не является аудитом внешних реализаций.",
+  "source_limitations": [
+    "Доступны результаты поиска и пересказы отдельных исторических сообщений, но не полный архив, точные тексты всех сообщений, исходные артефакты и постоянные ссылки на первичные записи. Даты относятся к восстановленным обсуждениям и не датируют внешние публикации.",
+    "Формулировки являются нормализованными пересказами, не дословными цитатами и не установленными фактами о внешних инструментах. Связь со смежными проектами не устанавливает ранее принятое решение EFE.",
+    "Конфиденциальные названия прикладных проектов, сообщения, пути и результаты частных прогонов не публикуются; переносимые механизмы описаны самостоятельно. Сведения о внешних средствах подлежат проверке и архивированию по политике источников перед фиксацией исследовательских выводов.",
+    "Взаимно противоречивые сведения о том, упоминалась ли EFE в ранних октябрьских обсуждениях, не использованы как подтверждение явной связи. Ранние идеи классифицированы как предшественники или смежные кандидаты."
+  ],
+  "relation_types": {
+    "explicit_efe_proposal": "В восстановленной записи явно предложена связь с EFE; принятие не следует из упоминания.",
+    "precursor_or_adjacent": "Раннее или смежное обсуждение; точная явная связь с EFE не установлена.",
+    "adjacent_candidate": "Механизм из смежного инженерного обсуждения; применимость EFE оценивается ретроспективно.",
+    "adjacent_user_interest_confirmed": "В восстановленной записи подтверждён интерес к механизму, но не принятие его в EFE."
+  },
+  "candidates": [
+    {
+      "id": "HC-001",
+      "topic": "AlphaProof Code",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-11",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Защищать формализованную спецификацию от исполнителя, проверять proof независимым механизмом и сохранять связь доказанного свойства с исходным намерением.",
+      "stream": "evidence",
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-008",
+        "D-010"
+      ],
+      "existing_coverage": "principle_covered_specific_candidate_missing",
+      "repo_refs": [
+        "decisions.md",
+        "reuse-candidates.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Какие технические границы защищённой спецификации и доверенного проверяющего можно переиспользовать, не подменяя семантическую проверку исходного намерения?",
+      "reference_url": "https://deepmind.google/blog/introducing-alphaproof-code/"
+    },
+    {
+      "id": "HC-002",
+      "topic": "Ансамблевое ревью и независимые основания",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-11",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Комбинировать модели и независимые источники свидетельств; не считать большинство согласных агентов доказательством.",
+      "stream": "evidence",
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-006"
+      ],
+      "existing_coverage": "principle_covered_details_open",
+      "repo_refs": [
+        "decisions.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как учитывать общие предпосылки, коррелированные ошибки и доступ проверяющих к первичным данным?"
+    },
+    {
+      "id": "HC-003",
+      "topic": "EBT-first и existing harness policies",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-16",
+        "relation_to_efe": "precursor_or_adjacent",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Встраивать evidence-before-DONE в существующие политики, журнал прогресса и механизм независимого контроля цели, не создавая второй контур только ради доказательности.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-006",
+        "D-013"
+      ],
+      "existing_coverage": "principle_covered_integration_open",
+      "repo_refs": [
+        "decisions.md",
+        "configuration-boundaries.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Какие гарантии могут предоставлять существующие harness hooks, а какие требуют внешнего механизма?"
+    },
+    {
+      "id": "HC-004",
+      "topic": "Функциональные и модульные контракты",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-16",
+        "relation_to_efe": "precursor_or_adjacent",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Различать функциональные контракты требований и локальные обязательства модулей; проверять согласованность требования, контракта и реализации.",
+      "stream": "architecture",
+      "related_decisions": [
+        "D-005",
+        "D-008",
+        "D-013"
+      ],
+      "existing_coverage": "mechanism_partly_covered",
+      "repo_refs": [
+        "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+        "research/requirements-management/2026-11-22-grace-source-audit.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Какие уровни контрактов уже представлены в GRACE и Architect First, где требуется отдельное представление системных свойств?"
+    },
+    {
+      "id": "HC-005",
+      "topic": "Контроль минимальности изменений",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-18",
+        "relation_to_efe": "precursor_or_adjacent",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Обосновывать существенные изменения относительно исходного намерения; отличать оправданное расширение области от ненужного редактирования.",
+      "stream": "architecture",
+      "related_decisions": [
+        "D-006",
+        "D-008",
+        "D-010"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/requirements-management/2026-11-22-grace-source-audit.md",
+        "our-composition.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как проверять избыточные изменения, не препятствуя необходимому рефакторингу и пересмотру архитектуры?"
+    },
+    {
+      "id": "HC-006",
+      "topic": "Агентское E2E и диагностические наблюдения",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-18",
+        "relation_to_efe": "precursor_or_adjacent",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Использовать реальные наблюдения интерфейсов, машинно-читаемые значения и агентские сквозные сценарии как дополнительные источники свидетельств; оценивать их достаточность для конкретного утверждения.",
+      "stream": "testing",
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-006"
+      ],
+      "existing_coverage": "mechanism_partly_covered",
+      "repo_refs": [
+        "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+        "decisions.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как сочетать E2E, независимый оракул, runtime-наблюдения и формальные проверки для различных классов свойств?"
+    },
+    {
+      "id": "HC-007",
+      "topic": "Agile Deliberation / выявление неоднозначностей",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-04",
+        "relation_to_efe": "adjacent_user_interest_confirmed",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Активно искать контексты, в которых разные допустимые интерпретации требования приводят к существенно различающимся действиям; формировать различающие примеры и запрашивать решение только для неустранимой неоднозначности.",
+      "stream": "intent",
+      "related_decisions": [
+        "D-008",
+        "D-010",
+        "D-012"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "decisions.md",
+        "configuration-boundaries.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Какая часть подхода действительно реализована в Agile Deliberation, а какая является переносом идеи на инженерные требования? Как определять условия запуска без избыточных уточнений?",
+      "user_interest": "confirmed_in_retrieved_summary",
+      "decision_boundary": "Интерес к механизму и автономному skill не равен принятию реализации в EFE."
+    },
+    {
+      "id": "HC-008",
+      "topic": "Agile Deliberation / улучшение инструкций",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-04",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Выявлять пограничные случаи и конфликты политик по эпизодам работы; использовать уточнения, диффы правил и отдельные регрессионные примеры для оценки улучшений.",
+      "stream": "evolution",
+      "related_decisions": [
+        "D-010",
+        "D-012",
+        "D-015"
+      ],
+      "existing_coverage": "principle_covered_specific_mechanism_missing",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как проверять обобщение локального опыта и не менять действующие обязательства без утверждения?"
+    },
+    {
+      "id": "HC-009",
+      "topic": "Межагентное сотрудничество / инициатива",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-27",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Позволять нескольким агентам независимо инициировать предложения об улучшении общей методологии из опыта прикладных задач.",
+      "stream": "evolution",
+      "related_decisions": [
+        "D-010",
+        "D-012",
+        "D-015"
+      ],
+      "existing_coverage": "principle_covered_operational_pattern_missing",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "decisions.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как организовать поступление, дедупликацию и рассмотрение предложений без знания общей методологией о частных проектах?"
+    },
+    {
+      "id": "HC-010",
+      "topic": "Межагентное сотрудничество / независимое ревью",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-30",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Разделять автора, рецензента и интегратора; согласовывать точную редакцию предложения, сохранять замечания и сериализовать конфликтующие изменения.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-010",
+        "D-015"
+      ],
+      "existing_coverage": "principle_covered_operational_pattern_missing",
+      "repo_refs": [
+        "decisions.md",
+        "our-composition.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как отделить универсальные гарантии от конкретного профиля сотрудничества, определить статус согласования, тупики и границы полномочий?",
+      "scope_note": "Конкретный профиль сотрудничества согласовывался отдельно; его настройки, проекты и частные артефакты не являются частью EFE."
+    },
+    {
+      "id": "HC-011",
+      "topic": "Межагентное сотрудничество / подтверждение доставки и возобновления",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-12-01",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Отличать запрос ревью, доставку, фактическое рассмотрение, интеграцию и возобновление работы. При недоступности канала сохранять блокировку, не имитировать согласование.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-010"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "decisions.md",
+        "our-composition.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как обеспечить проверяемую передачу ответственности и восстановление незавершённых согласований при отказах среды?",
+      "observation_boundary": "Историческое обсуждение содержит сообщение о недоступности части инструментов. Первичные логи не доступны; состояние конкретной интеграции не перепроверено."
+    },
+    {
+      "id": "HC-012",
+      "topic": "Lexifina / формализация нормативного текста",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-12-08",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Извлекать атомарные нормы из инструкций, моделировать условия, приоритеты, исключения и полномочия; проверять противоречия и смысловое соответствие исходному тексту.",
+      "stream": "policy-verification",
+      "related_decisions": [
+        "D-003",
+        "D-005",
+        "D-006",
+        "D-010"
+      ],
+      "existing_coverage": "already_recorded_research_direction",
+      "repo_refs": [
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Исследовать Lexifina и подходы к formalization fidelity, не переносить результат формальной модели на естественный язык автоматически.",
+      "reference_url": "https://lexifina.com/blog/logical-errors-in-us-law"
+    },
+    {
+      "id": "HC-013",
+      "topic": "Cedar / Z3 / Lean",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-12-08",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Разделять поиск контрпримеров и дефектов политик от доказательства критических инвариантов; отдельно проверять фактическое enforcement.",
+      "stream": "policy-verification",
+      "related_decisions": [
+        "D-003",
+        "D-005",
+        "D-006"
+      ],
+      "existing_coverage": "already_recorded_research_direction",
+      "repo_refs": [
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Сравнить выразительность Cedar, SMT и Lean, модели приоритетов и способы поиска недостижимых, конфликтующих или избыточных норм.",
+      "reference_url": "https://github.com/cedar-policy/cedar-spec/tree/main/cedar-lean"
+    },
+    {
+      "id": "HC-014",
+      "topic": "Hermes hooks / EFE",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-29",
+        "relation_to_efe": "explicit_efe_proposal",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Рассматривать точки расширения harness как интерфейс для контроля требований, approval/review, наблюдения за выполнением и передачи структурированного контекста.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-010",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "decisions.md",
+        "configuration-boundaries.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Какие события доступны и наблюдаемы в конкретном harness, какие права имеет hook, где фактическая граница исполнения? Не делать Hermes обязательным."
+    },
+    {
+      "id": "HC-015",
+      "topic": "Memento / восстановление контекста",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-14",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Сохранять минимальный пакет восстановления: intent, ограничения, актуальный прогресс, принятые решения, попытки и причины неудач; проверять сохранность смысла после compaction или смены исполнителя.",
+      "stream": "knowledge",
+      "related_decisions": [
+        "D-006",
+        "D-008",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "decisions.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как сравнивать смысл до и после compaction и сохранять связи с неизменёнными первоисточниками? Разобрать Memento/pi-memento без утверждения конкретной реализации."
+    },
+    {
+      "id": "HC-016",
+      "topic": "pi-memento / транзакции контекста",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-14",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Рассмотреть управляемые операции над контекстом, включая фиксацию, сжатие и откат, с сохранением границ применимости выводов.",
+      "stream": "knowledge",
+      "related_decisions": [
+        "D-008",
+        "D-010",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Что именно версионируется и восстанавливается в существующих решениях; как избежать подмены нормативной истории контекстным снимком?"
+    },
+    {
+      "id": "HC-017",
+      "topic": "OpenViking и альтернативы памяти",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-29",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Использовать долговременную память и контекстную выдачу для извлечения инженерного опыта; отдельно хранить авторитетные решения, происхождение и проверенные основания.",
+      "stream": "knowledge",
+      "related_decisions": [
+        "D-008",
+        "D-013",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Сопоставить OpenViking, Hindsight, Cognee, ByteRover, Memori по извлечению, происхождению, структуре и актуальности; не смешивать memory index и нормативное хранилище."
+    },
+    {
+      "id": "HC-018",
+      "topic": "Goal Observer / независимый контроль цели",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-14",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Наблюдать соответствие действий цели, ограничениям и прогрессу независимо от исполнителя; фиксировать основания существенной коррекции курса, ложный прогресс и незакрытые обязательства.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-007",
+        "D-012"
+      ],
+      "existing_coverage": "principle_covered_specific_mechanism_missing",
+      "repo_refs": [
+        "decisions.md",
+        "configuration-boundaries.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как отделить диагностический сигнал Observer от окончательного вердикта, авторизации и оценки достаточности усилий?"
+    },
+    {
+      "id": "HC-019",
+      "topic": "Harness goal-mode и восстановление",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-30",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Рассмотреть сохранение цели и состояния задачи при compaction, независимый reviewer с исходами continue/blocked/done/wait и лимиты отсутствия прогресса.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-006",
+        "D-007",
+        "D-008"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "decisions.md",
+        "configuration-boundaries.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Сравнить конкретные реализации OpenCode goal-mode и механизмы recovery; проверить семантику остановки, не переносить числовые лимиты как универсальные."
+    },
+    {
+      "id": "HC-020",
+      "topic": "Qwen Code / checkpoint и восстановление прерванного turn",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-11-29",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Проверять состояние исполнения после сбоя по контрольной точке, затем продолжать работу с сохранённой идентичностью задачи; не предполагать выполнение операции только по факту предыдущего запроса.",
+      "stream": "authority",
+      "related_decisions": [
+        "D-006",
+        "D-008",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "decisions.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как фиксировать частично выполненные действия, идемпотентность, повторный запуск и подтверждение реального состояния?"
+    },
+    {
+      "id": "HC-021",
+      "topic": "Traceability & Evidence Plane / агентная оркестрация",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-28",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Связывать цель, маршрутизацию, версии конфигурации, делегирование, решения, выполнение, свидетельства и итоговую оценку в сквозной записи; отбирать события по инженерной значимости.",
+      "stream": "knowledge",
+      "related_decisions": [
+        "D-006",
+        "D-007",
+        "D-008",
+        "D-015"
+      ],
+      "existing_coverage": "principle_covered_specific_mechanism_missing",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Какие данные нужны для воспроизводимости и impact analysis; какие уже доступны в traces и ledger, что требует явного контракта?"
+    },
+    {
+      "id": "HC-022",
+      "topic": "Experience Loop / неизменяемые снимки опыта",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-23",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Закреплять использованный набор опыта и его версию для сравниваемых попыток; раздельно хранить наблюдение, оценку и выбранный вариант, чтобы реконструировать основания улучшения.",
+      "stream": "evolution",
+      "related_decisions": [
+        "D-004",
+        "D-008",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как обеспечивать воспроизводимость применения опыта и отличать результат конкретной попытки от качества паттерна?"
+    },
+    {
+      "id": "HC-023",
+      "topic": "Experience Loop / контролируемая эволюция",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-10-23",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Использовать независимое ревью, формальные условия допуска улучшения, противоречащие наблюдения, записи об основаниях изменения и возможность отката.",
+      "stream": "evolution",
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-010",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "decisions.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как определять критерии допуска, область обобщения и процедуру отмены неудачного улучшения без ложного глобального правила?"
+    },
+    {
+      "id": "HC-024",
+      "topic": "Experience Loop / перенос опыта между задачами",
+      "origin": {
+        "kind": "reconstructed_discussion_summary",
+        "date": "2026-12-08",
+        "relation_to_efe": "adjacent_candidate",
+        "primary_record_status": "not_available_in_full",
+        "quotation_status": "paraphrase_only"
+      },
+      "statement": "Отдельно проверять доступность и применение релевантного опыта в новой задаче, а не только сохранение записи в текущей сессии.",
+      "stream": "evolution",
+      "related_decisions": [
+        "D-008",
+        "D-015"
+      ],
+      "existing_coverage": "gap_in_current_candidate_index",
+      "repo_refs": [
+        "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+        "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md"
+      ],
+      "assessment_status": "not_decided",
+      "verification_status": "unverified_external_mechanism",
+      "next_question": "Как различать сохранённый, доступный, извлечённый, применённый и подтверждённо полезный опыт? Какие границы переноса и изоляции необходимы?",
+      "observation_boundary": "Имеются сообщения о трудностях межзадачного переноса в прикладном контуре; исходные результаты не доступны для независимой проверки."
+    }
+  ],
+  "unresolved_retrieval": [
+    {
+      "topic": "Продолжение межагентного сотрудничества",
+      "gap": "Доступна частичная реконструкция утверждённого внешнего профиля и сообщений о блокировке; последние редакции и первичные свидетельства не установлены.",
+      "next": "Сверить точные редакции и статусы с исходным контуром; в EFE переносить только обоснованные общие механизмы."
+    },
+    {
+      "topic": "Continuum, Knowledge Map, Octopus Agent OS, Weight-Space Programming и другие смежные обсуждения",
+      "gap": "По целевым поискам не получены достаточные выдержки для установления конкретных прежних предложений EFE.",
+      "next": "При появлении доступных первичных записей проверить связь с EFE; не выводить факт прежнего предложения из названия темы."
+    },
+    {
+      "topic": "Полный корпус исторических обсуждений",
+      "gap": "Нет полного списка сообщений, чатов и проверяемого знаменателя; исчерпывающий охват не установлен.",
+      "next": "Сопоставить с доступным архивом или экспортом чатов, если он станет доступен; сохранить только допустимые публичные сведения."
+    }
+  ]
+}
