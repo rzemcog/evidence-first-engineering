@@ -1168,13 +1168,13 @@
       "id": "GO7-09.08",
       "group": "GO7-09",
       "kind": "claim",
-      "statement": "Почти нулевая вероятность алгоритмических ошибок современных LLM",
+      "statement": "Универсализация оценки низкой вероятности алгоритмических ошибок",
       "source_evidence": {
         "source_id": "src.grace7.original.2026-12-11",
         "line_start": 96,
         "line_end": 96,
         "quote": "Ничтожна уже вероятность",
-        "context_summary": "Автор сравнивает алгоритмические ошибки с ошибками версий API.",
+        "context_summary": "Автор приводит многоступенчатое IF-условие как пример низкой вероятности алгоритмической ошибки и противопоставляет ошибки версий API. Универсализация оценки на все алгоритмы — расширительное прочтение.",
         "basis": "author_text"
       },
       "assessment": {
@@ -1190,7 +1190,7 @@
         "decision_status": "not_decided",
         "external_reference_ids": []
       },
-      "statement_origin": "source_description",
+      "statement_origin": "analytical_interpretation",
       "relations": []
     },
     {
@@ -1261,13 +1261,13 @@
       "id": "GO7-09.11",
       "group": "GO7-09",
       "kind": "policy",
-      "statement": "Автоматический приоритет комментариев о целях над утверждённой спецификацией",
+      "statement": "Автоматический приоритет комментариев над утверждённой нормой (расширительное прочтение)",
       "source_evidence": {
         "source_id": "src.grace7.original.2026-12-11",
         "line_start": 26,
         "line_end": 26,
         "quote": "они имеют приоритет над ТЗ",
-        "context_summary": "Автор связывает предполагаемый приоритет комментариев с обучением на цели.",
+        "context_summary": "Автор утверждает приоритет комментариев о целях над ТЗ в контексте модели. Перенос этого тезиса на нормативную силу утверждённых требований — аналитически выделенный риск, а не утверждение о процедуре авторизации оригинального GRACE.",
         "basis": "author_text"
       },
       "assessment": {
@@ -1283,7 +1283,7 @@
         "decision_status": "not_decided",
         "external_reference_ids": []
       },
-      "statement_origin": "source_description",
+      "statement_origin": "analytical_interpretation",
       "relations": [
         {
           "kind": "qualifies",
