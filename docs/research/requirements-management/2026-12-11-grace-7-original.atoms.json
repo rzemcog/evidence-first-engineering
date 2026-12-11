@@ -50,8 +50,11 @@
           "D-010"
         ],
         "revisit_when": "При выявлении потери смысла или более подходящего механизма извлечения.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-01.02",
@@ -75,8 +78,11 @@
           "D-015"
         ],
         "revisit_when": "При конфликте идентичности, переименовании или сравнении альтернативных схем.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-01.03",
@@ -101,8 +107,52 @@
           "D-015"
         ],
         "revisit_when": "Если спецификация остаётся нормативным контрактом или содержит невыделенные сведения.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "qualifies",
+          "target_id": "GO7-01.01",
+          "rationale": "Архивирование допустимо только при сохранении существенного содержания."
+        }
+      ]
+    },
+    {
+      "id": "GO7-01.04",
+      "group": "GO7-01",
+      "kind": "mechanism",
+      "statement": "Прототип как самостоятельный источник UI и технологических требований",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 24,
+        "line_end": 24,
+        "quote": "интерфейсных и технологических прототипов",
+        "context_summary": "Автор выделяет прототипы как значимый источник требований.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Визуальный и исполнимый первоисточник способен фиксировать свойства, теряемые при пересказе в спецификации.",
+        "conditions": "Хранить прямые ссылки и версии прототипов, различать согласованные свойства и иллюстрации; не считать любой прототип нормативным.",
+        "related_decisions": [
+          "D-008",
+          "D-010",
+          "D-015"
+        ],
+        "revisit_when": "При изменении прототипа или конфликте с принятым требованием.",
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-01.01",
+          "rationale": "Прототип дополняет текстовые источники."
+        }
+      ]
     },
     {
       "id": "GO7-02.01",
@@ -127,8 +177,11 @@
           "D-006"
         ],
         "revisit_when": "После сравнения с assurance cases, proof obligations и acceptance criteria.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-02.02",
@@ -139,7 +192,7 @@
         "source_id": "src.grace7.original.2026-12-11",
         "line_start": 151,
         "line_end": 151,
-        "quote": "min_records relation",
+        "quote": "relation",
         "context_summary": "В отчёте агента названы kind, statement и атрибуты свидетельства, включая число записей и отношение.",
         "basis": "author_report"
       },
@@ -153,8 +206,17 @@
           "D-006"
         ],
         "revisit_when": "При получении схемы или описания семантики expectations.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "refines",
+          "target_id": "GO7-02.01",
+          "rationale": "Условия evidence конкретизируют ожидание."
+        }
+      ]
     },
     {
       "id": "GO7-02.03",
@@ -179,8 +241,17 @@
           "D-015"
         ],
         "revisit_when": "При появлении определения kind и переходов состояний.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "refines",
+          "target_id": "GO7-02.01",
+          "rationale": "Категории задают разные режимы подтверждения."
+        }
+      ]
     },
     {
       "id": "GO7-03.01",
@@ -205,8 +276,17 @@
           "D-015"
         ],
         "revisit_when": "После сравнения с Design by Contract и формальными контрактами.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-02.01",
+          "rationale": "Локальный контракт связывает ожидание с реализацией."
+        }
+      ]
     },
     {
       "id": "GO7-03.02",
@@ -230,8 +310,11 @@
           "D-015"
         ],
         "revisit_when": "При обнаружении дублирования или устаревания.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-03.03",
@@ -256,8 +339,17 @@
           "D-008"
         ],
         "revisit_when": "При получении полного перечня проверок и их ограничений.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-03.01",
+          "rationale": "Машинная проверка структурной согласованности контрактов."
+        }
+      ]
     },
     {
       "id": "GO7-04.01",
@@ -281,8 +373,11 @@
           "D-015"
         ],
         "revisit_when": "При сравнении с Doorstop, GSN, Vector Grace и механизмами графовой валидации.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-04.02",
@@ -308,8 +403,17 @@
           "D-008"
         ],
         "revisit_when": "При сравнении с assurance cases и проверкой композиционных свойств.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-04.01",
+          "rationale": "Смысловая оценка дополняет структурную целостность."
+        }
+      ]
     },
     {
       "id": "GO7-05.01",
@@ -334,8 +438,17 @@
           "D-010"
         ],
         "revisit_when": "Если формальная политика объединения вердиктов либо контрпример покажет блокировку корректного решения.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "qualifies",
+          "target_id": "GO7-04.02",
+          "rationale": "Ограничивает влияние субъективного заключения на машинный провал."
+        }
+      ]
     },
     {
       "id": "GO7-05.02",
@@ -359,8 +472,11 @@
           "D-015"
         ],
         "revisit_when": "При сравнении форматов отчётности и механизмов review.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-05.03",
@@ -384,8 +500,17 @@
           "D-015"
         ],
         "revisit_when": "Если локальный срез оказывается недостаточным или устарел.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-05.02",
+          "rationale": "Диагностика локализует основания замечания."
+        }
+      ]
     },
     {
       "id": "GO7-06.01",
@@ -410,8 +535,11 @@
           "D-015"
         ],
         "revisit_when": "При сравнении с OpenTelemetry, event logs и внешними источниками наблюдений.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-06.02",
@@ -436,8 +564,17 @@
           "D-015"
         ],
         "revisit_when": "При получении семантики seq, идентичности запуска и переходов вердикта.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "qualifies",
+          "target_id": "GO7-06.01",
+          "rationale": "Актуальность записи зависит от контекста и версии."
+        }
+      ]
     },
     {
       "id": "GO7-06.03",
@@ -461,8 +598,17 @@
           "D-006"
         ],
         "revisit_when": "При оценке достаточности регрессии и независимости проверки.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-02.01",
+          "rationale": "Проверка регрессии по обязательствам доказательности."
+        }
+      ]
     },
     {
       "id": "GO7-07.01",
@@ -486,8 +632,17 @@
           "D-015"
         ],
         "revisit_when": "После сравнения с API-контрактами и policy-as-code.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-07.03",
+          "rationale": "Интерфейсный контракт и внешняя авторизация решают разные части управления полномочиями."
+        }
+      ]
     },
     {
       "id": "GO7-07.02",
@@ -511,8 +666,17 @@
           "D-015"
         ],
         "revisit_when": "После сравнения с доступностью, визуальным ревью и контрактами взаимодействия.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-01.04",
+          "rationale": "Трассировка UI дополняет визуальный первоисточник."
+        }
+      ]
     },
     {
       "id": "GO7-07.03",
@@ -536,8 +700,11 @@
           "D-007"
         ],
         "revisit_when": "При сравнении с формальными языками политик и механизмами harness.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-07.04",
@@ -562,8 +729,11 @@
           "D-015"
         ],
         "revisit_when": "При исследовании словарей, онтологий и терминоориентированного реестра.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-07.05",
@@ -587,8 +757,11 @@
           "D-015"
         ],
         "revisit_when": "При сравнении способов генерации agent context и индексов.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-08.01",
@@ -614,8 +787,17 @@
           "D-006"
         ],
         "revisit_when": "При сопоставлении с Targeted Unit Test Generation и регрессионными методами.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-08.02",
+          "rationale": "Repro даёт наблюдения о дефекте."
+        }
+      ]
     },
     {
       "id": "GO7-08.02",
@@ -641,8 +823,11 @@
           "D-006"
         ],
         "revisit_when": "При выборе оракула, изменении области claim или выявлении ложноположительного результата.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-08.03",
@@ -667,8 +852,82 @@
           "D-012"
         ],
         "revisit_when": "При изменении версий зависимостей или класса риска.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
+    },
+    {
+      "id": "GO7-08.04",
+      "group": "GO7-08",
+      "kind": "mechanism",
+      "statement": "Привлечение внешнего контекста при проектировании тестов",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 92,
+        "line_end": 92,
+        "quote": "человек и есть «дополнительный контекст»",
+        "context_summary": "В статье отдельно предложено написание тестов человеком как источник новых сведений.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Человек может передать не выраженный в коде intent; дополнительный контекст может поступать и от других источников, независимых моделей, оракулов или наблюдений.",
+        "conditions": "Оценивать информационную независимость, адекватность и достаточность, а не только личность автора теста.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-008"
+        ],
+        "revisit_when": "При получении новых данных о качестве независимых оракулов.",
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "GO7-08.02",
+          "rationale": "Новый контекст может усилить оракул."
+        }
+      ]
+    },
+    {
+      "id": "GO7-08.05",
+      "group": "GO7-08",
+      "kind": "claim",
+      "statement": "Риск тестов, зеркалящих реализацию при совпадающем контексте",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 92,
+        "line_end": 92,
+        "quote": "тестами зеркалит код",
+        "context_summary": "Автор утверждает, что агент без дополнительного контекста дублирует логику кода тестами.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Коррелированные ошибки реализации и оракула действительно могут снизить способность обнаружить дефект; одинаковый контекст не гарантирует бесполезность всех тестов.",
+        "conditions": "Проверять независимость критерия и диагностическую ценность; рассматривать контрпримеры, свойства, модели и внешние данные.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005"
+        ],
+        "revisit_when": "При наличии независимого исследования условий, в которых тесты добавляют информацию.",
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "qualifies",
+          "target_id": "GO7-08.02",
+          "rationale": "Коррелированность ошибок уменьшает доказательную силу."
+        }
+      ]
     },
     {
       "id": "GO7-09.01",
@@ -692,8 +951,17 @@
           "D-015"
         ],
         "revisit_when": "При появлении репрезентативных данных с определённым измерением.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "contrasts_with",
+          "target_id": "GO7-01.04",
+          "rationale": "Ценность прототипа не требует фиксированных долей."
+        }
+      ]
     },
     {
       "id": "GO7-09.02",
@@ -717,8 +985,17 @@
           "D-015"
         ],
         "revisit_when": "При появлении проверенного механизма конкретной модели и определённой области действия.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "contrasts_with",
+          "target_id": "GO7-01.02",
+          "rationale": "Практическая ценность идентификаторов не требует универсальной гипотезы attention."
+        }
+      ]
     },
     {
       "id": "GO7-09.03",
@@ -744,14 +1021,25 @@
           "D-006"
         ],
         "revisit_when": "При появлении исследования конкретного класса задач с контролируемой независимой оценкой.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": [
+          "study.agent-generated-tests"
+        ]
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "contrasts_with",
+          "target_id": "GO7-08.02",
+          "rationale": "Результат конкретного эксперимента не устраняет тесты как средство получения достаточных свидетельств."
+        }
+      ]
     },
     {
       "id": "GO7-09.04",
       "group": "GO7-09",
       "kind": "claim",
-      "statement": "Незначимый расход токенов на встроенную документацию во всех условиях",
+      "statement": "Универсализация оценки расхода токенов на документацию",
       "source_evidence": {
         "source_id": "src.grace7.original.2026-12-11",
         "line_start": 56,
@@ -770,8 +1058,11 @@
           "D-015"
         ],
         "revisit_when": "После получения воспроизводимых условий и результатов эксперимента.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "analytical_interpretation",
+      "relations": []
     },
     {
       "id": "GO7-09.05",
@@ -795,8 +1086,11 @@
           "D-015"
         ],
         "revisit_when": "При появлении сравнений размеров и архитектур на конкретных классах задач.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-09.06",
@@ -821,8 +1115,19 @@
           "D-015"
         ],
         "revisit_when": "После исследования на репрезентативных инженерных задачах и разных схемах доступа.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": [
+          "study.grep"
+        ]
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "contrasts_with",
+          "target_id": "GO7-03.02",
+          "rationale": "Выбор средств поиска не исключает невыводимый из кода контекст."
+        }
+      ]
     },
     {
       "id": "GO7-09.07",
@@ -847,8 +1152,17 @@
           "D-005"
         ],
         "revisit_when": "При исследовании DSL бизнес-правил, Catala, Lean и формализации нормативных текстов.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "contrasts_with",
+          "target_id": "GO7-04.02",
+          "rationale": "Семантическая проверка дополняет, а не заменяет формальную."
+        }
+      ]
     },
     {
       "id": "GO7-09.08",
@@ -873,14 +1187,17 @@
           "D-006"
         ],
         "revisit_when": "При наличии релевантных измерений конкретного класса алгоритмов.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": []
     },
     {
       "id": "GO7-09.09",
       "group": "GO7-09",
       "kind": "claim",
-      "statement": "Гарантированная истинность доказательства из журнальной записи",
+      "statement": "Достаточность журнальной записи без отдельной оценки (расширительное прочтение)",
       "source_evidence": {
         "source_id": "src.grace7.original.2026-12-11",
         "line_start": 50,
@@ -899,14 +1216,23 @@
           "D-006"
         ],
         "revisit_when": "При появлении механизмов доверенного сбора и проверки конкретных записей.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "analytical_interpretation",
+      "relations": [
+        {
+          "kind": "qualifies",
+          "target_id": "GO7-06.01",
+          "rationale": "Лог не удостоверяет истинность собственных записей."
+        }
+      ]
     },
     {
       "id": "GO7-09.10",
       "group": "GO7-09",
       "kind": "claim",
-      "statement": "Полная автоматизация разработки как гарантированный результат",
+      "statement": "Полная автоматизация как гарантированный результат (расширительное прочтение)",
       "source_evidence": {
         "source_id": "src.grace7.original.2026-12-11",
         "line_start": 14,
@@ -925,8 +1251,83 @@
           "D-014"
         ],
         "revisit_when": "При появлении данных о границах применимости и процедурах приёмки.",
-        "decision_status": "not_decided"
-      }
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "analytical_interpretation",
+      "relations": []
+    },
+    {
+      "id": "GO7-09.11",
+      "group": "GO7-09",
+      "kind": "policy",
+      "statement": "Автоматический приоритет комментариев о целях над утверждённой спецификацией",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 26,
+        "line_end": 26,
+        "quote": "они имеют приоритет над ТЗ",
+        "context_summary": "Автор связывает предполагаемый приоритет комментариев с обучением на цели.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Нормативный приоритет устанавливают полномочия и жизненный цикл требования, а не предполагаемая реакция модели на контекст. Автоматический приоритет нарушает D-010.",
+        "conditions": "Новые комментарии могут раскрывать intent и инициировать draft; действующие требования не изменяются без принятия.",
+        "related_decisions": [
+          "D-008",
+          "D-010",
+          "D-012"
+        ],
+        "revisit_when": "При пересмотре нормативной модели и политики согласования.",
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "qualifies",
+          "target_id": "GO7-01.01",
+          "rationale": "Извлечённое намерение не становится действующей нормой без установленного утверждения."
+        }
+      ]
+    },
+    {
+      "id": "GO7-09.12",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Обычные тесты всегда будут зелёными даже при несоответствии намерению",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 96,
+        "line_end": 96,
+        "quote": "обычные тесты будут у ИИ всегда зеленые",
+        "context_summary": "Автор описывает риск ложного успеха на тестах при нарушении intent.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Абсолютная формулировка не установлена и исключает информативные тестовые оракулы; проблема состоит в достаточности покрытия и соответствии критерия намерению.",
+        "conditions": "Сохранить риск ложноположительного результата как основание проверки достаточности (GO7-08.02 и GO7-08.05).",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006",
+          "D-008"
+        ],
+        "revisit_when": "При исследовании ложноположительных результатов в конкретной конфигурации.",
+        "decision_status": "not_decided",
+        "external_reference_ids": []
+      },
+      "statement_origin": "source_description",
+      "relations": [
+        {
+          "kind": "contrasts_with",
+          "target_id": "GO7-08.05",
+          "rationale": "Риск зеркалирования не равнозначен неизбежному ложному успеху."
+        }
+      ]
     }
   ],
   "external_references": [

@@ -160,7 +160,9 @@
         "kind",
         "statement",
         "source_evidence",
-        "assessment"
+        "assessment",
+        "statement_origin",
+        "relations"
       ],
       "properties": {
         "id": {
@@ -231,7 +233,8 @@
             "conditions",
             "related_decisions",
             "revisit_when",
-            "decision_status"
+            "decision_status",
+            "external_reference_ids"
           ],
           "properties": {
             "recommendation": {
@@ -264,6 +267,50 @@
             },
             "decision_status": {
               "const": "not_decided"
+            },
+            "external_reference_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "statement_origin": {
+          "enum": [
+            "source_description",
+            "analytical_interpretation"
+          ]
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "target_id",
+              "rationale"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "refines",
+                  "qualifies",
+                  "complements",
+                  "contrasts_with"
+                ]
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           }
         }
