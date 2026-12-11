@@ -1,0 +1,948 @@
+{
+  "schema_version": "0.1.0",
+  "catalog_id": "research.grace7.original.2026-12-11",
+  "status": "research_prototype",
+  "date": "2026-12-11",
+  "scope": "Атомарные инженерные механизмы, варианты политик и существенные для EFE обобщения статьи; не исчерпывающая формализация всех предложений или проверка исходников оригинала.",
+  "source": {
+    "id": "src.grace7.original.2026-12-11",
+    "url": "https://vk.ru/@turboplanner-grace-7",
+    "author": "Владимир Иванов",
+    "received": "2026-12-11",
+    "sha256": "a640a1a68e17b29c408c203a95febb38be06f863a6f76c2a18385413842ce660",
+    "locator": "Строки предоставленного Markdown-извлечения; не нумерация веб-страницы",
+    "metadata": "../../../sources/publications/grace-7-original/2026-12-11/README.source.md",
+    "access": "author_description_only",
+    "archive_status": "not_archived",
+    "archive_limitation": "Право публикации полного извлечения не установлено. Короткие цитаты приведены с атрибуцией для анализа; контекст изложен своими словами. Исходный код и изображения не проверены."
+  },
+  "groups": {
+    "GO7-01": "Источники и идентичность требований",
+    "GO7-02": "Ожидания и достаточность свидетельств",
+    "GO7-03": "Контракты и разметка реализации",
+    "GO7-04": "Структурная и смысловая проверка",
+    "GO7-05": "Семантическое ревью",
+    "GO7-06": "Свидетельства и регрессия",
+    "GO7-07": "Интерфейсы и полномочия",
+    "GO7-08": "Тестирование",
+    "GO7-09": "Обоснования и границы обобщений"
+  },
+  "atoms": [
+    {
+      "id": "GO7-01.01",
+      "group": "GO7-01",
+      "kind": "mechanism",
+      "statement": "Реестр требований из разнородных первоисточников",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 32,
+        "line_end": 34,
+        "quote": "реестр требований",
+        "context_summary": "Автор предлагает извлекать требования из спецификаций, прототипов и комментариев.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Поддерживает D-008: позволяет сохранять происхождение нормы при разных формах входа. Нужно не подменять первичное намерение его интерпретацией.",
+        "conditions": "Сохранить версии и ссылки на исходные данные; предусмотреть явное утверждение согласно D-010.",
+        "related_decisions": [
+          "D-008",
+          "D-010"
+        ],
+        "revisit_when": "При выявлении потери смысла или более подходящего механизма извлечения.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-01.02",
+      "group": "GO7-01",
+      "kind": "mechanism",
+      "statement": "Говорящие идентификаторы требований",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 26,
+        "line_end": 32,
+        "quote": "«говорящим кодом»",
+        "context_summary": "Код требования служит навигационным якорем.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Точные ссылки и читаемые ID облегчают поиск и трассировку независимо от архитектуры LLM; стабильность идентичности важнее изменяемого названия.",
+        "conditions": "Сравнить стабильный технический ID и изменяемый смысловой ключ; обеспечить ссылки между редакциями.",
+        "related_decisions": [
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При конфликте идентичности, переименовании или сравнении альтернативных схем.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-01.03",
+      "group": "GO7-01",
+      "kind": "policy",
+      "statement": "Архивирование спецификации после извлечения требований",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 32,
+        "line_end": 34,
+        "quote": "уходят в архив",
+        "context_summary": "Автор считает спецификацию одноразовым источником после формирования реестра.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Устраняет конкурирующие нормативные представления, но спецификация может сохранять уникальные ограничения и согласованные сценарии.",
+        "conditions": "Архивировать только при сохранении проверяемой связи и полного существенного содержания; роль living spec зависит от профиля.",
+        "related_decisions": [
+          "D-008",
+          "D-013",
+          "D-015"
+        ],
+        "revisit_when": "Если спецификация остаётся нормативным контрактом или содержит невыделенные сведения.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-02.01",
+      "group": "GO7-02",
+      "kind": "mechanism",
+      "statement": "Явное обязательство доказательности до выбора реализации",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 48,
+        "line_end": 52,
+        "quote": "реестр ожиданий",
+        "context_summary": "Ожидание связывает требование, проверяемое утверждение и необходимое свидетельство.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Разделяет критерий выполнения и конкретный метод его проверки, развивая D-005 и D-006; упрощает замену тестов и проверяющих без изменения требования.",
+        "conditions": "Указать область утверждения, необходимые/допустимые свидетельства и критерий достаточности; отдельный физический реестр не предписан.",
+        "related_decisions": [
+          "D-003",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "После сравнения с assurance cases, proof obligations и acceptance criteria.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-02.02",
+      "group": "GO7-02",
+      "kind": "mechanism",
+      "statement": "Типизированные требования к свидетельствам",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 151,
+        "line_end": 151,
+        "quote": "min_records relation",
+        "context_summary": "В отчёте агента названы kind, statement и атрибуты свидетельства, включая число записей и отношение.",
+        "basis": "author_report"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Машиночитаемые условия повышают проверяемость структуры, но число записей не устанавливает их достоверность и полноту.",
+        "conditions": "Различать количество, качество, применимость, независимость и происхождение; точная семантика relation неизвестна.",
+        "related_decisions": [
+          "D-004",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При получении схемы или описания семантики expectations.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-02.03",
+      "group": "GO7-02",
+      "kind": "mechanism",
+      "statement": "Категории ожиданий",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 151,
+        "line_end": 151,
+        "quote": "kind = proved/manual/external/planned/deprecated",
+        "context_summary": "Отчёт перечисляет пять значений kind.",
+        "basis": "author_report"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Названия могут смешивать метод, ответственность и жизненный цикл; без исходника это гипотеза, не установленный дефект.",
+        "conditions": "Проверить смысл категорий; исследовать раздельные оси: способ подтверждения, статус, актуальность и ответственность.",
+        "related_decisions": [
+          "D-003",
+          "D-006",
+          "D-015"
+        ],
+        "revisit_when": "При появлении определения kind и переходов состояний.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-03.01",
+      "group": "GO7-03",
+      "kind": "mechanism",
+      "statement": "Локальные обязательства модулей по производству свидетельств",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 82,
+        "line_end": 84,
+        "quote": "отправки в лог доказательства в такой-то форме",
+        "context_summary": "Шапка модуля содержит обязательство связать требование с наблюдением.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Навигация от требования к реализации облегчает диагностику и impact analysis; обязательство эмитировать запись не тождественно инварианту состояния.",
+        "conditions": "Различать логический инвариант, контракт и обязательство свидетельства; проверять пригодность шапок относительно альтернатив.",
+        "related_decisions": [
+          "D-005",
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "После сравнения с Design by Contract и формальными контрактами.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-03.02",
+      "group": "GO7-03",
+      "kind": "mechanism",
+      "statement": "Хранение невыводимого из кода контекста рядом с реализацией",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 62,
+        "line_end": 62,
+        "quote": "контекст, который не следует из кода",
+        "context_summary": "Автор выделяет бизнес- и архитектурный контекст, который код сам не объясняет.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Сохраняет rationale и предметные ограничения для агента; соответствует самодостаточности и прослеживаемости.",
+        "conditions": "Не дублировать код; связать с авторитетным решением и его редакцией.",
+        "related_decisions": [
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При обнаружении дублирования или устаревания.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-03.03",
+      "group": "GO7-03",
+      "kind": "mechanism",
+      "statement": "Машинная проверка согласованности контрактов модулей и кода",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 84,
+        "line_end": 84,
+        "quote": "она совпадает с кодом модуля",
+        "context_summary": "header_lint проверяет форму, якоря, словарь и часть соответствия коду; автор сообщает 42 типа находок.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Детерминированные проверки снимают часть нагрузки с LLM и обнаруживают структурный дрейф.",
+        "conditions": "Семантическую полноту и фактическое поведение проверять отдельно; формат разметки не предопределён.",
+        "related_decisions": [
+          "D-003",
+          "D-005",
+          "D-008"
+        ],
+        "revisit_when": "При получении полного перечня проверок и их ограничений.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-04.01",
+      "group": "GO7-04",
+      "kind": "mechanism",
+      "statement": "Структурная проверка цепочки требований и реализации",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 154,
+        "line_end": 154,
+        "quote": "req → spec → invariant → code → evidence",
+        "context_summary": "В приложении В описан mini.chain.",
+        "basis": "author_report"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Выявляет пропуски ссылок, структурный дрейф и несогласованность, облегчает навигацию и анализ влияния.",
+        "conditions": "Связность графа не доказывает истинность и полноту содержания; использовать закреплённые версии.",
+        "related_decisions": [
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При сравнении с Doorstop, GSN, Vector Grace и механизмами графовой валидации.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-04.02",
+      "group": "GO7-04",
+      "kind": "mechanism",
+      "statement": "Семантическая проверка локальных связей графа",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 77,
+        "line_end": 82,
+        "quote": "семантические проверки уже самих рёбер графа",
+        "context_summary": "Автор декомпозирует оценку требований и реализации на локальные связи.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Позволяет ограничить контекст проверки и использовать LLM для неформализованных аспектов.",
+        "conditions": "Проверять также глобальные свойства, отсутствующие требования и конфликты; не приравнивать оценку LLM к формальному доказательству.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-008"
+        ],
+        "revisit_when": "При сравнении с assurance cases и проверкой композиционных свойств.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-05.01",
+      "group": "GO7-05",
+      "kind": "policy",
+      "statement": "Ревьюер не может улучшить алгоритмический вердикт",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 155,
+        "line_end": 155,
+        "quote": "ревьюер может ухудшить, но не улучшить вердикт",
+        "context_summary": "Отчёт описывает импорт вердикта с ролью review.",
+        "basis": "author_report"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Отрицательное семантическое заключение может выявить то, что не проверяет автоматика; не позволяет отменять провал обязательной проверки убедительным самоотчётом.",
+        "conditions": "Политика должна учитывать ошибочный/устаревший оракул и процедуру его оспаривания; точная машина состояний неизвестна.",
+        "related_decisions": [
+          "D-004",
+          "D-006",
+          "D-010"
+        ],
+        "revisit_when": "Если формальная политика объединения вердиктов либо контрпример покажет блокировку корректного решения.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-05.02",
+      "group": "GO7-05",
+      "kind": "mechanism",
+      "statement": "Машиночитаемый отчёт семантического ревью",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 102,
+        "line_end": 104,
+        "quote": "в специальном XML-файле",
+        "context_summary": "Ревьюер формулирует проверяемые замечания в структурированном отчёте.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Снижает потери смысла при передаче результатов между агентами; поддерживает повторную оценку и трассировку.",
+        "conditions": "Формат должен указывать проверяемое утверждение, версию, основание и контрпример; XML необязателен.",
+        "related_decisions": [
+          "D-004",
+          "D-015"
+        ],
+        "revisit_when": "При сравнении форматов отчётности и механизмов review.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-05.03",
+      "group": "GO7-05",
+      "kind": "mechanism",
+      "statement": "Диагностические срезы по замечаниям ревью",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 104,
+        "line_end": 104,
+        "quote": "показывает срезы кода и лога",
+        "context_summary": "Чекер по отчёту ревьюера выдаёт релевантные места исполнителю.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Уменьшает объём контекста для устранения дефекта и сохраняет проверяемую связь замечания с наблюдением.",
+        "conditions": "Срез должен сохранять достаточный контекст и точные ссылки; не скрывать противоречивые свидетельства.",
+        "related_decisions": [
+          "D-004",
+          "D-015"
+        ],
+        "revisit_when": "Если локальный срез оказывается недостаточным или устарел.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-06.01",
+      "group": "GO7-06",
+      "kind": "mechanism",
+      "statement": "Структурированные журналы наблюдений",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 106,
+        "line_end": 106,
+        "quote": "исследовать крупный лог как базу данных",
+        "context_summary": "Автор рекомендует формат, пригодный для сложной фильтрации агентами.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Машиночитаемые значения, входы и исходы дают больше диагностической информации, чем бинарный статус.",
+        "conditions": "Разграничивать логи и доказательства; учитывать версии, входы, происхождение и доступность; JSONL — вариант.",
+        "related_decisions": [
+          "D-004",
+          "D-006",
+          "D-015"
+        ],
+        "revisit_when": "При сравнении с OpenTelemetry, event logs и внешними источниками наблюдений.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-06.02",
+      "group": "GO7-06",
+      "kind": "policy",
+      "statement": "Выбор актуальной записи по последнему seq",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 157,
+        "line_end": 157,
+        "quote": "по последней записи seq",
+        "context_summary": "Отчёт описывает вычисление вердикта по последней записи последовательности.",
+        "basis": "author_report"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Удобен для истории повторной проверки одного утверждения, если контекст и версия сопоставимы.",
+        "conditions": "Нельзя заменять старую запись новой для иного сценария/версии; определить область seq и критерии актуальности.",
+        "related_decisions": [
+          "D-006",
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При получении семантики seq, идентичности запуска и переходов вердикта.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-06.03",
+      "group": "GO7-06",
+      "kind": "mechanism",
+      "statement": "Регрессионный gate по свидетельствам",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 94,
+        "line_end": 96,
+        "quote": "прошли гейты качества через доказательства",
+        "context_summary": "Автор предлагает отдельный тест контроля прохождения gates.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Позволяет проверять обязательства доказательности при изменениях, включая актуальность и покрытие; дополняет регрессию поведения.",
+        "conditions": "Не засчитывать наличие записи как истинность; проверять критерии и результат, а не только gate.",
+        "related_decisions": [
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При оценке достаточности регрессии и независимости проверки.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-07.01",
+      "group": "GO7-07",
+      "kind": "mechanism",
+      "statement": "Контракты инструментов MCP",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 117,
+        "line_end": 117,
+        "quote": "имя MCP-инструмента, claims, реализация, права",
+        "context_summary": "В приложении А описана связь интерфейса инструмента с claims, правами и реализацией.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Связывает публичную операцию, ответственность и разрешения; соответствует D-006 и D-015.",
+        "conditions": "Структурная проверка контракта не обеспечивает авторизацию во время выполнения; MCP не обязателен.",
+        "related_decisions": [
+          "D-006",
+          "D-015"
+        ],
+        "revisit_when": "После сравнения с API-контрактами и policy-as-code.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-07.02",
+      "group": "GO7-07",
+      "kind": "mechanism",
+      "statement": "Контракты идентичности элементов UI",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 118,
+        "line_end": 119,
+        "quote": "data-testid",
+        "context_summary": "Приложение А связывает идентификатор UI, роль и claim.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Упрощает стабильную адресацию элементов и трассировку пользовательских сценариев.",
+        "conditions": "Наличие селектора не доказывает визуальное или смысловое соответствие; использовать прямые визуальные первоисточники.",
+        "related_decisions": [
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "После сравнения с доступностью, визуальным ревью и контрактами взаимодействия.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-07.03",
+      "group": "GO7-07",
+      "kind": "mechanism",
+      "statement": "Заявка на полномочия исполнителя",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 120,
+        "line_end": 120,
+        "quote": "полномочия агента-исполнителя",
+        "context_summary": "Автор указывает проверку заявки агентом-ревьюером.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Делает запрос прав обозримым и объяснимым; соответствует динамической авторизации D-006.",
+        "conditions": "Разделять рекомендацию ревьюера и полномочие разрешить операцию; исполнять ограничения на границе инструмента.",
+        "related_decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "revisit_when": "При сравнении с формальными языками политик и механизмами harness.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-07.04",
+      "group": "GO7-07",
+      "kind": "mechanism",
+      "statement": "Классификаторы доменов и архитектурных решений",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 62,
+        "line_end": 62,
+        "quote": "корпоративные классификаторы бизнес-доменов и архитектурных решений",
+        "context_summary": "Автор рекомендует коды доменов и архитектуры для навигации и стандартов.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Явные понятия и ограничения улучшают поисковую и смысловую согласованность.",
+        "conditions": "Требуется различать классификацию, действующую политику и историческое решение; не фиксировать конкретный стек.",
+        "related_decisions": [
+          "D-001",
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При исследовании словарей, онтологий и терминоориентированного реестра.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-07.05",
+      "group": "GO7-07",
+      "kind": "mechanism",
+      "statement": "Проверка актуальности навигационных карт AGENTS.md",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 138,
+        "line_end": 140,
+        "quote": "свежие",
+        "context_summary": "Приложение Б перечисляет tools.agents_map для карт AGENTS.md.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Проверяемая навигация уменьшает риск устаревших инструкций и ссылок.",
+        "conditions": "Проверять не только наличие и свежесть, но применимость; не генерировать дубли кода.",
+        "related_decisions": [
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При сравнении способов генерации agent context и индексов.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-08.01",
+      "group": "GO7-08",
+      "kind": "mechanism",
+      "statement": "Target-тесты по сообщениям о дефектах",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 90,
+        "line_end": 92,
+        "quote": "дополнительный контекст — это сообщения о багах",
+        "context_summary": "Автор предлагает тесты, воспроизводящие наблюдаемый дефект.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Дефект из внешнего наблюдения даёт дополнительный контекст и регрессионный сценарий; полезен для проверки ограниченного утверждения.",
+        "conditions": "Не заменяет проверки требований, для которых ещё нет зарегистрированного дефекта; оценивать достаточность и достоверность repro.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При сопоставлении с Targeted Unit Test Generation и регрессионными методами.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-08.02",
+      "group": "GO7-08",
+      "kind": "mechanism",
+      "statement": "Тесты как источник и проверка свидетельств",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 96,
+        "line_end": 96,
+        "quote": "проверять наличие доказательств в логе",
+        "context_summary": "Автор описывает тесты, запускающие код и контролирующие журнальные записи.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Тест может одновременно предоставить наблюдения и проверить условие; ценность определяется тем, достаточен ли набор свидетельств для claim.",
+        "conditions": "Проверка наличия записи недостаточна для истинности; набор тестов может быть достаточным для ограниченного утверждения, но не для произвольного универсального.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При выборе оракула, изменении области claim или выявлении ложноположительного результата.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-08.03",
+      "group": "GO7-08",
+      "kind": "mechanism",
+      "statement": "Технологические прототипы и smoke-проверки совместимости",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 96,
+        "line_end": 96,
+        "quote": "технологическими прототипами и smoke-тестами",
+        "context_summary": "Автор подчёркивает проверку конкретных версий API и библиотек.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Раннее наблюдение реальной совместимости снимает существенную неопределённость, которую знание модели не устраняет.",
+        "conditions": "Не исключать другие классы дефектов и не считать smoke полной приёмкой.",
+        "related_decisions": [
+          "D-003",
+          "D-005",
+          "D-012"
+        ],
+        "revisit_when": "При изменении версий зависимостей или класса риска.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.01",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Фиксированное распределение источников требований 20/60/20",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 24,
+        "line_end": 24,
+        "quote": "60% фиксации требований",
+        "context_summary": "Автор оценивает доли спецификаций, прототипов и комментариев.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Нет достаточной выборки и условий применимости; доли зависят от проекта и пользователя.",
+        "conditions": "Сохранить полезную идею разнородных источников (GO7-01.01), не устанавливать универсальные проценты.",
+        "related_decisions": [
+          "D-008",
+          "D-015"
+        ],
+        "revisit_when": "При появлении репрезентативных данных с определённым измерением.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.02",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Гарантированная видимость текстовых якорей в attention",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 26,
+        "line_end": 26,
+        "quote": "они всегда видны в Attention",
+        "context_summary": "Автор объясняет идентификаторы якорными векторами sparse attention.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Механизм внимания зависит от архитектуры модели; говорящий ID не даёт универсальной гарантии внимания.",
+        "conditions": "Сохранить инженерную полезность ID (GO7-01.02) без неподтверждённой причинной модели.",
+        "related_decisions": [
+          "D-001",
+          "D-015"
+        ],
+        "revisit_when": "При появлении проверенного механизма конкретной модели и определённой области действия.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.03",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Отключение всех тестов не влияет на отладку",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 38,
+        "line_end": 38,
+        "quote": "отключение вообще всех тестов",
+        "context_summary": "Автор обобщает эксперименты Kun Chen и работу о генерации тестов.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "arXiv:2602.07900v1 исследует увеличение/сокращение генерации новых тестов; оценка решения опирается на SWE-bench. Это не доказательство бесполезности всех тестов или независимой приёмки.",
+        "conditions": "Оценивать достаточность тестовых свидетельств для конкретного claim (GO7-08.02); эксперименты Kun Chen требуют отдельного анализа.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При появлении исследования конкретного класса задач с контролируемой независимой оценкой.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.04",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Незначимый расход токенов на встроенную документацию во всех условиях",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 56,
+        "line_end": 56,
+        "quote": "±1%",
+        "context_summary": "Автор ссылается на эксперимент Романа Скрыпки и обсуждает разные модели.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "defer",
+        "rationale": "Исходный эксперимент не проанализирован; расходы зависят от harness, модели и характера разметки. Нельзя утверждать универсальность.",
+        "conditions": "Изучить постановку и измерения из источника https://t.me/turboproject/4673; не вводить нормативный бюджет.",
+        "related_decisions": [
+          "D-007",
+          "D-014",
+          "D-015"
+        ],
+        "revisit_when": "После получения воспроизводимых условий и результатов эксперимента.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.05",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Модуль около 800 строк как нативная единица генерации",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 56,
+        "line_end": 56,
+        "quote": "целый модуль около 800 строк",
+        "context_summary": "Автор выводит предпочтительный размер модуля из предполагаемого окна обучения.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Из размера обучающего контекста не выводится универсальный размер модуля; семантическая целостность и связность важнее числа строк.",
+        "conditions": "Использовать контракты на выбранном уровне декомпозиции без фиксированного размера.",
+        "related_decisions": [
+          "D-001",
+          "D-015"
+        ],
+        "revisit_when": "При появлении сравнений размеров и архитектур на конкретных классах задач.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.06",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Универсальная ненужность документации и векторного поиска",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 62,
+        "line_end": 62,
+        "quote": "не нужна документация на код, векторный поиск",
+        "context_summary": "Автор ссылается на Is Grep All You Need? и также упоминает MCP.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "arXiv:2605.15184v1 сравнивает поиск по истории разговоров и влияние harness; исследование не проверяет универсальную ненужность документации, MCP или RAG в разработке.",
+        "conditions": "Выбирать поиск по задаче; сохранять невыводимый из кода контекст (GO7-03.02).",
+        "related_decisions": [
+          "D-001",
+          "D-014",
+          "D-015"
+        ],
+        "revisit_when": "После исследования на репрезентативных инженерных задачах и разных схемах доступа.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.07",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Невозможность математической формализации бизнес-инвариантов",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 64,
+        "line_end": 80,
+        "quote": "это невозможно",
+        "context_summary": "Автор противопоставляет криптографические и ERP-инварианты; предлагает семантическую проверку.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Часть бизнес-правил точно формализуема (состояния, лимиты, полномочия, расчёты); неопределённый смысл может нуждаться в семантической оценке. Универсальная невозможность не установлена.",
+        "conditions": "Сочетать формальные и семантические способы согласно D-003–D-005; не подменять строгие доказательства вероятностными заключениями.",
+        "related_decisions": [
+          "D-003",
+          "D-004",
+          "D-005"
+        ],
+        "revisit_when": "При исследовании DSL бизнес-правил, Catala, Lean и формализации нормативных текстов.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.08",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Почти нулевая вероятность алгоритмических ошибок современных LLM",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 96,
+        "line_end": 96,
+        "quote": "Ничтожна уже вероятность",
+        "context_summary": "Автор сравнивает алгоритмические ошибки с ошибками версий API.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Рейтинг алгоритмических задач не устанавливает безошибочность произвольных бизнес-алгоритмов; отказ от проверок создаёт пробел.",
+        "conditions": "Проверять алгоритмические свойства и совместимость по риску и claim.",
+        "related_decisions": [
+          "D-003",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При наличии релевантных измерений конкретного класса алгоритмов.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.09",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Гарантированная истинность доказательства из журнальной записи",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 50,
+        "line_end": 52,
+        "quote": "Доказательство — это специальная запись в логе",
+        "context_summary": "Автор определяет доказательство как запись, подтверждающую ожидание; универсальная истинность записи — риск интерпретации, а не отдельное дословное утверждение автора.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "reject_as_rule",
+        "rationale": "Запись может быть создана ошибочно, не соответствовать наблюдаемому состоянию или относиться к другой версии. Доказательность устанавливается проверкой основания и доверия.",
+        "conditions": "Сохранить журнал как носитель свидетельств; независимость и достаточность оценивать отдельно.",
+        "related_decisions": [
+          "D-004",
+          "D-005",
+          "D-006"
+        ],
+        "revisit_when": "При появлении механизмов доверенного сбора и проверки конкретных записей.",
+        "decision_status": "not_decided"
+      }
+    },
+    {
+      "id": "GO7-09.10",
+      "group": "GO7-09",
+      "kind": "claim",
+      "statement": "Полная автоматизация разработки как гарантированный результат",
+      "source_evidence": {
+        "source_id": "src.grace7.original.2026-12-11",
+        "line_start": 14,
+        "line_end": 14,
+        "quote": "100% автоматической разработки",
+        "context_summary": "Вводный текст заявляет цель или режим разработки с агентами.",
+        "basis": "author_text"
+      },
+      "assessment": {
+        "recommendation": "defer",
+        "rationale": "Описание механизмов и частного примера не подтверждает универсальную автономность или качество результата; это не предмет обязательного поведенческого тестирования EFE.",
+        "conditions": "Исследовать границы полномочий, самостоятельной работы и независимой приёмки как отдельные механизмы.",
+        "related_decisions": [
+          "D-006",
+          "D-007",
+          "D-014"
+        ],
+        "revisit_when": "При появлении данных о границах применимости и процедурах приёмки.",
+        "decision_status": "not_decided"
+      }
+    }
+  ],
+  "external_references": [
+    {
+      "id": "study.agent-generated-tests",
+      "url": "https://arxiv.org/html/2602.07900v1",
+      "scope": "Abstract и §5 RQ3; сопоставление количества генерируемых тестов, а не доказательство достаточности тестирования",
+      "archive_status": "not_archived",
+      "limitation": "Право полного копирования не установлено; фиксирована версия v1."
+    },
+    {
+      "id": "study.grep",
+      "url": "https://arxiv.org/html/2605.15184v1",
+      "scope": "Abstract, §1 и §4.1; поиск по истории разговоров и harness",
+      "archive_status": "partial",
+      "limitation": "Сохранён краткий точный фрагмент, полный HTML/PDF недоступен для загрузки из среды."
+    }
+  ]
+}
