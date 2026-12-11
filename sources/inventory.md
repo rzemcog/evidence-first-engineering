@@ -26,6 +26,15 @@
 - [Rethinking the Value of Agent-Generated Tests, arXiv:2602.07900v1](https://arxiv.org/html/2602.07900v1): **не сохранён**; проверены Abstract и постановка RQ3, редакция v1 установлена, право полного копирования не установлено. Полный обзор остаётся открытой задачей.
 - [Is Grep All You Need?, arXiv:2605.15184v1](papers/arxiv-2605.15184v1/README.source.md): **частично сохранён**; CC BY 4.0, краткий точный фрагмент Abstract, исходный HTML/PDF не загружен из-за отсутствия сетевого доступа в исполняемой среде.
 
+### Evidence-Preserving Memory (2026-12-11)
+
+- [The bitter lesson for agent memory](https://hatchery.build/blog/the-bitter-lesson-for-agent-memory), Arjun Kumar / Hatchery, 2026-12-02: **не сохранён**. Доступ 2026-12-11: readable web text. Точные байты и право полного воспроизведения не установлены; сохранены метаданные и собственный анализ, SHA-256 отсутствует.
+- [The bitter lesson of the bitter lesson for agent memory](https://hindsight.ai/oss/blog/2026/12/07/bitter-lesson-of-the-bitter-lesson), Hindsight, 2026-12-07: **не сохранён**. Доступ 2026-12-11: search extracts only. Прямое открытие страницы не удалось; доступны индексированные выдержки, не полная проверенная копия. Права и SHA-256 не установлены.
+- [Event Sourcing](https://martinfowler.com/eaaDev/EventSourcing.html), Martin Fowler, 2005-12-12: **не сохранён**. Доступ 2026-12-11: readable web text. Точные байты и право полного воспроизведения не установлены. Автор отмечает черновой характер материала.
+- [Event Sourcing pattern](https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing), Microsoft Azure Architecture Center; редакция не установлена: **не сохранён**. Доступ 2026-12-11: readable web text. Редакция и лицензия конкретного исходного файла не проверены; оригинальные байты не сохранены.
+
+[Исследование и ограничения](../docs/research/2026-12-11-evidence-preserving-memory.md) · [машиночитаемые метаданные](../docs/research/2026-12-11-evidence-preserving-memory.json). Справочные кандидаты не считаются исследованными снимками.
+
 ## Пользовательские и пилотные наблюдения
 
 - Обезличенное внешнее наблюдение о потере пользовательских возможностей при консолидации UI, приведённое в [исследовательском draft от 2026-12-11](../docs/research/requirements-management/2026-12-11-consolidation-parity-gate.md): статус — **не сохранён**. Исходные прикладные артефакты и их точная версия в репозитории EFE отсутствуют; разрешение на их публикацию не установлено. Идентификация и оригинальный URL — `UNKNOWN` в публичном контуре. Пределы проверки: сообщение о наблюдении, независимая проверка первичных артефактов и воспроизведение не выполнены (`UNVERIFIED`); локальная копия и SHA-256 отсутствуют.

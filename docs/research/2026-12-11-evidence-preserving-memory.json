@@ -1,0 +1,272 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "research_candidate_catalog",
+  "id": "EPM",
+  "date": "2026-12-11",
+  "basis_revision": "f9b0805d41289aa8faa9d17a9935af2efde55df4",
+  "status": "profile_principles_agreed_architecture_open",
+  "report": "2026-12-11-evidence-preserving-memory.md",
+  "sources": [
+    {
+      "id": "EPM-S1",
+      "title": "The bitter lesson for agent memory",
+      "author": "Arjun Kumar / Hatchery",
+      "date": "2026-12-02",
+      "url": "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory",
+      "access": "readable web text",
+      "locators": [
+        "Experimental setup",
+        "Results",
+        "Discussion: Deferring compression until query time",
+        "A bitter-lesson friendly memory system"
+      ],
+      "snapshot": "not_saved",
+      "limitation": "Точные байты и право полного воспроизведения не установлены; сохранены метаданные и собственный анализ, SHA-256 отсутствует."
+    },
+    {
+      "id": "EPM-S2",
+      "title": "The bitter lesson of the bitter lesson for agent memory",
+      "author": "Hindsight",
+      "date": "2026-12-07",
+      "url": "https://hindsight.ai/oss/blog/2026/12/07/bitter-lesson-of-the-bitter-lesson",
+      "access": "search extracts only",
+      "locators": [
+        "What we measured",
+        "Results: Interactive agents",
+        "Deep work agents",
+        "Conclusion"
+      ],
+      "snapshot": "not_saved",
+      "limitation": "Прямое открытие страницы не удалось; доступны индексированные выдержки, не полная проверенная копия. Права и SHA-256 не установлены."
+    },
+    {
+      "id": "EPM-S3",
+      "title": "Event Sourcing",
+      "author": "Martin Fowler",
+      "date": "2005-12-12",
+      "url": "https://martinfowler.com/eaaDev/EventSourcing.html",
+      "access": "readable web text",
+      "locators": [
+        "How it Works",
+        "Application State Storage"
+      ],
+      "snapshot": "not_saved",
+      "limitation": "Точные байты и право полного воспроизведения не установлены. Автор отмечает черновой характер материала."
+    },
+    {
+      "id": "EPM-S4",
+      "title": "Event Sourcing pattern",
+      "author": "Microsoft Azure Architecture Center",
+      "date": null,
+      "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/event-sourcing",
+      "access": "readable web text",
+      "locators": [
+        "Solution",
+        "Pattern advantages"
+      ],
+      "snapshot": "not_saved",
+      "limitation": "Редакция и лицензия конкретного исходного файла не проверены; оригинальные байты не сохранены."
+    }
+  ],
+  "agreed_principles": [
+    {
+      "id": "EPM-P01",
+      "statement": "Сохранять первичные события и артефакты.",
+      "status": "agreed_direction"
+    },
+    {
+      "id": "EPM-P02",
+      "statement": "Отделять наблюдения от интерпретаций.",
+      "status": "agreed_direction"
+    },
+    {
+      "id": "EPM-P03",
+      "statement": "Сохранять происхождение и версии производных знаний.",
+      "status": "agreed_direction"
+    },
+    {
+      "id": "EPM-P04",
+      "statement": "Вычислять детерминированные состояния алгоритмически.",
+      "status": "agreed_direction"
+    },
+    {
+      "id": "EPM-P05",
+      "statement": "Адаптировать извлечение к задаче и возможностям модели.",
+      "status": "agreed_direction"
+    },
+    {
+      "id": "EPM-P06",
+      "statement": "Допускать повторный анализ истории новыми методами.",
+      "status": "agreed_direction"
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "EPM-01",
+      "name": "Первичный журнал",
+      "statement": "Сохранять доступные исходные события без необратимого семантического сжатия, с адресацией исходных артефактов.",
+      "source_ids": [
+        "EPM-S1"
+      ],
+      "related_group": "C-10",
+      "status": "candidate",
+      "limitation": "Не гарантирует полноту захвата или истинность содержания; ограничения доступа и хранения открыты."
+    },
+    {
+      "id": "EPM-02",
+      "name": "Извлечение при запросе",
+      "statement": "FTS/SQL/чтение точных фрагментов позволяют отбирать контекст после появления задачи.",
+      "source_ids": [
+        "EPM-S1"
+      ],
+      "related_group": "C-19",
+      "status": "candidate",
+      "limitation": "Нужны достаточность поиска, права, ограничения объёма и ссылки на точные записи."
+    },
+    {
+      "id": "EPM-03",
+      "name": "Производные индексы и кеш",
+      "statement": "Горячий кеш, указатели и исходный журнал могут уменьшить число поисковых переходов.",
+      "source_ids": [
+        "EPM-S1",
+        "EPM-S2"
+      ],
+      "related_group": "C-19",
+      "status": "candidate",
+      "limitation": "Полная трёхуровневая архитектура Hatchery в статье не испытана; оценить актуальность и стоимость."
+    },
+    {
+      "id": "EPM-04",
+      "name": "Консолидация и адаптивное извлечение",
+      "statement": "Предварительные заметки и специализированная память могут помогать менее сильным моделям и повторным задачам.",
+      "source_ids": [
+        "EPM-S1",
+        "EPM-S2"
+      ],
+      "related_group": "C-19",
+      "status": "candidate",
+      "limitation": "Результаты зависят от моделей, задач, конфигурации и учёта write/read costs."
+    },
+    {
+      "id": "EPM-05",
+      "name": "Event Sourcing",
+      "statement": "В выбранной области состояние определяется упорядоченными событиями и правилами перехода.",
+      "source_ids": [
+        "EPM-S3",
+        "EPM-S4"
+      ],
+      "related_group": "C-04",
+      "status": "candidate",
+      "limitation": "Не равен журналу аудита; требуется полнота событий, эволюция схем, согласованность, корректный replay."
+    },
+    {
+      "id": "EPM-06",
+      "name": "CQRS и материализованные представления",
+      "statement": "Отдельные read-проекции оптимизируют запросы и могут восстанавливаться из событий.",
+      "source_ids": [
+        "EPM-S4"
+      ],
+      "related_group": "C-12",
+      "status": "candidate",
+      "limitation": "CQRS не обязателен для журнала; проверять лаг проекций и границы авторитетности."
+    },
+    {
+      "id": "EPM-07",
+      "name": "Семантические связи и provenance",
+      "statement": "Связывать события, артефакты, выводы и зависимости; версионировать интерпретации отдельно от наблюдений.",
+      "source_ids": [
+        "EPM-S1",
+        "EPM-S3"
+      ],
+      "related_group": "C-20",
+      "status": "candidate_composition",
+      "limitation": "Производный граф не удостоверяет истинность и полноту; происхождение и версии обязательны для оценки."
+    },
+    {
+      "id": "EPM-08",
+      "name": "Git и семантический журнал",
+      "statement": "Сопоставить закреплённые версии артефактов с типизированными событиями инженерной деятельности.",
+      "source_ids": [
+        "EPM-S3"
+      ],
+      "related_group": "C-04",
+      "status": "candidate_composition",
+      "limitation": "Git сохраняет изменения файлов, но не гарантирует захват причин и нормативных действий."
+    },
+    {
+      "id": "EPM-09",
+      "name": "Повторный анализ опыта",
+      "statement": "Новые способы анализа могут извлекать из старых эпизодов ранее не замеченные зависимости и гипотезы.",
+      "source_ids": [
+        "EPM-S1"
+      ],
+      "related_group": "C-21",
+      "status": "candidate_composition",
+      "limitation": "Ретроспективный анализ не доказывает полезность улучшения или воспроизводимость внешнего мира."
+    },
+    {
+      "id": "EPM-10",
+      "name": "Различение записи и утверждения",
+      "statement": "Неизменяемость записи свидетельствует о сохранённом содержании, а не об истинности заявления.",
+      "source_ids": [],
+      "related_group": "C-08",
+      "status": "efe_analysis",
+      "limitation": "Нормативный статус и достаточность подтверждаются отдельно согласно D-004/D-006/D-010."
+    }
+  ],
+  "questions": [
+    "Q-03",
+    "Q-04"
+  ],
+  "related_decisions": [
+    "D-003",
+    "D-004",
+    "D-006",
+    "D-008",
+    "D-010",
+    "D-011",
+    "D-013",
+    "D-014",
+    "D-015",
+    "D-016",
+    "D-017"
+  ],
+  "architectures": [
+    {
+      "id": "EPM-A",
+      "name": "Авторитетные реестры + журнал аудита",
+      "authority": "Реестр; журнал содержит наблюдения и историю действий.",
+      "tradeoff": "Меньше сложность; replay состояния не гарантирован."
+    },
+    {
+      "id": "EPM-B",
+      "name": "Event Sourcing для нормативных и других выбранных сущностей",
+      "authority": "События с проверенными переходами; состояние — проекция.",
+      "tradeoff": "Исторические запросы и реконструкция; схемы, согласованность и миграция сложнее."
+    },
+    {
+      "id": "EPM-C",
+      "name": "Гибрид",
+      "authority": "Явно определено для каждого типа сущности и контекста; Git хранит версии артефактов.",
+      "tradeoff": "Разные механизмы по потребностям; важно избежать двойной авторитетности."
+    }
+  ],
+  "composition_candidates": [
+    "Event Sourcing + CQRS",
+    "Event Log + Knowledge Graph",
+    "Event Log + специализированная память",
+    "Git + семантический журнал"
+  ],
+  "next_research": [
+    "Сравнить варианты по D-008, D-010, D-015, D-017, требованиям к адресации и стоимости.",
+    "Проверить лицензии и закреплённые версии исходников Tardigrade/Hatchery, Hindsight и benchmark harness; проверить сопоставимость оценок.",
+    "Сопоставить PROV-O, nanopublications, RDF/SHACL, Materialized View и механизмы памяти Codex, Hermes, Memento, OpenViking и IGAS с существующими C-19/C-21.",
+    "Определить гранулярность событий, границы захвата, identity/revision, причинность, авторизацию, устаревание кешей, конфиденциальность и допустимое удаление.",
+    "После изучения источников проверить нерешённые существенные свойства на небольшом сценарии вне EFER по D-014; не проводить обязательное массовое сравнение моделей."
+  ],
+  "limitations": [
+    "Не универсальное нормативное решение и не выбранная физическая архитектура; D-010 остаётся применим.",
+    "Не заявляется полное сохранение мира или скрытого рассуждения, только доступные и разрешённые записи; семантическое сжатие производных представлений допустимо.",
+    "Не независимое воспроизведение экспериментов. Источники Hatchery и Hindsight связаны с их продуктами; конфигурации и расходы не отождествлять."
+  ]
+}

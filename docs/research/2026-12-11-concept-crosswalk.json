@@ -2321,13 +2321,20 @@
         "completeness",
         "terminology",
         "adaptive-references",
-        "question-evolution"
+        "question-evolution",
+        "evidence-preserving-memory"
       ],
       "question": "Какие минимальные сущности и отношения позволяют отличать первичный факт, интерпретацию, оценку, решение и проверку?",
       "first": "На закреплённых материалах сравнить PROV-O, nanopublications, RDF/SHACL, ADR, OSLC и systematic mapping.",
       "priority_basis": "Согласованный этап 3 после реконструкции/анализа; влияет на управляемость всех остальных вопросов.",
       "revision": 1,
-      "status": "open"
+      "status": "open",
+      "related_research": [
+        {
+          "path": "research/2026-12-11-evidence-preserving-memory.md",
+          "scope": "авторитетность, происхождение, проекции и извлечение"
+        }
+      ]
     },
     {
       "id": "Q-04",
@@ -2340,13 +2347,20 @@
       "pending": [
         "upstream-learning",
         "ideation",
-        "question-evolution"
+        "question-evolution",
+        "evidence-preserving-memory"
       ],
       "question": "Что считается новым знанием, полезным улучшением и достаточным поиском? Какие основания инициируют пересмотр?",
       "first": "Разобрать Vibe PPM и lineage-aware discovery вместе с реконструированными механизмами опыта, не выдавая пересказы за проверенные свойства.",
       "priority_basis": "Детализирует согласованный D-015.",
       "revision": 1,
-      "status": "open"
+      "status": "open",
+      "related_research": [
+        {
+          "path": "research/2026-12-11-evidence-preserving-memory.md",
+          "scope": "ретроспективный анализ и проверка полезности опыта"
+        }
+      ]
     },
     {
       "id": "Q-05",
