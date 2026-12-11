@@ -1,0 +1,1321 @@
+{
+  "schema_version": "0.5.0",
+  "kind": "project_state_projection",
+  "status": "reconciliation_in_progress_not_normative",
+  "as_of": "2026-12-11",
+  "basis_revision": "c24f2018d1105d942277c575a8c75383ca34ab48",
+  "coverage": {
+    "included": "Дерево исследовательских материалов, нормативные и проектные документы, реестр источников, доступные пересказы истории, явно идентифицированные находки и предложения из выбранных каталогов.",
+    "limitations": [
+      "Реконструкция исходных обсуждений частична. Идентифицированные записи выбранных каталогов сопоставлены по содержанию; полный аудит намерений, неидентифицированных положений и первичных сообщений не завершён.",
+      "Полнота неизвестных источников не измерена; внешние источники и EFER runtime не перепроверялись.",
+      "Статусы исследования и реализации являются классификацией по доступным артефактам, а не отдельными утверждёнными требованиями."
+    ],
+    "navigation": {
+      "scope": "Файлы docs/research/ закреплённой ревизии и добавленный аудит",
+      "total_files": 26,
+      "files_linked_to_streams": 26,
+      "meaning": "Прямое навигационное покрытие; не оценка глубины, качества, актуальности или полноты исследований."
+    }
+  },
+  "authorities": {
+    "normative": "decisions.md",
+    "profile": "our-composition.md",
+    "research": "research/",
+    "source_inventory": "../sources/inventory.md"
+  },
+  "decisions": [
+    {
+      "id": "D-001",
+      "label": "Название и архитектурная независимость",
+      "status": "agreed",
+      "scope": "Универсальная EFE без обязательного технологического стека.",
+      "open": "Выбор компонентов и архитектуры конкретного профиля.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-002",
+      "label": "Область применения",
+      "status": "agreed",
+      "scope": "Весь жизненный цикл ПО, расширяемость; без обязательной линейной последовательности фаз.",
+      "open": "Границы расширения на другие классы задач.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-003",
+      "label": "Общая модель доказательности",
+      "status": "agreed_principles",
+      "scope": "Адаптивность, независимость, максимально полезная формализация.",
+      "open": "Политики строгости, методы, бюджет.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-004",
+      "label": "Независимость",
+      "status": "agreed",
+      "scope": "Независимое основание, а не обязательный второй агент.",
+      "open": "Модель доверия, общие источники ошибок и достаточные основания.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-005",
+      "label": "Формализация",
+      "status": "agreed",
+      "scope": "Проверяемость каждого принятого требования; приоритет сильных полезных проверок.",
+      "open": "Классы задач, пороги и условия поиска более сильного метода.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-006",
+      "label": "Приёмка, усилия и полномочия",
+      "status": "agreed_principles",
+      "scope": "DONE только с достаточными независимыми свидетельствами; остановка и принятие риска отдельно; запрет самоэскалации.",
+      "open": "Риск, достаточность усилий, авторизация, исключения и возобновление.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-007",
+      "label": "Управление ресурсами",
+      "status": "agreed_principles",
+      "scope": "Настраиваемые и комбинируемые режимы бюджета и достижения цели.",
+      "open": "Иерархия настроек, пределы, дефолты, критерии прогресса.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-008",
+      "label": "Первоначальное намерение",
+      "status": "agreed_concept",
+      "scope": "Первичные источники, версионируемые требования, происхождение и прослеживаемость.",
+      "open": "Нормативная сила, форматы, полнота захвата, доступ и проверки смысла.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-009",
+      "label": "Инварианты и политики",
+      "status": "preliminary",
+      "scope": "Предварительный аудит разграничения гарантий и способов реализации.",
+      "open": "Согласовать конкретные границы, наследование, приоритеты, дефолты.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-010",
+      "label": "Изменение требований и архитектуры",
+      "status": "agreed_principles",
+      "scope": "Версии draft, отдельное утверждение пользователем, защита от stale-base; архитектура в пределах полномочий.",
+      "open": "Техническое подтверждение, конфликты, UX, граница нормативных и технических изменений.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-011",
+      "label": "Два направления",
+      "status": "agreed",
+      "scope": "Универсальный каталог и проектная композиция развиваются параллельно.",
+      "open": "Состав и основания выбора механизмов профиля.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-012",
+      "label": "Проактивный анализ пробелов",
+      "status": "agreed",
+      "scope": "Агент выявляет пробелы и предлагает draft; глубина настраивается.",
+      "open": "Условия и методы анализа, бюджет, форматы.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-013",
+      "label": "Двунаправленное исследование",
+      "status": "agreed",
+      "scope": "Требования направляют поиск, находки инициируют предложения; переиспользование до создания нового.",
+      "open": "Формат связей, критерии достаточного исследования.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-014",
+      "label": "Метод исследования",
+      "status": "agreed",
+      "scope": "Код и первоисточники в приоритете; точечные испытания по нерешённым вопросам, без обязательных поведенческих прогонов.",
+      "open": "Конкретная очередность исследований и критерии закрытия вопросов.",
+      "source": "decisions.md"
+    },
+    {
+      "id": "D-015",
+      "label": "Эволюционирующая методология",
+      "status": "agreed_principles",
+      "scope": "Обозримость, основания выбора, композиция, upstream, опыт, human/agents-friendly, пересматриваемость и самоприменение.",
+      "open": "Модель и организация исследовательской трассировки, метрики, интерфейсы, автоматизация.",
+      "source": "decisions.md"
+    }
+  ],
+  "profile_choice": {
+    "status": "agreed_direction",
+    "current": "Git-first: версионируемые машиночитаемые файлы методологии и исследования в Git являются авторитетным источником; БД допустима как перестраиваемый индекс.",
+    "target": "Разделённая ответственность: Git для общего знания и БД для локального прикладного состояния, обмен закреплёнными ревизиями и предложениями.",
+    "open": "Универсальный формат, схема, импорт/экспорт, разрешение конфликтов и конкретная реализация EFER остаются открытыми.",
+    "source": "our-composition.md",
+    "adaptive_references": {
+      "status": "agreed_direction",
+      "approach": "Устойчивая идентичность объектов и автоматическое детерминированное разрешение ссылок, независимо от физического пути и конкретного редактора.",
+      "source": "our-composition.md",
+      "open": "Синтаксис, resolver, закрепление редакций, миграция и критерии приёмки."
+    }
+  },
+  "streams": [
+    {
+      "key": "project-governance",
+      "name": "Управление самой EFE",
+      "decisions": [
+        "D-001",
+        "D-002",
+        "D-011",
+        "D-013",
+        "D-014",
+        "D-015"
+      ],
+      "research": "concept_defined",
+      "choice": "principles_agreed",
+      "implementation": "partial_artifacts",
+      "current": "Реестр D-решений, каталог вариантов, проектный профиль, AGENTS.md и политика источников. Нет целостной очереди вопросов и актуальных представлений.",
+      "next": "Связать открытые вопросы и предложения с источниками, статусами и конкретной точкой возобновления; проверить полноту относительно известных материалов.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "Решения"
+        },
+        {
+          "path": "universal-options.md",
+          "label": "Универсальные варианты"
+        },
+        {
+          "path": "our-composition.md",
+          "label": "Проектная композиция"
+        },
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Концепция исследовательской прослеживаемости"
+        },
+        {
+          "path": "research/requirements-management/2026-11-12-research-methodology.md",
+          "label": "Действующая методика D-014"
+        },
+        {
+          "path": "research/requirements-management/experiments-plan.md",
+          "label": "Отложенная программа T01–T07"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        },
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и адресация"
+        }
+      ]
+    },
+    {
+      "key": "intent",
+      "name": "Намерения, требования и изменения",
+      "decisions": [
+        "D-008",
+        "D-010",
+        "D-012"
+      ],
+      "research": "partial_source_audit",
+      "choice": "principles_agreed",
+      "implementation": "separate_prototype",
+      "current": "GRACE Marketplace и OpenSpec изучены по коду, Vector Grace частично; есть документальное сравнение Spec Kit, Kiro, Doorstop. GRACE Original изучен по описанию, не по коду.",
+      "next": "Закончить вопросы ревизий, применимости и защиты смысла: Vector Grace; Doorstop review fingerprints/suspect links; OpenSpec merge/archive/stale-base; затем уточнить варианты по Spec Kit и Kiro.",
+      "sources": [
+        {
+          "path": "research/requirements-management/README.md",
+          "label": "Индекс цикла"
+        },
+        {
+          "path": "research/requirements-management/2026-12-01-vector-grace-registry-first-pass.md",
+          "label": "Vector Grace"
+        },
+        {
+          "path": "research/requirements-management/2026-11-22-openspec-source-first-pass.md",
+          "label": "OpenSpec"
+        },
+        {
+          "path": "research/requirements-management/2026-11-12-comparison.md",
+          "label": "Первое сравнение"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "GRACE 7"
+        },
+        {
+          "path": "research/requirements-management/2026-11-12-grace-requirements.md",
+          "label": "Первый обзор GRACE"
+        },
+        {
+          "path": "research/requirements-management/2026-12-01-grace-author-search-followup.md",
+          "label": "Поиск авторской реализации"
+        },
+        {
+          "path": "research/requirements-management/2026-12-01-grace-provenance.md",
+          "label": "Происхождение GRACE"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        },
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и адресация"
+        }
+      ]
+    },
+    {
+      "key": "evidence",
+      "name": "Свидетельства, достаточность и независимость",
+      "decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-006"
+      ],
+      "research": "partial_source_audit",
+      "choice": "principles_agreed",
+      "implementation": "research_only",
+      "current": "Выявлены GRACE assertions, verification entries, журналы, ожидания и асимметричное ревью; есть первые сведения о replay/measure Vector Grace. Методология достаточности ещё не определена.",
+      "next": "Сопоставить evidence/defeaters, ожидания и критерии достаточности с GSN/assurance cases, proof obligations и независимыми оракулами; завершить measure/diagnostics Vector Grace.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-11-22-grace-source-audit.md",
+          "label": "GRACE Marketplace"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+          "label": "Атомы GRACE 7"
+        },
+        {
+          "path": "research/requirements-management/2026-12-01-vector-grace-registry-first-pass.md",
+          "label": "Vector Grace"
+        },
+        {
+          "path": "decisions.md",
+          "label": "D-003–D-006"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        }
+      ]
+    },
+    {
+      "key": "testing",
+      "name": "Тестирование, формальные и семантические проверки",
+      "decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-014"
+      ],
+      "research": "fragmentary_review",
+      "choice": "principles_agreed",
+      "implementation": "research_only",
+      "current": "Тесты рассматриваются относительно достаточности свидетельств; строгие и семантические проверки дополняют друг друга. Отдельные статьи проверены, систематический сравнительный обзор не завершён.",
+      "next": "Восстановить корпус первоисточников по EBT/TDD/ATDD/targeted tests, reward hacking, формальной верификации; проверить область действия эмпирических выводов и сопоставить способы проверки свойств.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "Границы выводов"
+        },
+        {
+          "path": "reuse-candidates.md",
+          "label": "Кандидаты"
+        },
+        {
+          "path": "../sources/inventory.md",
+          "label": "Доказательная база"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        }
+      ]
+    },
+    {
+      "key": "authority",
+      "name": "Политики, риск, полномочия, усилия",
+      "decisions": [
+        "D-006",
+        "D-007",
+        "D-009",
+        "D-010"
+      ],
+      "research": "concept_defined",
+      "choice": "principles_agreed_details_open",
+      "implementation": "research_only",
+      "current": "Определены запреты самоаттестации и самоэскалации, остановка отдельно от успеха; предварительно выделены конфигурируемые политики. Нет окончательной модели рисков и полномочий.",
+      "next": "Исследовать Vibe PPM/Governance Mesh, OPA, Cedar и другие policy engines; разделить нормативную семантику, механизм авторизации и проверку исполнения.",
+      "sources": [
+        {
+          "path": "configuration-boundaries.md",
+          "label": "Предварительный аудит"
+        },
+        {
+          "path": "decisions.md",
+          "label": "D-006–D-010"
+        },
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Предложение формальной проверки"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        }
+      ]
+    },
+    {
+      "key": "policy-verification",
+      "name": "Верификация skills и policies",
+      "decisions": [
+        "D-003",
+        "D-005",
+        "D-006",
+        "D-010"
+      ],
+      "research": "candidate_identified",
+      "choice": "research_direction_supported",
+      "implementation": "research_only",
+      "current": "Есть концепция разделения формальной модели, смысловой адекватности и исполнения; Lean-пример не является проверенным proof. Технический сравнительный аудит средств не проведён.",
+      "next": "Разобрать Lexifina, Cedar Lean, Catala, деонтическую логику, SMT/model checking: какие классы дефектов проверяются и что требует семантического анализа; исследовать на существующих правилах EFE без изменения их нормативного содержания.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Draft проверки инструкций"
+        },
+        {
+          "path": "../AGENTS.md",
+          "label": "Правила репозитория"
+        },
+        {
+          "path": "configuration-boundaries.md",
+          "label": "Границы политики"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        }
+      ]
+    },
+    {
+      "key": "architecture",
+      "name": "Архитектура и композиция",
+      "decisions": [
+        "D-001",
+        "D-010",
+        "D-011",
+        "D-013",
+        "D-015"
+      ],
+      "research": "partial_source_audit",
+      "choice": "proposals_open",
+      "implementation": "research_only",
+      "current": "Architect First, GRACE scopes/contracts и эволюционный поиск изучены частично. P-001/P-002 и F01–F09 не приняты как выбранные компоненты.",
+      "next": "Сравнить роли механизмов и их перекрытие; проверить SIM/FAM, Structurizr, ArchUnit, gates и способы сохранения оснований. Сформировать небольшие композиции с альтернативами, условиями применимости и пересмотра.",
+      "sources": [
+        {
+          "path": "our-composition.md",
+          "label": "P-001/P-002"
+        },
+        {
+          "path": "research/architecture/2026-11-22-architect-first.md",
+          "label": "Architect First"
+        },
+        {
+          "path": "research/requirements-management/2026-11-22-findings-and-proposals.md",
+          "label": "F01–F09"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        }
+      ]
+    },
+    {
+      "key": "knowledge",
+      "name": "Инженерные знания и исследовательская трассировка",
+      "decisions": [
+        "D-008",
+        "D-013",
+        "D-015"
+      ],
+      "research": "experimental_catalog",
+      "choice": "profile_storage_agreed_semantics_open",
+      "implementation": "pilot_artifact",
+      "current": "GRACE 7: 40 атомов, 24 типизированные связи, экспериментальная JSON Schema. Согласовано Git-first для исследовательского профиля и разделение ответственности с прикладной БД. Универсальная семантика атомов, оценки и связей не выбрана.",
+      "next": "Сопоставить PROV-O, nanopublications, RDF/SHACL, ADR, OSLC и systematic mapping; проверить пригодность на одном уже изученном источнике и на одном действующем решении, не меняя нормативный смысл.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Структурированные знания"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+          "label": "Пилот"
+        },
+        {
+          "path": "research/research-atom-catalog.schema.json",
+          "label": "Экспериментальная схема"
+        },
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Трассировка"
+        },
+        {
+          "path": "our-composition.md",
+          "label": "Хранение в проектном профиле"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        },
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и адресация"
+        }
+      ]
+    },
+    {
+      "key": "visual",
+      "name": "Visual-first и агентный доступ",
+      "decisions": [
+        "D-008",
+        "D-015"
+      ],
+      "research": "concept_and_review",
+      "choice": "principles_agreed_design_open",
+      "implementation": "pilot_artifact",
+      "current": "Есть интерактивный концепт карты GRACE 7 в обсуждении и статическая карта/раскрываемые группы в репозитории. Есть обзор UI/UX EFER и draft контроля визуальных первоисточников. Единой производной навигации по EFE нет.",
+      "next": "Определить сценарии обзора и раскрытия деталей; из существующего каталога получить обзор, очередь решений и impact view. Исследовать способы генерации представлений, не утверждая конкретный UI или MCP для EFER.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Visual-first концепция"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "Карта GRACE 7"
+        },
+        {
+          "path": "research/ui-ux/2026-12-03-efer-ui-ux.md",
+          "label": "UI/UX EFER"
+        },
+        {
+          "path": "research/requirements-management/2026-12-07-scope-ui-contract-and-self-intents.md",
+          "label": "Визуальные первоисточники"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        },
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и адресация"
+        }
+      ]
+    },
+    {
+      "key": "evolution",
+      "name": "Эволюция, upstream, опыт и discovery",
+      "decisions": [
+        "D-012",
+        "D-013",
+        "D-015"
+      ],
+      "research": "concept_and_review",
+      "choice": "principles_agreed",
+      "implementation": "research_only",
+      "current": "Целевые контуры согласованы, idea-generator-2 разобран, Vibe PPM рассмотрен концептуально, есть пилотное наблюдение о дрейфе исторического контекста и UI. Мониторинг и замкнутый контур обработки опыта не реализованы в исследовании EFE.",
+      "next": "Определить сигналы пересмотра, критерии нового знания, поиск неизвестных альтернатив и перенос локального опыта в общую методологию. Сопоставить Vibe PPM и lineage-aware discovery.",
+      "sources": [
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Эволюция"
+        },
+        {
+          "path": "research/ideation/2026-11-22-idea-generator-2.md",
+          "label": "idea-generator-2"
+        },
+        {
+          "path": "research/requirements-management/2026-12-07-scope-ui-contract-and-self-intents.md",
+          "label": "Наблюдение"
+        },
+        {
+          "path": "../sources/publications/vibe-ppm-v1.0/README.source.md",
+          "label": "Vibe PPM"
+        },
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-concept-crosswalk.json",
+          "label": "Содержательное сопоставление концепций"
+        },
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и адресация"
+        }
+      ]
+    },
+    {
+      "key": "deliverables",
+      "name": "Гайд, Quick Start, skills, промпты, roadmap",
+      "decisions": [
+        "D-001",
+        "D-002",
+        "D-011",
+        "D-015"
+      ],
+      "research": "scope_defined",
+      "choice": "outcomes_agreed",
+      "implementation": "not_started_as_deliverable",
+      "current": "Согласовано назначение конечных материалов. Исследовательские документы и пилот JSON не являются готовым гайдом или комплектом внедрения.",
+      "next": "Определить минимально полезный вертикальный срез: один понятный сценарий evidence-first, набор настраиваемых практик, пример доказательности и ограничения. Начать создание гайда после согласования его требований.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "Требования к конечным материалам"
+        },
+        {
+          "path": "../README.md",
+          "label": "Предполагаемые продукты"
+        }
+      ]
+    },
+    {
+      "key": "efer",
+      "name": "EFER (отдельный контур)",
+      "decisions": [
+        "D-008",
+        "D-010",
+        "D-015"
+      ],
+      "research": "separate_scope",
+      "choice": "not_mandatory_efe_architecture",
+      "implementation": "separate_development_not_reaudited",
+      "current": "Есть отдельные логическая модель, UI-исследование, регрессионный аудит и согласованная классификация его результатов. Это не выбор обязательной архитектуры EFE и не повторная проверка текущего runtime.",
+      "next": "Передавать только требования и концептуальные предложения через отдельный контур. Не изменять код, схему, API, тесты, конфигурацию или данные; не проводить пилот на EFER в текущей работе.",
+      "sources": [
+        {
+          "path": "../efer/README.md",
+          "label": "EFER"
+        },
+        {
+          "path": "research/requirements-management/2026-12-05-efer-regression-audit-triage.md",
+          "label": "Классификация аудита"
+        },
+        {
+          "path": "research/requirements-management/2026-12-02-efer-logical-model.md",
+          "label": "Логическая модель"
+        },
+        {
+          "path": "research/requirements-management/2026-12-07-scope-ui-contract-and-self-intents.md",
+          "label": "Предложение раздельного наполнения"
+        },
+        {
+          "path": "research/requirements-management/2026-12-05-efer-regression-audit.md",
+          "label": "Исходный аудит EFER"
+        }
+      ]
+    }
+  ],
+  "pending": [
+    {
+      "key": "risk-effort",
+      "kind": "user_intent_open",
+      "name": "Допустимый риск, достаточность усилий, динамические полномочия",
+      "status": "partly_discussed",
+      "next": "Определить признаки риска, недостаточного прогресса и оснований остановки; авторитет решения и конфигурируемые пределы.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "D-006/D-007"
+        },
+        {
+          "path": "configuration-boundaries.md",
+          "label": "Предварительные политики"
+        }
+      ]
+    },
+    {
+      "key": "evidence-sufficiency",
+      "kind": "user_intent_open",
+      "name": "Когда тест или совокупность свидетельств достаточны",
+      "status": "partly_discussed",
+      "next": "Согласовать семантику утверждений, область, доверие, независимость, полноту и допустимые сочетания проверок.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "D-003–D-006"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "Обязательства доказательности"
+        }
+      ]
+    },
+    {
+      "key": "completeness",
+      "kind": "user_intent_open",
+      "name": "Полнота исследования, видимость состояния и управление неизвестным",
+      "status": "partly_discussed",
+      "next": "Определить вопросы и версионированный объём поиска; различать покрытие известного пространства, глубину, актуальность, достаточность и пробелы.",
+      "sources": [
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Согласованные принципы D-015"
+        },
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Представления"
+        }
+      ]
+    },
+    {
+      "key": "traceability",
+      "kind": "user_intent_open",
+      "name": "Атомизация всех исследований и действующих решений",
+      "status": "pilot_only",
+      "next": "Согласовать семантику и процедуру миграции без изменения нормативной редакции; проверить пилот на другом источнике.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "План и границы"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+          "label": "Пилот GRACE 7"
+        }
+      ]
+    },
+    {
+      "key": "visual-navigation",
+      "kind": "user_intent_open",
+      "name": "Human-friendly карта знаний и причин решений",
+      "status": "concept_only",
+      "next": "Согласовать сценарии навигации, фильтры, раскрытие и влияние изменений; обеспечить одно авторитетное основание для всех представлений.",
+      "sources": [
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Представления"
+        },
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Visual-first"
+        }
+      ]
+    },
+    {
+      "key": "upstream-learning",
+      "kind": "user_intent_open",
+      "name": "Регулярный upstream, расширение исследуемых источников, обучение на собственном опыте",
+      "status": "principles_only",
+      "next": "Определить механизм обнаружения изменений, очередь оценки влияния, проверку эффекта улучшений, правила пересмотра.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "D-015"
+        },
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Эволюция"
+        }
+      ]
+    },
+    {
+      "key": "formal-policies",
+      "kind": "user_intent_open",
+      "name": "Формальная проверка AGENTS.md, skills и policies",
+      "status": "proposal",
+      "next": "Исследовать готовые подходы и модель норм; сравнить анализ противоречий, пробелов, достижимости и исполнимости.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Формальная и семантическая верификация"
+        }
+      ]
+    },
+    {
+      "key": "ideation",
+      "kind": "proposal",
+      "name": "P-001 — эволюционный поиск идей",
+      "status": "not_decided",
+      "next": "Оценить границы поиска, обоснованность альтернатив, варианты использования без отдельного сервиса.",
+      "sources": [
+        {
+          "path": "our-composition.md",
+          "label": "P-001"
+        }
+      ]
+    },
+    {
+      "key": "pre-code",
+      "kind": "proposal",
+      "name": "P-002 — проверяемые модели intent/architecture",
+      "status": "not_decided",
+      "next": "Сопоставить SIM/FAM, GRACE и архитектурные DSL; определить проверяемые свойства и условия применения.",
+      "sources": [
+        {
+          "path": "our-composition.md",
+          "label": "P-002"
+        }
+      ]
+    },
+    {
+      "key": "grace-open-mechanisms",
+      "kind": "proposal",
+      "name": "GRACE Marketplace, Vector Grace и OpenSpec: G/O/F/VG-находки",
+      "status": "not_decided",
+      "next": "Нормализовать перекрывающиеся механизмы; оценить каждый по вопросу и альтернативам, не принимать группы целиком.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-11-22-grace-source-audit.md",
+          "label": "G01–G09"
+        },
+        {
+          "path": "research/requirements-management/2026-11-22-openspec-source-first-pass.md",
+          "label": "O01–O04, P-OS"
+        },
+        {
+          "path": "research/requirements-management/2026-11-22-findings-and-proposals.md",
+          "label": "F01–F09"
+        },
+        {
+          "path": "research/requirements-management/2026-12-01-vector-grace-registry-first-pass.md",
+          "label": "VG01–VG07"
+        }
+      ]
+    },
+    {
+      "key": "grace-original",
+      "kind": "proposal",
+      "name": "GRACE 7: 40 атомарных исследовательских оценок",
+      "status": "not_decided",
+      "next": "Рассматривать механизмы по отдельности: 13 рекомендаций, 15 адаптаций, 10 отклонений как общих правил, 2 отложенных оценки. Ни один атом не принят нормативно по факту наличия в каталоге.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+          "label": "Каталог"
+        }
+      ]
+    },
+    {
+      "key": "historical-scope",
+      "kind": "proposal",
+      "name": "Применимость исторических источников и проверка визуальных требований",
+      "status": "draft_not_decided",
+      "next": "Отдельно рассмотреть draft efe-scope-ui-contract-and-self-intents@v2; исходное наблюдение UNVERIFIED, выводы не превращать в обязательные правила без принятия.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-12-07-scope-ui-contract-and-self-intents.md",
+          "label": "Draft"
+        }
+      ]
+    },
+    {
+      "key": "research-standards",
+      "kind": "proposal",
+      "name": "PROV-O, nanopublications, RDF/SHACL, ADR, OSLC и systematic mapping",
+      "status": "research_direction_supported",
+      "next": "Сравнить семантику, стоимость, гранулярность, применимость и возможности повторного использования до выбора схемы.",
+      "sources": [
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Кандидаты"
+        },
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Открытые форматы"
+        }
+      ]
+    },
+    {
+      "key": "t01-t07",
+      "kind": "deferred",
+      "name": "Массовый план поведенческих испытаний T01–T07",
+      "status": "removed_from_mandatory_scope",
+      "next": "Не выполнять как обязательную программу; сохранить историю и отдельную возможность будущего исследования harness.",
+      "sources": [
+        {
+          "path": "research/requirements-management/experiments-plan.md",
+          "label": "Историческая программа"
+        },
+        {
+          "path": "decisions.md",
+          "label": "D-014"
+        }
+      ]
+    },
+    {
+      "key": "efer-pilot",
+      "kind": "out_of_scope",
+      "name": "Пилот трассировки непосредственно в EFER",
+      "status": "withdrawn_from_current_plan",
+      "next": "Не использовать EFER как площадку эксперимента в текущем исследовании; только требования и концептуальные предложения.",
+      "sources": [
+        {
+          "path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "label": "Актуальная граница"
+        },
+        {
+          "path": "decisions.md",
+          "label": "D-015"
+        }
+      ]
+    },
+    {
+      "key": "full-grace-arch",
+      "kind": "blocked",
+      "name": "Аудит закрытого оригинала GRACE 7 по коду",
+      "status": "source_unavailable",
+      "next": "Использовать авторское описание с оговоркой; отслеживать новые материалы. Не заменять оригинал сторонними реализациями.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "Границы"
+        },
+        {
+          "path": "../sources/inventory.md",
+          "label": "Источник"
+        }
+      ]
+    },
+    {
+      "key": "final-schema",
+      "kind": "proposal",
+      "name": "Универсальная JSON-схема и миграция D-решений",
+      "status": "not_decided",
+      "next": "Не принимать экспериментальную 0.1.0 автоматически; сопоставить существующие форматы, сохранить действующий Markdown до отдельно согласованного переноса.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Draft"
+        },
+        {
+          "path": "research/research-atom-catalog.schema.json",
+          "label": "Пилотная схема"
+        }
+      ]
+    },
+    {
+      "key": "configuration-policy",
+      "kind": "user_intent_open",
+      "name": "Конфигурируемость и нормативные границы",
+      "status": "partly_discussed",
+      "next": "Развести обязательные гарантии, настраиваемые политики и проектные предпочтения; определить приоритеты, наследование, значения по умолчанию и выбор профиля. D-009 остаётся предварительным аудитом.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "D-007/D-009"
+        },
+        {
+          "path": "configuration-boundaries.md",
+          "label": "Предварительные политики"
+        },
+        {
+          "path": "our-composition.md",
+          "label": "Открытые проектные решения"
+        }
+      ]
+    },
+    {
+      "key": "architecture-evaluation",
+      "kind": "user_intent_open",
+      "name": "Оценка архитектурных вариантов и эффективности",
+      "status": "partly_discussed",
+      "next": "Определить критерии сравнения применимости, композиционных гарантий, стоимости и заменяемости; отдельно выбирать техническую проверку по D-014, не вводить массовые бенчмарки моделей.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "Открытые вопросы, D-013–D-015"
+        },
+        {
+          "path": "our-composition.md",
+          "label": "Шаблон проектного решения"
+        }
+      ]
+    },
+    {
+      "key": "guide-scope",
+      "kind": "user_intent_open",
+      "name": "Конкретизация конечных материалов и сценариев Quick Start",
+      "status": "partly_discussed",
+      "next": "Согласовать состав учебных материалов, примеры, варианты внедрения, skills, промпты, инструкции развёртывания и roadmap; сохранять техническую полноту и объяснения простыми словами. Назначение уже согласовано; сам гайд следует после формализации его требований.",
+      "sources": [
+        {
+          "path": "decisions.md",
+          "label": "Требования к конечным материалам"
+        },
+        {
+          "path": "../README.md",
+          "label": "Целевые продукты"
+        }
+      ]
+    },
+    {
+      "key": "source-corpus",
+      "kind": "user_intent_open",
+      "name": "Корпус первоисточников по EBT, тестированию и формальным методам",
+      "status": "partly_discussed",
+      "next": "Восстановить перечень цитированных работ и постов; сопоставить с реестром источников, проверить релевантность и версии, архивировать разрешённое содержимое по политике источников. Не считать внешнюю ссылку подтверждённым исследованием.",
+      "sources": [
+        {
+          "path": "../sources/inventory.md",
+          "label": "Пробелы доказательной базы"
+        },
+        {
+          "path": "decisions.md",
+          "label": "Требования к конечным материалам"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "Проверенные ранее исследования"
+        }
+      ]
+    },
+    {
+      "key": "cross-context-candidates",
+      "kind": "proposal",
+      "name": "Восстановленные смежные инженерные механизмы",
+      "status": "not_decided",
+      "next": "Сопоставить HC-001–HC-024 с текущими атомами и исследовательскими вопросами, устранить смысловые дубликаты, проверить исходные материалы и определить условия применимости. Не принимать кандидатов автоматически.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-cross-context-candidates.json",
+          "label": "Восстановленные смежные кандидаты"
+        },
+        {
+          "path": "reuse-candidates.md",
+          "label": "Каталог переиспользования"
+        }
+      ]
+    },
+    {
+      "key": "intent-analysis",
+      "kind": "user_intent_open",
+      "name": "Выявление и эволюция намерений",
+      "status": "partly_discussed",
+      "next": "Q-07: отделить исследование намерения от нормативности и ожиданий; проверить механизмы elicitation и семантического соответствия.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и предложения"
+        }
+      ]
+    },
+    {
+      "key": "terminology",
+      "kind": "user_intent_open",
+      "name": "Версионируемый инженерный словарь",
+      "status": "partly_discussed",
+      "next": "Восстановить логическую модель словаря; уточнить определения и границы, провести impact analysis; нормативная семантика по D-010.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и предложения"
+        }
+      ]
+    },
+    {
+      "key": "question-evolution",
+      "kind": "user_intent_open",
+      "name": "Эволюция исследовательских вопросов",
+      "status": "partly_discussed",
+      "next": "Согласовать модель добавления, уточнения, разделения, объединения, переоткрытия и замены вопросов.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и предложения"
+        }
+      ]
+    },
+    {
+      "key": "adaptive-references",
+      "kind": "user_intent_open",
+      "name": "Устойчивые адаптивные ссылки",
+      "status": "approach_agreed_details_open",
+      "next": "Сопоставить готовые средства реализации согласованной идентификаторной адресации, определить закреплённые версии и проверить перемещение/переименование без LLM-правок.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-intent-reconciliation.json",
+          "label": "Аудит намерений и предложения"
+        },
+        {
+          "path": "our-composition.md",
+          "label": "Согласованный подход"
+        }
+      ]
+    }
+  ],
+  "issues": [
+    {
+      "type": "observed",
+      "name": "Разрозненные и частично отставшие представления",
+      "detail": "Основной профиль перечисляет P-001/P-002, но многие находки находятся только в отчётах. Универсальный каталог классов и reuse-candidates не отражают весь исследованный материал.",
+      "action": "Связать записи и представления без дублирующей нормативной базы.",
+      "sources": [
+        {
+          "path": "our-composition.md",
+          "label": "Профиль"
+        },
+        {
+          "path": "universal-options.md",
+          "label": "Каталог"
+        },
+        {
+          "path": "reuse-candidates.md",
+          "label": "Кандидаты"
+        },
+        {
+          "path": "research/requirements-management/README.md",
+          "label": "Индекс"
+        }
+      ]
+    },
+    {
+      "type": "observed",
+      "name": "Разная гранулярность и потенциальные дубликаты механизмов",
+      "detail": "G/O/F/VG/GO7 и D описывают разные уровни; F01–F09 повторно синтезируют часть G/O. Схожие понятия (expectation, invariant, criterion, evidence, proof) ещё не сопоставлены по смыслу.",
+      "action": "Развести источник, механизм, оценку, решение и реализацию; связать эквиваленты и различия, не удалять уникальные основания.",
+      "sources": [
+        {
+          "path": "research/requirements-management/2026-11-22-findings-and-proposals.md",
+          "label": "Синтез"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+          "label": "Атомы"
+        },
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Логическая модель"
+        }
+      ]
+    },
+    {
+      "type": "observed",
+      "name": "Неполная доказательная база",
+      "detail": "В inventory указаны неполные снимки и ограничения лицензий/доступности. Не все научные публикации из исходных обсуждений внесены в реестр.",
+      "action": "Инвентаризировать первоисточники по исследовательским вопросам, сохранять разрешённые материалы и явно учитывать недоступные.",
+      "sources": [
+        {
+          "path": "../sources/inventory.md",
+          "label": "Инвентаризация"
+        }
+      ]
+    },
+    {
+      "type": "review_candidate",
+      "name": "Конкурирующие смыслы статусов и источников истины",
+      "detail": "Статус исследования, рекомендация, утверждение, внедрение и подтверждение результата различны; JSON-пилот не заменяет D-решения. При Git/БД обмене возможен конфликт полномочий и дублирование.",
+      "action": "Определить нормативные границы, модель идентичности и версии; проверить конфликты синхронизации и миграции.",
+      "sources": [
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Гибрид"
+        },
+        {
+          "path": "decisions.md",
+          "label": "D-008/D-010/D-015"
+        }
+      ]
+    },
+    {
+      "type": "review_candidate",
+      "name": "Грань универсального и локального",
+      "detail": "Общая методология требует конфигурируемости; локальные предпочтения и конкретные реализации могут ошибочно стать универсальными нормами.",
+      "action": "Проверять scope и нормативный статус при переносе находок; сохранять профиль отдельно.",
+      "sources": [
+        {
+          "path": "universal-options.md",
+          "label": "Варианты"
+        },
+        {
+          "path": "our-composition.md",
+          "label": "Профиль"
+        },
+        {
+          "path": "research/requirements-management/2026-12-07-scope-ui-contract-and-self-intents.md",
+          "label": "Draft применимости"
+        }
+      ]
+    },
+    {
+      "type": "review_candidate",
+      "name": "Перекрытие проверочных контуров",
+      "detail": "Assurance cases, ожидания GRACE, SIM/FAM, контракты, формальные проверки и policy gates могут дополнять или дублировать друг друга. Их совместимость ещё не установлена.",
+      "action": "Сравнить конкретные свойства, области ответственности, доверенные основания и композиционные гарантии.",
+      "sources": [
+        {
+          "path": "our-composition.md",
+          "label": "P-002"
+        },
+        {
+          "path": "research/requirements-management/2026-12-11-grace-7-original.md",
+          "label": "Ожидания"
+        },
+        {
+          "path": "research/2026-12-11-structured-knowledge-and-policy-verification-draft.md",
+          "label": "Policy verification"
+        }
+      ]
+    }
+  ],
+  "discovery_probes": [
+    {
+      "area": "Системная полнота",
+      "question": "Какие намерения и классы задач не представлены текущими вопросами, источниками и картой жизненного цикла?"
+    },
+    {
+      "area": "Доверие и противодействие обходу",
+      "question": "Какие общие ошибки, возможности подделки evidence, нарушения авторизации и дефекты самой проверки остаются вне существующих моделей?"
+    },
+    {
+      "area": "Композиционные свойства",
+      "question": "Какие свойства возникают только при взаимодействии механизмов, а какие теряются при адаптации или замене?"
+    },
+    {
+      "area": "Эволюция и операционная устойчивость",
+      "question": "Какие изменения версий, частичные отказы, миграции, ограничения доступа и издержки сопровождения способны разрушить гарантии?"
+    },
+    {
+      "area": "Реальная полезность и когнитивная нагрузка",
+      "question": "Какие механизмы увеличивают затраты без сопоставимой пользы; что человек и агент не могут понять или применить из существующих представлений?"
+    },
+    {
+      "area": "Внешние дисциплины",
+      "question": "Какие релевантные механизмы в системной инженерии, assurance, provenance, научном исследовании, нормативной логике и управлении знаниями не обнаружены каталогом?"
+    }
+  ],
+  "work_plan": {
+    "status": "agreed_project_plan",
+    "scope": "Организация работ над EFE, не нормативный workflow для всех проектов и не выбор архитектуры. EFER не изменяется.",
+    "stages": [
+      {
+        "stage": "0. Первичная инвентаризация",
+        "status": "initial_snapshot_created",
+        "deliverable": "Начальная карта решений, направлений, предложений и пробелов.",
+        "exit": "Начальная точка входа существует, её неполнота обозначена."
+      },
+      {
+        "stage": "1. Реконструкция состояния EFE",
+        "status": "in_progress",
+        "deliverable": "Связать все известные исходные намерения, решения, предложения, исследовательские вопросы, источники и точки возобновления; явно зарегистрировать недоступные материалы.",
+        "exit": "Проверено навигационное покрытие обозримого корпуса; статусы и существенные намерения сверены с доступными основаниями; непокрытые сообщения, атомы и источники отмечены, без утверждения абсолютной полноты."
+      },
+      {
+        "stage": "2. Анализ накопленного знания",
+        "status": "planned",
+        "deliverable": "Различить повторные формулировки, эквивалентные механизмы, противоречия, пропущенные намерения, устаревшие предложения и недостаточно обоснованные решения.",
+        "exit": "Для существенных расхождений определены основания, последствия и способ рассмотрения; нормативные изменения остаются draft до принятия."
+      },
+      {
+        "stage": "3. Исследование существующих механизмов",
+        "status": "planned",
+        "deliverable": "Сравнить PROV-O, nanopublications, RDF/SHACL, OSLC, ADR, Systematic Mapping Studies и релевантные альтернативы по фактическим потребностям EFE.",
+        "exit": "Выделены пригодные механизмы, ограничения и варианты композиции; обоснованы минимальные семантика и способы хранения/проверки, без автоматического выбора платформы."
+      },
+      {
+        "stage": "4. Минимальный контур управления знаниями",
+        "status": "planned",
+        "deliverable": "Машиночитаемые сведения, visual-first представления, очередь рассмотрения, контрольные точки и актуализация состояния из авторитетных источников.",
+        "exit": "Навигатор позволяет отличить намерения, предложения, решения, реализации и свидетельства; раскрывает основания, пробелы, влияние и следующий шаг. Представления не образуют конкурирующих нормативных баз."
+      },
+      {
+        "stage": "5. Возобновление предметных исследований",
+        "status": "planned",
+        "deliverable": "Продолжать исследования с сохранённых точек, выбирать и оценивать механизмы и композиции, постепенно формировать методологию, гайд и Quick Start.",
+        "exit": "Каждый завершённый исследовательский вопрос имеет обоснование достаточности, видимые ограничения и условия пересмотра; практически применимые результаты развиваются без ожидания исчерпывающего исследования."
+      }
+    ],
+    "current_checkpoint": {
+      "stage": 1,
+      "completed": "Сопоставлены 112 записей в 23 группах и 15 D-решений. Сверены 19 известных намерений, восстановлена основа словаря, выделен отдельный вопрос исследования намерений; уточнены состояния девяти расхождений. Подготовлены draft D-001, словаря, эволюции вопросов и требований к устойчивым ссылкам; редакционно исправлена инструкция о практических тестах. Согласован подход идентификаторной адресации и автоматического разрешения ссылок.",
+      "remaining": "Полная история исходных обсуждений и неатомизированные материалы, в том числе наблюдения и требования к конечным материалам, не исчерпаны. Содержательные draft требуют рассмотрения; выбор средств адресации, словаря и эволюции вопросов открыт. Аудит внешних источников не повторялся.",
+      "next": "Рассмотреть точную редакцию D-001 и рабочую семантику намерения/ожидания; проверить границы доступного корпуса и существенные неатомизированные выводы. Затем продолжить анализ расхождений и сопоставление готовых механизмов в согласованной последовательности."
+    }
+  },
+  "history_recovery": {
+    "status": "partial",
+    "source": "research/2026-12-11-cross-context-candidates.json",
+    "candidate_count": 24,
+    "relation_counts": {
+      "explicit_efe_proposal": 8,
+      "precursor_or_adjacent": 4,
+      "adjacent_user_interest_confirmed": 1,
+      "adjacent_candidate": 11
+    },
+    "gaps_in_candidate_index": 12,
+    "interpretation": "Количество восстановленных нормализованных кандидатных записей, не количество уникальных чатов и не число новых требований. Оценки совпадения с реестром предварительны.",
+    "remaining": "Первичные сообщения, точные цитаты, полный корпус обсуждений, сопоставление всех найденных механизмов с существующими атомами."
+  },
+  "concept_reconciliation": {
+    "status": "identified_catalogs_mapped",
+    "source": "research/2026-12-11-concept-crosswalk.json",
+    "explicit_entries": 112,
+    "assigned_once": 112,
+    "families": {
+      "G": 14,
+      "F": 9,
+      "VG": 7,
+      "O": 8,
+      "GO7": 40,
+      "HC": 24,
+      "P": 10
+    },
+    "decision_records": 15,
+    "groups": 23,
+    "issues": 9,
+    "open_questions": 7,
+    "meaning": "Первичное тематическое размещение записей и связи с D-решениями; не количество уникальных атомов или закрытых вопросов."
+  },
+  "intent_reconciliation": {
+    "source": "research/2026-12-11-intent-reconciliation.json",
+    "status": "partial",
+    "records": 19,
+    "glossary_draft_terms": 11,
+    "normative_drafts": [
+      "draft-d001-iterative-research"
+    ],
+    "question_count": 7,
+    "limitations": [
+      "Намерения нормализованы по доступным обсуждениям и действующим документам. Полный архив и точные редакции всех исторических сообщений недоступны; не цитируются частные записи. Покрытие означает соответствие известной формулировки, не доказательство исчерпывающего извлечения намерений.",
+      "Рабочие определения и требования к ссылкам являются draft, не нормативным словарём или выбранной архитектурой. Логическая модель от 2 декабря служит основанием для восстановления словаря."
+    ]
+  }
+}

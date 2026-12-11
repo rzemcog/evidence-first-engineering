@@ -1,0 +1,2432 @@
+{
+  "schema_version": "0.1.0",
+  "kind": "concept_crosswalk",
+  "status": "research_analysis_not_normative",
+  "basis_revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+  "date": "2026-12-11",
+  "scope": "Содержательное сопоставление явно идентифицированных записей G/O/F/VG, GO7, HC и предложений P-GRACE/P-OS, а также пяти механизмов каждого P-001/P-002. Не исчерпывает все абзацы, исторические сообщения, исследования без этих идентификаторов или возможные внешние альтернативы.",
+  "sources": {
+    "G": {
+      "path": "research/requirements-management/2026-11-22-grace-source-audit.md",
+      "blob_sha": "d032e2a245378d885be081de5724d76ba40c92a4",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "G01–G09 трактуются по таблице раздела 3; заголовки раздела 2 не являются тем же набором ID."
+    },
+    "O": {
+      "path": "research/requirements-management/2026-11-22-openspec-source-first-pass.md",
+      "blob_sha": "7248bb930020295d1bb0d2fd0713d17f25f2f3d9",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Сохранённый исследовательский или нормативный документ."
+    },
+    "F": {
+      "path": "research/requirements-management/2026-11-22-findings-and-proposals.md",
+      "blob_sha": "4f4244c9f04725d39f101ff5ee2901ab161df68c",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Сохранённый исследовательский или нормативный документ."
+    },
+    "VG": {
+      "path": "research/requirements-management/2026-12-01-vector-grace-registry-first-pass.md",
+      "blob_sha": "7a7a601712b2ac46df6930ca6e12deff38621389",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Сохранённый исследовательский или нормативный документ."
+    },
+    "GO7": {
+      "path": "research/requirements-management/2026-12-11-grace-7-original.atoms.json",
+      "blob_sha": "246e4c7fd1e2651d54449b086eeb2d4de3ec0efb",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Авторское описание закрытой реализации; не аудит кода."
+    },
+    "HC": {
+      "path": "research/2026-12-11-cross-context-candidates.json",
+      "blob_sha": "35d7cb60d1bc028909b5bcf26b6bdf90bb96f462",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Реконструированные пересказы, не первичные сообщения."
+    },
+    "P": {
+      "path": "our-composition.md",
+      "blob_sha": "7cd84fe3cfb7f41cf84e714579b9fc4aca9528f7",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Пункты P-001 и P-002; дочерние локаторы .1–.5 введены исключительно в этой проекции."
+    },
+    "D": {
+      "path": "decisions.md",
+      "blob_sha": "08a7bdadb0474a88eff1475806173c9ec57d9904",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Сохранённый исследовательский или нормативный документ."
+    },
+    "scope": {
+      "path": "research/requirements-management/2026-12-07-scope-ui-contract-and-self-intents.md",
+      "blob_sha": "4366d197d969bbb4853874724c0b5e26d6e3b0af",
+      "revision": "bfc36ab568275732a45d6eedb39f1b28bdae365c",
+      "scope": "Сохранённый исследовательский или нормативный документ."
+    }
+  },
+  "limitations": [
+    "Сопоставление основано на имеющихся отчётах и каталогах, а не на повторном независимом аудите upstream. Первичные материалы следует проверять по указанным в них снимкам и ограничениям.",
+    "Группы — аналитические области близости, не утверждённая онтология, не доказанная эквивалентность, не выбор композиции. Первичное размещение назначено для навигации; межгрупповые связи не образуют обязательного workflow.",
+    "Рекомендации и отклонения GO7 сохранены как исследовательские оценки. Ни одна запись не получает нормативную силу по факту классификации.",
+    "Полный аудит намерений и всех сообщений истории не завершён; закрытие этапа 1 не заявляется. Отдельные материалы без идентификаторов подлежат дальнейшей сверке."
+  ],
+  "entries": [
+    {
+      "id": "G01",
+      "family": "G",
+      "statement": "Нормативная spec отдельно от design context",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G01",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "G02",
+      "family": "G",
+      "statement": "Машинная валидация change bundles",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G02",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "G03",
+      "family": "G",
+      "statement": "Baseline/target/final phases",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G03",
+      "primary_group": "C-11"
+    },
+    {
+      "id": "G04",
+      "family": "G",
+      "statement": "Durable и observed scopes",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G04",
+      "primary_group": "C-13"
+    },
+    {
+      "id": "G05",
+      "family": "G",
+      "statement": "Индексированный graph + verification projection",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G05",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "G06",
+      "family": "G",
+      "statement": "Replacement bundles и архив",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G06",
+      "primary_group": "C-04"
+    },
+    {
+      "id": "G07",
+      "family": "G",
+      "statement": "Gate evidence + VCS metadata + retention",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G07",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "G08",
+      "family": "G",
+      "statement": "Read-only status и выявление drift",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G08",
+      "primary_group": "C-19"
+    },
+    {
+      "id": "G09",
+      "family": "G",
+      "statement": "Parallel preflight как отдельная политика",
+      "role": "research_finding",
+      "locator": "таблица раздела 3, строка G09",
+      "primary_group": "C-13"
+    },
+    {
+      "id": "F01",
+      "family": "F",
+      "statement": "GRACE отделяет normative `spec.xml` от non-normative `design-context.xml`",
+      "role": "synthesis",
+      "locator": "строка таблицы F01",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "F02",
+      "family": "F",
+      "statement": "GRACE проверяет форму `approved`, но исследованный CLI не удостоверяет личность пользователя",
+      "role": "synthesis",
+      "locator": "строка таблицы F02",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "F03",
+      "family": "F",
+      "statement": "GRACE `MustVerify` проверяет наличие `V-M-*`, `MustPassCommand` выполняет команды с opt-in",
+      "role": "synthesis",
+      "locator": "строка таблицы F03",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "F04",
+      "family": "F",
+      "statement": "GRACE использует baseline/target/final и хранит evidence с VCS identity",
+      "role": "synthesis",
+      "locator": "строка таблицы F04",
+      "primary_group": "C-11"
+    },
+    {
+      "id": "F05",
+      "family": "F",
+      "statement": "GRACE разделяет семантические и файловые scopes, отдельный parallel preflight",
+      "role": "synthesis",
+      "locator": "строка таблицы F05",
+      "primary_group": "C-13"
+    },
+    {
+      "id": "F06",
+      "family": "F",
+      "statement": "OpenSpec содержит typed requirement deltas",
+      "role": "synthesis",
+      "locator": "строка таблицы F06",
+      "primary_group": "C-04"
+    },
+    {
+      "id": "F07",
+      "family": "F",
+      "statement": "OpenSpec допускает пересмотр артефактов в обе стороны после анализа coherence",
+      "role": "synthesis",
+      "locator": "строка таблицы F07",
+      "primary_group": "C-06"
+    },
+    {
+      "id": "F08",
+      "family": "F",
+      "statement": "OpenSpec различает существование файлового артефакта и качество артефакта",
+      "role": "synthesis",
+      "locator": "строка таблицы F08",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "F09",
+      "family": "F",
+      "statement": "OpenSpec предупреждает о неучтённом/некорректном содержимом при переносе deltas",
+      "role": "synthesis",
+      "locator": "строка таблицы F09",
+      "primary_group": "C-02"
+    },
+    {
+      "id": "VG01",
+      "family": "VG",
+      "statement": "[spans.py:56–86](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/spans.py#L56-L86), [cli.py:157–209](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/cli.py#L157-L209): байтовый диапазон, хэш содержимого, дословный raw_text, метаданные источника",
+      "role": "research_finding",
+      "locator": "строка таблицы VG01",
+      "primary_group": "C-01"
+    },
+    {
+      "id": "VG02",
+      "family": "VG",
+      "statement": "[model.py:61–66](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/model.py#L61-L66), [model.py:140–150](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/model.py#L140-L150), [cli.py:212–246](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/cli.py#L212-L246): append-only JSONL, максимальная rev определяет текущее состояние, revise создаёт следующую ревизию",
+      "role": "research_finding",
+      "locator": "строка таблицы VG02",
+      "primary_group": "C-04"
+    },
+    {
+      "id": "VG03",
+      "family": "VG",
+      "statement": "[gates.py:59–125](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/gates.py#L59-L125), [cli.py:437–474](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/cli.py#L437-L474): проверка покрытия спанов вердиктами, свежести хэшей, модальности в background/duplicate",
+      "role": "research_finding",
+      "locator": "строка таблицы VG03",
+      "primary_group": "C-01"
+    },
+    {
+      "id": "VG04",
+      "family": "VG",
+      "statement": "[gates.py:131–286](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/gates.py#L131-L286): сравнение req_hash, проходящие записи, сиротские ссылки, обязательный defeater",
+      "role": "research_finding",
+      "locator": "строка таблицы VG04",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "VG05",
+      "family": "VG",
+      "statement": "[cli.py:249–361](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/cli.py#L249-L361): инвариант с объявленными переходами, хэш предиката, evidence с req_hash/code_hash, результатом, источником и defeater",
+      "role": "research_finding",
+      "locator": "строка таблицы VG05",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "VG06",
+      "family": "VG",
+      "statement": "[replay.py:45–78,81–204](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/replay.py#L45-L204), [cli.py:500–532](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/grace_registry/cli.py#L500-L532): перезапуск Python-предиката, сверка хэша и версии, сравнение результата с журналом",
+      "role": "research_finding",
+      "locator": "строка таблицы VG06",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "VG07",
+      "family": "VG",
+      "statement": "[registry/README.md](https://github.com/Osmosy/vector-grace/blob/4b8385b7c25dc3d4b11fa7045e1de7d3b20d6f62/registry/README.md): measure и записанный пример измерения предикатов на посаженных дефектах",
+      "role": "research_finding",
+      "locator": "строка таблицы VG07",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "O01",
+      "family": "O",
+      "statement": "Delta spec как язык изменения требований",
+      "role": "research_finding",
+      "locator": "заголовок O01",
+      "primary_group": "C-04"
+    },
+    {
+      "id": "O02",
+      "family": "O",
+      "statement": "Двунаправленное согласование артефактов",
+      "role": "research_finding",
+      "locator": "заголовок O02",
+      "primary_group": "C-06"
+    },
+    {
+      "id": "O03",
+      "family": "O",
+      "statement": "Отделение workflow readiness от семантического качества",
+      "role": "research_finding",
+      "locator": "заголовок O03",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "O04",
+      "family": "O",
+      "statement": "Особые случаи при применении и архивировании",
+      "role": "research_finding",
+      "locator": "заголовок O04",
+      "primary_group": "C-02"
+    },
+    {
+      "id": "P-GRACE-01",
+      "family": "G",
+      "statement": "взять различение нормативной spec и поясняющего контекста (G01).",
+      "role": "proposal",
+      "locator": "пункт P-GRACE-01",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "P-GRACE-02",
+      "family": "G",
+      "statement": "взять парные baseline/target assertions и evidence, связанное с ревизией (G03/G07).",
+      "role": "proposal",
+      "locator": "пункт P-GRACE-02",
+      "primary_group": "C-11"
+    },
+    {
+      "id": "P-GRACE-03",
+      "family": "G",
+      "statement": "рассмотреть dual scopes + explicit parallel preflight как опцию (G04/G09).",
+      "role": "proposal",
+      "locator": "пункт P-GRACE-03",
+      "primary_group": "C-13"
+    },
+    {
+      "id": "P-GRACE-04",
+      "family": "G",
+      "statement": "оценить graph/verification projection GRACE до проектирования собственной модели (G05).",
+      "role": "proposal",
+      "locator": "пункт P-GRACE-04",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "P-GRACE-05",
+      "family": "G",
+      "statement": "проверить, дешевле ли расширить GRACE на user intent provenance и draft history, чем добавлять отдельный источник истины.",
+      "role": "proposal",
+      "locator": "пункт P-GRACE-05",
+      "primary_group": "C-04"
+    },
+    {
+      "id": "P-OS-01",
+      "family": "O",
+      "statement": "явно представлять добавление, изменение, отзыв и переименование требования как типизированные операции delta (O01).",
+      "role": "proposal",
+      "locator": "пункт P-OS-01",
+      "primary_group": "C-04"
+    },
+    {
+      "id": "P-OS-02",
+      "family": "O",
+      "statement": "проверять при переносе изменений отсутствие непреднамеренно потерянного содержимого (O04).",
+      "role": "proposal",
+      "locator": "пункт P-OS-02",
+      "primary_group": "C-02"
+    },
+    {
+      "id": "P-OS-03",
+      "family": "O",
+      "statement": "рассмотреть двунаправленное приведение связанных артефактов к согласованности (O02) при неизменных нормативных границах.",
+      "role": "proposal",
+      "locator": "пункт P-OS-03",
+      "primary_group": "C-06"
+    },
+    {
+      "id": "P-OS-04",
+      "family": "O",
+      "statement": "разделить `artifact exists`, `artifact reviewed`, `artifact verified`, `requirement satisfied` (O03).",
+      "role": "proposal",
+      "locator": "пункт P-OS-04",
+      "primary_group": "C-12"
+    },
+    {
+      "id": "GO7-01.01",
+      "family": "GO7",
+      "statement": "Реестр требований из разнородных первоисточников",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-01.01]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-01"
+    },
+    {
+      "id": "GO7-01.02",
+      "family": "GO7",
+      "statement": "Говорящие идентификаторы требований",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-01.02]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-03"
+    },
+    {
+      "id": "GO7-01.03",
+      "family": "GO7",
+      "statement": "Архивирование спецификации после извлечения требований",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-01.03]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-02"
+    },
+    {
+      "id": "GO7-01.04",
+      "family": "GO7",
+      "statement": "Прототип как самостоятельный источник UI и технологических требований",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-01.04]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-01"
+    },
+    {
+      "id": "GO7-02.01",
+      "family": "GO7",
+      "statement": "Явное обязательство доказательности до выбора реализации",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-02.01]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-07"
+    },
+    {
+      "id": "GO7-02.02",
+      "family": "GO7",
+      "statement": "Типизированные требования к свидетельствам",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-02.02]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-07"
+    },
+    {
+      "id": "GO7-02.03",
+      "family": "GO7",
+      "statement": "Категории ожиданий",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-02.03]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-07"
+    },
+    {
+      "id": "GO7-03.01",
+      "family": "GO7",
+      "statement": "Локальные обязательства модулей по производству свидетельств",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-03.01]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "GO7-03.02",
+      "family": "GO7",
+      "statement": "Хранение невыводимого из кода контекста рядом с реализацией",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-03.02]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-20"
+    },
+    {
+      "id": "GO7-03.03",
+      "family": "GO7",
+      "statement": "Машинная проверка согласованности контрактов модулей и кода",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-03.03]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "GO7-04.01",
+      "family": "GO7",
+      "statement": "Структурная проверка цепочки требований и реализации",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-04.01]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "GO7-04.02",
+      "family": "GO7",
+      "statement": "Семантическая проверка локальных связей графа",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-04.02]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "GO7-05.01",
+      "family": "GO7",
+      "statement": "Ревьюер не может улучшить алгоритмический вердикт",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-05.01]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-08"
+    },
+    {
+      "id": "GO7-05.02",
+      "family": "GO7",
+      "statement": "Машиночитаемый отчёт семантического ревью",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-05.02]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-15"
+    },
+    {
+      "id": "GO7-05.03",
+      "family": "GO7",
+      "statement": "Диагностические срезы по замечаниям ревью",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-05.03]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-15"
+    },
+    {
+      "id": "GO7-06.01",
+      "family": "GO7",
+      "statement": "Структурированные журналы наблюдений",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-06.01]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "GO7-06.02",
+      "family": "GO7",
+      "statement": "Выбор актуальной записи по последнему seq",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-06.02]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "GO7-06.03",
+      "family": "GO7",
+      "statement": "Регрессионный gate по свидетельствам",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-06.03]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-11"
+    },
+    {
+      "id": "GO7-07.01",
+      "family": "GO7",
+      "statement": "Контракты инструментов MCP",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-07.01]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-16"
+    },
+    {
+      "id": "GO7-07.02",
+      "family": "GO7",
+      "statement": "Контракты идентичности элементов UI",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-07.02]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-16"
+    },
+    {
+      "id": "GO7-07.03",
+      "family": "GO7",
+      "statement": "Заявка на полномочия исполнителя",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-07.03]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "GO7-07.04",
+      "family": "GO7",
+      "statement": "Классификаторы доменов и архитектурных решений",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-07.04]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-20"
+    },
+    {
+      "id": "GO7-07.05",
+      "family": "GO7",
+      "statement": "Проверка актуальности навигационных карт AGENTS.md",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-07.05]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-19"
+    },
+    {
+      "id": "GO7-08.01",
+      "family": "GO7",
+      "statement": "Target-тесты по сообщениям о дефектах",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-08.01]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "GO7-08.02",
+      "family": "GO7",
+      "statement": "Тесты как источник и проверка свидетельств",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-08.02]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "GO7-08.03",
+      "family": "GO7",
+      "statement": "Технологические прототипы и smoke-проверки совместимости",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-08.03]",
+      "recommendation": "recommend",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-11"
+    },
+    {
+      "id": "GO7-08.04",
+      "family": "GO7",
+      "statement": "Привлечение внешнего контекста при проектировании тестов",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-08.04]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "GO7-08.05",
+      "family": "GO7",
+      "statement": "Риск тестов, зеркалящих реализацию при совпадающем контексте",
+      "role": "research_candidate",
+      "locator": "atoms[id=GO7-08.05]",
+      "recommendation": "adapt",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "GO7-09.01",
+      "family": "GO7",
+      "statement": "Фиксированное распределение источников требований 20/60/20",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.01]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-01"
+    },
+    {
+      "id": "GO7-09.02",
+      "family": "GO7",
+      "statement": "Гарантированная видимость текстовых якорей в attention",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.02]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-03"
+    },
+    {
+      "id": "GO7-09.03",
+      "family": "GO7",
+      "statement": "Отключение всех тестов не влияет на отладку",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.03]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "GO7-09.04",
+      "family": "GO7",
+      "statement": "Универсализация оценки расхода токенов на документацию",
+      "role": "deferred_assessment",
+      "locator": "atoms[id=GO7-09.04]",
+      "recommendation": "defer",
+      "origin": "analytical_interpretation",
+      "decision_status": "not_decided",
+      "primary_group": "C-23"
+    },
+    {
+      "id": "GO7-09.05",
+      "family": "GO7",
+      "statement": "Модуль около 800 строк как нативная единица генерации",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.05]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "GO7-09.06",
+      "family": "GO7",
+      "statement": "Универсальная ненужность документации и векторного поиска",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.06]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-19"
+    },
+    {
+      "id": "GO7-09.07",
+      "family": "GO7",
+      "statement": "Невозможность математической формализации бизнес-инвариантов",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.07]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-08"
+    },
+    {
+      "id": "GO7-09.08",
+      "family": "GO7",
+      "statement": "Универсализация оценки низкой вероятности алгоритмических ошибок",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.08]",
+      "recommendation": "reject_as_rule",
+      "origin": "analytical_interpretation",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "GO7-09.09",
+      "family": "GO7",
+      "statement": "Достаточность журнальной записи без отдельной оценки (расширительное прочтение)",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.09]",
+      "recommendation": "reject_as_rule",
+      "origin": "analytical_interpretation",
+      "decision_status": "not_decided",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "GO7-09.10",
+      "family": "GO7",
+      "statement": "Полная автоматизация как гарантированный результат (расширительное прочтение)",
+      "role": "deferred_assessment",
+      "locator": "atoms[id=GO7-09.10]",
+      "recommendation": "defer",
+      "origin": "analytical_interpretation",
+      "decision_status": "not_decided",
+      "primary_group": "C-23"
+    },
+    {
+      "id": "GO7-09.11",
+      "family": "GO7",
+      "statement": "Автоматический приоритет комментариев над утверждённой нормой (расширительное прочтение)",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.11]",
+      "recommendation": "reject_as_rule",
+      "origin": "analytical_interpretation",
+      "decision_status": "not_decided",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "GO7-09.12",
+      "family": "GO7",
+      "statement": "Обычные тесты всегда будут зелёными даже при несоответствии намерению",
+      "role": "negative_assessment",
+      "locator": "atoms[id=GO7-09.12]",
+      "recommendation": "reject_as_rule",
+      "origin": "source_description",
+      "decision_status": "not_decided",
+      "primary_group": "C-09"
+    },
+    {
+      "id": "HC-001",
+      "family": "HC",
+      "statement": "Защищать формализованную спецификацию от исполнителя, проверять proof независимым механизмом и сохранять связь доказанного свойства с исходным намерением.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-001]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-08"
+    },
+    {
+      "id": "HC-002",
+      "family": "HC",
+      "statement": "Комбинировать модели и независимые источники свидетельств; не считать большинство согласных агентов доказательством.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-002]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-08"
+    },
+    {
+      "id": "HC-003",
+      "family": "HC",
+      "statement": "Встраивать evidence-before-DONE в существующие политики, журнал прогресса и механизм независимого контроля цели, не создавая второй контур только ради доказательности.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-003]",
+      "origin": "precursor_or_adjacent",
+      "decision_status": "not_decided",
+      "primary_group": "C-18"
+    },
+    {
+      "id": "HC-004",
+      "family": "HC",
+      "statement": "Различать функциональные контракты требований и локальные обязательства модулей; проверять согласованность требования, контракта и реализации.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-004]",
+      "origin": "precursor_or_adjacent",
+      "decision_status": "not_decided",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "HC-005",
+      "family": "HC",
+      "statement": "Обосновывать существенные изменения относительно исходного намерения; отличать оправданное расширение области от ненужного редактирования.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-005]",
+      "origin": "precursor_or_adjacent",
+      "decision_status": "not_decided",
+      "primary_group": "C-13"
+    },
+    {
+      "id": "HC-006",
+      "family": "HC",
+      "statement": "Использовать реальные наблюдения интерфейсов, машинно-читаемые значения и агентские сквозные сценарии как дополнительные источники свидетельств; оценивать их достаточность для конкретного утверждения.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-006]",
+      "origin": "precursor_or_adjacent",
+      "decision_status": "not_decided",
+      "primary_group": "C-16"
+    },
+    {
+      "id": "HC-007",
+      "family": "HC",
+      "statement": "Активно искать контексты, в которых разные допустимые интерпретации требования приводят к существенно различающимся действиям; формировать различающие примеры и запрашивать решение только для неустранимой неоднозначности.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-007]",
+      "origin": "adjacent_user_interest_confirmed",
+      "decision_status": "not_decided",
+      "primary_group": "C-22"
+    },
+    {
+      "id": "HC-008",
+      "family": "HC",
+      "statement": "Выявлять пограничные случаи и конфликты политик по эпизодам работы; использовать уточнения, диффы правил и отдельные регрессионные примеры для оценки улучшений.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-008]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-21"
+    },
+    {
+      "id": "HC-009",
+      "family": "HC",
+      "statement": "Позволять нескольким агентам независимо инициировать предложения об улучшении общей методологии из опыта прикладных задач.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-009]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-21"
+    },
+    {
+      "id": "HC-010",
+      "family": "HC",
+      "statement": "Разделять автора, рецензента и интегратора; согласовывать точную редакцию предложения, сохранять замечания и сериализовать конфликтующие изменения.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-010]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-15"
+    },
+    {
+      "id": "HC-011",
+      "family": "HC",
+      "statement": "Отличать запрос ревью, доставку, фактическое рассмотрение, интеграцию и возобновление работы. При недоступности канала сохранять блокировку, не имитировать согласование.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-011]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-15"
+    },
+    {
+      "id": "HC-012",
+      "family": "HC",
+      "statement": "Извлекать атомарные нормы из инструкций, моделировать условия, приоритеты, исключения и полномочия; проверять противоречия и смысловое соответствие исходному тексту.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-012]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-17"
+    },
+    {
+      "id": "HC-013",
+      "family": "HC",
+      "statement": "Разделять поиск контрпримеров и дефектов политик от доказательства критических инвариантов; отдельно проверять фактическое enforcement.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-013]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-17"
+    },
+    {
+      "id": "HC-014",
+      "family": "HC",
+      "statement": "Рассматривать точки расширения harness как интерфейс для контроля требований, approval/review, наблюдения за выполнением и передачи структурированного контекста.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-014]",
+      "origin": "explicit_efe_proposal",
+      "decision_status": "not_decided",
+      "primary_group": "C-18"
+    },
+    {
+      "id": "HC-015",
+      "family": "HC",
+      "statement": "Сохранять минимальный пакет восстановления: intent, ограничения, актуальный прогресс, принятые решения, попытки и причины неудач; проверять сохранность смысла после compaction или смены исполнителя.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-015]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-19"
+    },
+    {
+      "id": "HC-016",
+      "family": "HC",
+      "statement": "Рассмотреть управляемые операции над контекстом, включая фиксацию, сжатие и откат, с сохранением границ применимости выводов.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-016]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-19"
+    },
+    {
+      "id": "HC-017",
+      "family": "HC",
+      "statement": "Использовать долговременную память и контекстную выдачу для извлечения инженерного опыта; отдельно хранить авторитетные решения, происхождение и проверенные основания.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-017]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-19"
+    },
+    {
+      "id": "HC-018",
+      "family": "HC",
+      "statement": "Наблюдать соответствие действий цели, ограничениям и прогрессу независимо от исполнителя; фиксировать основания существенной коррекции курса, ложный прогресс и незакрытые обязательства.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-018]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-18"
+    },
+    {
+      "id": "HC-019",
+      "family": "HC",
+      "statement": "Рассмотреть сохранение цели и состояния задачи при compaction, независимый reviewer с исходами continue/blocked/done/wait и лимиты отсутствия прогресса.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-019]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-18"
+    },
+    {
+      "id": "HC-020",
+      "family": "HC",
+      "statement": "Проверять состояние исполнения после сбоя по контрольной точке, затем продолжать работу с сохранённой идентичностью задачи; не предполагать выполнение операции только по факту предыдущего запроса.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-020]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-18"
+    },
+    {
+      "id": "HC-021",
+      "family": "HC",
+      "statement": "Связывать цель, маршрутизацию, версии конфигурации, делегирование, решения, выполнение, свидетельства и итоговую оценку в сквозной записи; отбирать события по инженерной значимости.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-021]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-10"
+    },
+    {
+      "id": "HC-022",
+      "family": "HC",
+      "statement": "Закреплять использованный набор опыта и его версию для сравниваемых попыток; раздельно хранить наблюдение, оценку и выбранный вариант, чтобы реконструировать основания улучшения.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-022]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-21"
+    },
+    {
+      "id": "HC-023",
+      "family": "HC",
+      "statement": "Использовать независимое ревью, формальные условия допуска улучшения, противоречащие наблюдения, записи об основаниях изменения и возможность отката.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-023]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-21"
+    },
+    {
+      "id": "HC-024",
+      "family": "HC",
+      "statement": "Отдельно проверять доступность и применение релевантного опыта в новой задаче, а не только сохранение записи в текущей сессии.",
+      "role": "reconstructed_candidate",
+      "locator": "candidates[id=HC-024]",
+      "origin": "adjacent_candidate",
+      "decision_status": "not_decided",
+      "primary_group": "C-21"
+    },
+    {
+      "id": "P-001.1",
+      "family": "P",
+      "statement": "Граф происхождения идей (lineage-aware exploration): сохранять предшествующие гипотезы, комбинации и причины появления новых архитектурных вариантов, чтобы не терять историю исследования.",
+      "role": "proposal",
+      "locator": "раздел P-001, пункт 1",
+      "primary_group": "C-22"
+    },
+    {
+      "id": "P-001.2",
+      "family": "P",
+      "statement": "Комбинирование решений из разных областей: исследовать альтернативы, возникающие при сочетании механизмов разных проектов и методологий, до преждевременного выбора одной архитектуры.",
+      "role": "proposal",
+      "locator": "раздел P-001, пункт 2",
+      "primary_group": "C-22"
+    },
+    {
+      "id": "P-001.3",
+      "family": "P",
+      "statement": "Критика с внешними свидетельствами (evidence-aware critique): сопоставлять предложения с существующими реализациями, первоисточниками, ограничениями и возражениями. Отличать идею, её оценку и подтверждённый факт.",
+      "role": "proposal",
+      "locator": "раздел P-001, пункт 3",
+      "primary_group": "C-22"
+    },
+    {
+      "id": "P-001.4",
+      "family": "P",
+      "statement": "Разделение новизны, пригодности и доказательности: не сводить качество инженерной гипотезы к одному баллу LLM-жюри; сохранять разнообразие подходов и учитывать непокрытые направления.",
+      "role": "proposal",
+      "locator": "раздел P-001, пункт 4",
+      "primary_group": "C-22"
+    },
+    {
+      "id": "P-001.5",
+      "family": "P",
+      "statement": "Контроль полезности продолжения поиска: различать содержательный прогресс и повторное комбинирование сходных идей, не делая количество поколений или медалей самоцелью.",
+      "role": "proposal",
+      "locator": "раздел P-001, пункт 5",
+      "primary_group": "C-22"
+    },
+    {
+      "id": "P-002.1",
+      "family": "P",
+      "statement": "SIM/FAM-inspired views: иметь возможность представить цели, системные гарантии, взаимодействия, отказы и проектные механизмы в машинно-читаемом виде. Отдельные SIM/FAM-файлы и порядок их создания не предписываются каждой задаче.",
+      "role": "proposal",
+      "locator": "раздел P-002, пункт 1",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "P-002.2",
+      "family": "P",
+      "statement": "Pre-code architecture checks: проверять соответствие гарантий механизмам, полноту реакций на события/ошибки, согласованность интерфейсов и следы происхождения решений до написания кода. Политика определяет, какой уровень проверки нужен данной задаче.",
+      "role": "proposal",
+      "locator": "раздел P-002, пункт 2",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "P-002.3",
+      "family": "P",
+      "statement": "Claim → mechanism → enforcement location → evidence: связывать проверяемое утверждение, способ его обеспечения, место применения и независимо полученные свидетельства. Не считать успешную проверку структуры доказательством правильности системы.",
+      "role": "proposal",
+      "locator": "раздел P-002, пункт 3",
+      "primary_group": "C-14"
+    },
+    {
+      "id": "P-002.4",
+      "family": "P",
+      "statement": "Независимость gate и authority: отделить от исполнителя правила admission, источник свидетельств, полномочие изменять политику и разрешение выполнять защищённые действия.",
+      "role": "proposal",
+      "locator": "раздел P-002, пункт 4",
+      "primary_group": "C-05"
+    },
+    {
+      "id": "P-002.5",
+      "family": "P",
+      "statement": "Decision memory: фиксировать архитектурные предположения, причины выбора и нерешённые вопросы, не превращая agent defaults в утверждённые требования пользователя.",
+      "role": "proposal",
+      "locator": "раздел P-002, пункт 5",
+      "primary_group": "C-20"
+    }
+  ],
+  "groups": [
+    {
+      "id": "C-01",
+      "title": "Первичный контекст и покрытие источников",
+      "stream": "intent",
+      "members": [
+        "VG01",
+        "VG03",
+        "GO7-01.01",
+        "GO7-01.04",
+        "GO7-09.01"
+      ],
+      "related_decisions": [
+        "D-008",
+        "D-010",
+        "D-012",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "Точные спаны, учёт обработанных фрагментов и разнообразие исходных материалов решают разные части захвата intent. Покрытие спанов не доказывает полноту корпуса; фиксированные доли источников не обоснованы.",
+      "open_question": "Как обнаруживать пропущенные источники и проверять полноту извлечения без автоматической нормативности прототипов?",
+      "related_groups": [
+        "C-02",
+        "C-03"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-02",
+      "title": "Применимость, сохранение смысла и архивирование",
+      "stream": "intent",
+      "members": [
+        "GO7-01.03",
+        "O04",
+        "F09",
+        "P-OS-02"
+      ],
+      "related_decisions": [
+        "D-008",
+        "D-010",
+        "D-012",
+        "D-015"
+      ],
+      "relationship": "overlap_and_complement",
+      "distinction": "OpenSpec проверяет отдельные случаи потери содержимого при delta; GRACE Original описывает архивирование спецификаций. Сохранение текста и смысловая применимость старого требования различны.",
+      "open_question": "Как проверять утрату существенного смысла, актуальность исторических источников и их область применения?",
+      "related_groups": [
+        "C-01",
+        "C-04",
+        "C-16"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-03",
+      "title": "Идентичность и адресация инженерных объектов",
+      "stream": "knowledge",
+      "members": [
+        "GO7-01.02",
+        "GO7-09.02"
+      ],
+      "related_decisions": [
+        "D-008",
+        "D-015"
+      ],
+      "relationship": "mechanism_and_rejected_explanation",
+      "distinction": "Говорящие ключи улучшают навигацию; универсальная гарантия attention не следует из их полезности. Стабильный ID не обязательно совпадает с изменяемым названием.",
+      "open_question": "Как совместить устойчивую идентичность, смысловые ключи, версионирование и точные ссылки?",
+      "related_groups": [
+        "C-01",
+        "C-04"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-04",
+      "title": "Версии, дельты и история изменений",
+      "stream": "intent",
+      "members": [
+        "G06",
+        "O01",
+        "F06",
+        "VG02",
+        "P-OS-01",
+        "P-GRACE-05"
+      ],
+      "related_decisions": [
+        "D-008",
+        "D-010",
+        "D-013"
+      ],
+      "relationship": "alternative_and_complement",
+      "distinction": "Append-only ревизии, типизированные дельты и архив change bundles могут сочетаться; ни один механизм сам по себе не подтверждает отдельное утверждение версии draft.",
+      "open_question": "Как сохранить версии черновиков, разрешать stale-base и выражать дельту без потери истории?",
+      "related_groups": [
+        "C-05",
+        "C-06"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-05",
+      "title": "Нормативность, полномочия и approval",
+      "stream": "authority",
+      "members": [
+        "G01",
+        "F01",
+        "F02",
+        "GO7-07.03",
+        "GO7-09.11",
+        "P-GRACE-01",
+        "P-002.4"
+      ],
+      "related_decisions": [
+        "D-006",
+        "D-008",
+        "D-009",
+        "D-010"
+      ],
+      "relationship": "complementary_and_constraint",
+      "distinction": "Нормативный документ, объяснительный контекст, удостоверение согласия и runtime enforcement представляют разные гарантии. Нормативный приоритет новых комментариев не следует из их значимости для intent.",
+      "open_question": "Как проверить субъект, конкретную ревизию, полномочия и исполнение политики; как оспаривать ошибочную норму?",
+      "related_groups": [
+        "C-04",
+        "C-13",
+        "C-17"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-06",
+      "title": "Двунаправленное согласование артефактов",
+      "stream": "intent",
+      "members": [
+        "O02",
+        "F07",
+        "P-OS-03"
+      ],
+      "related_decisions": [
+        "D-010",
+        "D-012",
+        "D-013"
+      ],
+      "relationship": "synthesis_of_same_finding",
+      "distinction": "F07 и P-OS-03 обобщают O02; обратное распространение изменений не даёт разрешения изменять утверждённые требования.",
+      "open_question": "Какие изменения можно согласовать автономно, какие инициируют draft и как определить затронутые связи?",
+      "related_groups": [
+        "C-04",
+        "C-05"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-07",
+      "title": "Обязательства доказательности и типы ожиданий",
+      "stream": "evidence",
+      "members": [
+        "GO7-02.01",
+        "GO7-02.02",
+        "GO7-02.03"
+      ],
+      "related_decisions": [
+        "D-003",
+        "D-005",
+        "D-006"
+      ],
+      "relationship": "complementary",
+      "distinction": "Утверждение, требования к свидетельствам и категории состояния ожидания имеют разные роли. Число записей, вид проверки и достаточность не тождественны.",
+      "open_question": "Сопоставить expectations, acceptance criteria, proof obligations и assurance claims; определить достаточность для класса утверждений.",
+      "related_groups": [
+        "C-08",
+        "C-09",
+        "C-10"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-08",
+      "title": "Доверие, независимость и сочетание способов проверки",
+      "stream": "evidence",
+      "members": [
+        "HC-001",
+        "HC-002",
+        "GO7-05.01",
+        "GO7-09.07"
+      ],
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-006"
+      ],
+      "relationship": "complementary_and_constraint",
+      "distinction": "Защищённая спецификация, независимый prover, ансамбль и асимметричное ревью имеют разные доверенные основания. Формальное доказательство и семантическая проверка дополняют друг друга; провал оракула нельзя отменить самоотчётом.",
+      "open_question": "Как описывать доверенную базу, общие причины ошибок, оспаривание дефектного оракула и композицию вердиктов?",
+      "related_groups": [
+        "C-07",
+        "C-09",
+        "C-17"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-09",
+      "title": "Достаточность тестов и независимый контекст",
+      "stream": "testing",
+      "members": [
+        "GO7-08.01",
+        "GO7-08.02",
+        "GO7-08.04",
+        "GO7-08.05",
+        "GO7-09.03",
+        "GO7-09.08",
+        "GO7-09.12"
+      ],
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-006",
+        "D-014"
+      ],
+      "relationship": "complementary_and_negative_assessments",
+      "distinction": "Repro, тестовый оракул, внешний контекст и диагностическое наблюдение добавляют разные виды информации. Абсолютные тезисы о бесполезности тестов или отсутствии ошибок не обоснованы.",
+      "open_question": "Для какого claim и области применимости набор тестов достаточен; какие основания независимости и контрпримеры необходимы?",
+      "related_groups": [
+        "C-07",
+        "C-08",
+        "C-10"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-10",
+      "title": "Происхождение, актуальность и воспроизводимость свидетельств",
+      "stream": "evidence",
+      "members": [
+        "G07",
+        "VG04",
+        "VG05",
+        "VG06",
+        "GO7-06.01",
+        "GO7-06.02",
+        "GO7-09.09",
+        "HC-021"
+      ],
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-008",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "VCS identity, req/code hashes, defeaters, replay и структурированные журналы не взаимозаменяемы. Replay совпавшего fail не означает PASS, а запись не удостоверяет истинность своего содержания.",
+      "open_question": "Как установить точную область, версии, входы, доверие к наблюдению, актуальность и условия повторной проверки?",
+      "related_groups": [
+        "C-07",
+        "C-09",
+        "C-11"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-11",
+      "title": "Проверки перехода состояния и регрессии",
+      "stream": "evidence",
+      "members": [
+        "G03",
+        "F04",
+        "P-GRACE-02",
+        "GO7-06.03",
+        "GO7-08.03"
+      ],
+      "related_decisions": [
+        "D-003",
+        "D-005",
+        "D-006",
+        "D-014"
+      ],
+      "relationship": "synthesis_and_complement",
+      "distinction": "Baseline/target/final, regression gate и smoke подтверждают разные свойства и фазы; F04 и P-GRACE-02 объединяют G03/G07, не являются независимыми подтверждениями.",
+      "open_question": "Как выбрать фазу и свойства проверки, не приписывая smoke/gate полной приёмки?",
+      "related_groups": [
+        "C-10",
+        "C-12"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-12",
+      "title": "Качество проверки и различение статусов",
+      "stream": "evidence",
+      "members": [
+        "G02",
+        "G05",
+        "F03",
+        "O03",
+        "F08",
+        "P-OS-04",
+        "VG07"
+      ],
+      "related_decisions": [
+        "D-003",
+        "D-004",
+        "D-005",
+        "D-006",
+        "D-014",
+        "D-015"
+      ],
+      "relationship": "overlap_and_complement",
+      "distinction": "Структурная валидация, наличие проверочного контракта, фактическое исполнение, качество оракула и удовлетворение требования должны различаться. VG07 описывает оценку предикатов; её код не исследован.",
+      "open_question": "Какая модель статусов и механизм оценки ошибок проверки достаточны? Разобрать measure до вывода о его свойствах.",
+      "related_groups": [
+        "C-07",
+        "C-10",
+        "C-11",
+        "C-14"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-13",
+      "title": "Область изменений и параллельное исполнение",
+      "stream": "architecture",
+      "members": [
+        "G04",
+        "G09",
+        "F05",
+        "P-GRACE-03",
+        "HC-005"
+      ],
+      "related_decisions": [
+        "D-006",
+        "D-008",
+        "D-010",
+        "D-013"
+      ],
+      "relationship": "synthesis_and_complement",
+      "distinction": "Семантическая область, файловая область, parallel preflight и обоснованность правки решают разные задачи. Отсутствие пересечений не устанавливает необходимость изменений или совместимость результата.",
+      "open_question": "Как проверять минимально обоснованный scope и конфликты без запрета необходимого рефакторинга?",
+      "related_groups": [
+        "C-05",
+        "C-14",
+        "C-18"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-14",
+      "title": "Архитектурные обязательства, контракты и граф проверок",
+      "stream": "architecture",
+      "members": [
+        "GO7-03.01",
+        "GO7-03.03",
+        "GO7-04.01",
+        "GO7-04.02",
+        "GO7-09.05",
+        "HC-004",
+        "P-GRACE-04",
+        "P-002.1",
+        "P-002.2",
+        "P-002.3"
+      ],
+      "related_decisions": [
+        "D-002",
+        "D-003",
+        "D-005",
+        "D-008",
+        "D-013"
+      ],
+      "relationship": "complementary_and_negative_assessment",
+      "distinction": "SIM/FAM views, контракты модулей, проверка графа и pre-code checks описывают разные уровни. Обязательство логировать не равно инварианту; локальная связность не доказывает глобальную корректность. Фиксированный размер модуля не обоснован.",
+      "open_question": "Какие системные свойства проверяются до кода и какие после; где нужны композиционные и семантические проверки?",
+      "related_groups": [
+        "C-07",
+        "C-12",
+        "C-13"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-15",
+      "title": "Машиночитаемое ревью и координация согласования",
+      "stream": "authority",
+      "members": [
+        "GO7-05.02",
+        "GO7-05.03",
+        "HC-010",
+        "HC-011"
+      ],
+      "related_decisions": [
+        "D-004",
+        "D-006",
+        "D-010",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "Формат замечания, выдача контекста, разделение ролей и подтверждённая доставка являются разными частями ревью. Согласование сообщения не означает интеграцию результата.",
+      "open_question": "Как связать замечание с редакцией, доставкой, вердиктом, интеграцией и возобновлением; не предписывать число агентов?",
+      "related_groups": [
+        "C-05",
+        "C-08",
+        "C-18"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-16",
+      "title": "Интерфейсные контракты и прямое наблюдение UI",
+      "stream": "visual",
+      "members": [
+        "GO7-07.01",
+        "GO7-07.02",
+        "HC-006"
+      ],
+      "related_decisions": [
+        "D-004",
+        "D-005",
+        "D-008",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "MCP/API контракт, идентичность UI и E2E наблюдение подтверждают разные свойства. Селектор, API тест или структурная связь не доказывает визуальное соответствие.",
+      "open_question": "Как связать визуальный первоисточник, сценарий, рендер, UI-свидетельство и полномочия инструмента?",
+      "related_groups": [
+        "C-01",
+        "C-02",
+        "C-09",
+        "C-05"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-17",
+      "title": "Формальная и семантическая верификация политик",
+      "stream": "policy-verification",
+      "members": [
+        "HC-012",
+        "HC-013"
+      ],
+      "related_decisions": [
+        "D-003",
+        "D-005",
+        "D-006",
+        "D-009",
+        "D-010"
+      ],
+      "relationship": "complementary",
+      "distinction": "Формализация нормы, поиск контрпримера, доказательство свойства и исполнение политики различны. Эти записи описывают кандидатное направление, а не проверенные возможности конкретных инструментов.",
+      "open_question": "Какие типы норм выразимы, как проверять faithful translation и достижимость исполнения?",
+      "related_groups": [
+        "C-05",
+        "C-08"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-18",
+      "title": "Контроль цели, продолжение исполнения и harness-интеграция",
+      "stream": "authority",
+      "members": [
+        "HC-003",
+        "HC-014",
+        "HC-018",
+        "HC-019",
+        "HC-020"
+      ],
+      "related_decisions": [
+        "D-002",
+        "D-004",
+        "D-006",
+        "D-007",
+        "D-012",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "Hook, наблюдатель цели, остановка, recovery и проверка состояния не являются одним механизмом. Отдельно различать намерение, фактическое выполнение и право продолжать.",
+      "open_question": "Каковы переносимые требования к событиям, checkpoint, идемпотентности и независимому контролю усилий?",
+      "related_groups": [
+        "C-05",
+        "C-15",
+        "C-19"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-19",
+      "title": "Контекст, память и навигация агента",
+      "stream": "knowledge",
+      "members": [
+        "G08",
+        "GO7-07.05",
+        "GO7-09.06",
+        "HC-015",
+        "HC-016",
+        "HC-017"
+      ],
+      "related_decisions": [
+        "D-008",
+        "D-013",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "Read-only status, навигация, восстановление контекста, поиск и долговременная память могут использовать одни авторитетные сведения. Индекс или снимок контекста не заменяет нормативные версии.",
+      "open_question": "Как выдавать актуальный контекст, обнаруживать дрейф и восстанавливать intent после смены агента/compaction?",
+      "related_groups": [
+        "C-03",
+        "C-10",
+        "C-18",
+        "C-20"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-20",
+      "title": "Инженерный контекст, классификаторы и память решений",
+      "stream": "knowledge",
+      "members": [
+        "GO7-03.02",
+        "GO7-07.04",
+        "P-002.5"
+      ],
+      "related_decisions": [
+        "D-008",
+        "D-010",
+        "D-015"
+      ],
+      "relationship": "overlap_and_complement",
+      "distinction": "Невыводимый контекст, доменный словарь и основания выбора взаимосвязаны, но классификация и rationale не получают нормативной силы автоматически.",
+      "open_question": "Как связать архитектурные основания и термины с кодом и ревизией без дублирующих представлений?",
+      "related_groups": [
+        "C-03",
+        "C-05",
+        "C-19"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-21",
+      "title": "Обучение на опыте и проверка эффекта улучшений",
+      "stream": "evolution",
+      "members": [
+        "HC-008",
+        "HC-009",
+        "HC-022",
+        "HC-023",
+        "HC-024"
+      ],
+      "related_decisions": [
+        "D-004",
+        "D-010",
+        "D-012",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "Инициирование улучшения, закрепление опыта, оценка и gate принятия, перенос в следующую задачу являются разными этапами проверки полезности. Локальный успех не доказывает универсальность.",
+      "open_question": "Как проверить эффект изменения и переносимость, сохранить контраргументы и откатить неудачную адаптацию?",
+      "related_groups": [
+        "C-08",
+        "C-15",
+        "C-19",
+        "C-22"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-22",
+      "title": "Дивергентный поиск и активное уточнение",
+      "stream": "project-governance",
+      "members": [
+        "HC-007",
+        "P-001.1",
+        "P-001.2",
+        "P-001.3",
+        "P-001.4",
+        "P-001.5"
+      ],
+      "related_decisions": [
+        "D-007",
+        "D-012",
+        "D-013",
+        "D-015"
+      ],
+      "relationship": "complementary",
+      "distinction": "Происхождение альтернатив, комбинация, внешняя критика, раздельные оценки и контроль полезности поиска относятся к discovery. Различающие примеры HC-007 относятся к уточнению намерения, а не к автоматическому выбору архитектуры.",
+      "open_question": "Как определять критерии содержательного прогресса, завершения поиска и необходимости уточнения?",
+      "related_groups": [
+        "C-01",
+        "C-21"
+      ],
+      "status": "comparison_open"
+    },
+    {
+      "id": "C-23",
+      "title": "Стоимость и пределы автономности",
+      "stream": "project-governance",
+      "members": [
+        "GO7-09.04",
+        "GO7-09.10"
+      ],
+      "related_decisions": [
+        "D-006",
+        "D-007",
+        "D-014",
+        "D-015"
+      ],
+      "relationship": "deferred_claims",
+      "distinction": "Оценки затрат на документацию и обещания полной автоматизации не дают подтверждённых универсальных гарантий; обе оценки в каталоге отложены.",
+      "open_question": "Какие данные и границы применимости нужны для оценки затрат и автономности без массового сравнения harness?",
+      "related_groups": [
+        "C-18",
+        "C-22"
+      ],
+      "status": "comparison_open"
+    }
+  ],
+  "synthesis_links": [
+    {
+      "id": "F01",
+      "targets": [
+        "G01"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F02",
+      "targets": [
+        "G01",
+        "G02"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F03",
+      "targets": [
+        "G05"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F04",
+      "targets": [
+        "G03",
+        "G07"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F05",
+      "targets": [
+        "G04",
+        "G09"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F06",
+      "targets": [
+        "O01"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F07",
+      "targets": [
+        "O02"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F08",
+      "targets": [
+        "O03"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    },
+    {
+      "id": "F09",
+      "targets": [
+        "O04"
+      ],
+      "kind": "synthesizes",
+      "boundary": "Связь по содержанию, не дополнительное независимое свидетельство; уникальная оценка F сохраняется."
+    }
+  ],
+  "decision_links": [
+    {
+      "id": "D-001",
+      "status": "agreed",
+      "groups": [],
+      "note": "Архитектурная независимость действует поперёк групп; конкретное хранение относится к профилю."
+    },
+    {
+      "id": "D-002",
+      "status": "agreed",
+      "groups": [
+        "C-14",
+        "C-18"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-003",
+      "status": "agreed_principles",
+      "groups": [
+        "C-07",
+        "C-08",
+        "C-09",
+        "C-11",
+        "C-12",
+        "C-14",
+        "C-17"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-004",
+      "status": "agreed",
+      "groups": [
+        "C-08",
+        "C-09",
+        "C-10",
+        "C-12",
+        "C-15",
+        "C-16",
+        "C-18",
+        "C-21"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-005",
+      "status": "agreed",
+      "groups": [
+        "C-07",
+        "C-08",
+        "C-09",
+        "C-11",
+        "C-12",
+        "C-14",
+        "C-16",
+        "C-17"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-006",
+      "status": "agreed_principles",
+      "groups": [
+        "C-05",
+        "C-07",
+        "C-08",
+        "C-09",
+        "C-10",
+        "C-11",
+        "C-12",
+        "C-13",
+        "C-15",
+        "C-17",
+        "C-18",
+        "C-23"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-007",
+      "status": "agreed_principles",
+      "groups": [
+        "C-18",
+        "C-22",
+        "C-23"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-008",
+      "status": "agreed_concept",
+      "groups": [
+        "C-01",
+        "C-02",
+        "C-03",
+        "C-04",
+        "C-05",
+        "C-10",
+        "C-13",
+        "C-14",
+        "C-16",
+        "C-19",
+        "C-20"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-009",
+      "status": "preliminary",
+      "groups": [
+        "C-05",
+        "C-17"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-010",
+      "status": "agreed_principles",
+      "groups": [
+        "C-01",
+        "C-02",
+        "C-04",
+        "C-05",
+        "C-06",
+        "C-13",
+        "C-15",
+        "C-17",
+        "C-20",
+        "C-21"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-011",
+      "status": "agreed",
+      "groups": [],
+      "note": "Разделяет универсальную оценку и проектный выбор во всех группах."
+    },
+    {
+      "id": "D-012",
+      "status": "agreed",
+      "groups": [
+        "C-01",
+        "C-02",
+        "C-06",
+        "C-18",
+        "C-21",
+        "C-22"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-013",
+      "status": "agreed",
+      "groups": [
+        "C-04",
+        "C-06",
+        "C-13",
+        "C-14",
+        "C-19",
+        "C-22"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    },
+    {
+      "id": "D-014",
+      "status": "agreed",
+      "groups": [
+        "C-09",
+        "C-11",
+        "C-12",
+        "C-23"
+      ],
+      "note": "Определяет допустимый метод исследования во всех группах."
+    },
+    {
+      "id": "D-015",
+      "status": "agreed_principles",
+      "groups": [
+        "C-01",
+        "C-02",
+        "C-03",
+        "C-10",
+        "C-12",
+        "C-15",
+        "C-16",
+        "C-18",
+        "C-19",
+        "C-20",
+        "C-21",
+        "C-22",
+        "C-23"
+      ],
+      "note": "Связь означает релевантность, не подтверждение выполнения или принятие механизма."
+    }
+  ],
+  "issues": [
+    {
+      "id": "R-01",
+      "type": "confirmed_reference_ambiguity",
+      "title": "Коллизия G01–G05 внутри отчёта GRACE Marketplace",
+      "basis": [
+        {
+          "source": "G",
+          "locator": "разделы 2 и 3",
+          "detail": "G02 в разделе 2 описывает план и области, а G02 в таблице 3 — валидацию change bundles; G03–G05 также не совпадают по объёму."
+        }
+      ],
+      "impact": "Ссылка на G-ID без секции неоднозначна; F02/F03 нельзя связывать с произвольным одноимённым заголовком.",
+      "next": "Использовать локаторы раздела 3 и точные ссылки на исходные функции; при редактуре отчёта развести заголовки и устойчивые ID, сохранив прежние связи.",
+      "status": "open_editorial",
+      "presentation": {
+        "kind": "Дефект адресации",
+        "basis": "Подтверждён в отчёте",
+        "state": "Открыт: устранить неоднозначность без потери ссылок"
+      }
+    },
+    {
+      "id": "R-02",
+      "type": "wording_tension",
+      "title": "Порядок исследования и выбора в D-001 и D-013",
+      "basis": [
+        {
+          "source": "D",
+          "locator": "D-001",
+          "detail": "Сначала исследование и формализация требований, затем выбор решений."
+        },
+        {
+          "source": "D",
+          "locator": "D-013, Два направления поиска",
+          "detail": "Направления работают итеративно и параллельно, а не как два последовательных обязательных этапа."
+        }
+      ],
+      "impact": "Раннюю формулировку можно прочитать как waterfall; более узкая трактовка (выбор после достаточного исследования) совместима с D-013.",
+      "next": "Рассмотреть точную редакцию draft-d001-iterative-research по D-010.",
+      "status": "draft_prepared",
+      "presentation": {
+        "kind": "Неоднозначная норма",
+        "basis": "Подтверждено различие формулировок; противоречие не доказано",
+        "state": "Подготовлена точная редакция draft"
+      }
+    },
+    {
+      "id": "R-03",
+      "type": "wording_tension",
+      "title": "Практические тесты в каталоге переиспользования",
+      "basis": [
+        {
+          "source_path": "reuse-candidates.md",
+          "locator": "Как оценивать кандидата",
+          "detail": "Фактическое соответствие подтверждать документацией, кодом, практическими тестами на репрезентативных задачах и фиксацией неподдерживаемых свойств."
+        },
+        {
+          "source": "D",
+          "locator": "D-014",
+          "detail": "Точечные технические испытания допускаются при существенном нерешённом вопросе или проверке взаимодействия."
+        }
+      ],
+      "impact": "Первая формулировка допускает прочтение тестов как обязательного этапа каждого исследования.",
+      "next": "Формулировка каталога приведена к D-014; см. reuse-candidates.md.",
+      "status": "editorial_resolved",
+      "presentation": {
+        "kind": "Несогласованная инструкция",
+        "basis": "Подтверждена формулировка, допускающая неверное прочтение",
+        "state": "Редакционно исправлено"
+      }
+    },
+    {
+      "id": "R-04",
+      "type": "conditional_incompatibility",
+      "title": "Текущая ревизия Vector Grace и отдельное утверждение draft",
+      "basis": [
+        {
+          "source": "VG",
+          "locator": "VG02",
+          "detail": "Новая ревизия становится текущей сразу; отдельный versioned draft и approval в просмотренном контуре revise не установлены."
+        },
+        {
+          "source": "D",
+          "locator": "D-010",
+          "detail": "Изменение утверждённого требования через новый draft и отдельное подтверждение конкретной версии."
+        }
+      ],
+      "impact": "Прямой перенос revise в роль нормативного обновления не обеспечивает D-010; пригодность append-only истории сохраняется.",
+      "next": "Сравнить отдельные механизмы version/head/approval и варианты адаптации. Не считать весь Vector Grace отклонённым.",
+      "status": "open_composition_review",
+      "presentation": {
+        "kind": "Несовместимость при прямом переносе",
+        "basis": "Условная: исследованный revise без отдельного approval",
+        "state": "Открыт выбор адаптации"
+      }
+    },
+    {
+      "id": "R-05",
+      "type": "conditional_incompatibility",
+      "title": "Асимметричное ревью и исправление дефектного оракула",
+      "basis": [
+        {
+          "source": "GO7",
+          "locator": "GO7-05.01",
+          "detail": "Ревьюер не может улучшить алгоритмический вердикт; отмечена необходимость процедуры оспаривания."
+        },
+        {
+          "source": "D",
+          "locator": "D-006, D-010, D-015",
+          "detail": "Действующий обязательный критерий нельзя отменить исполнителем; критерии и подходы могут быть обоснованно пересмотрены."
+        }
+      ],
+      "impact": "Неограниченный запрет пересмотра оракула препятствовал бы исправлению ошибочной проверки. Не установлено, что закрытый GRACE имеет такой запрет.",
+      "next": "Развести оценку текущего результата и изменение ошибочного критерия/проверки через отдельный полномочный процесс.",
+      "status": "open_policy_review",
+      "presentation": {
+        "kind": "Риск сочетания политик",
+        "basis": "Гипотеза при запрете исправления оракула",
+        "state": "Открыта процедура оспаривания"
+      }
+    },
+    {
+      "id": "R-06",
+      "type": "conditional_incompatibility",
+      "title": "Выбор последнего seq и применимость свидетельства",
+      "basis": [
+        {
+          "source": "GO7",
+          "locator": "GO7-06.02",
+          "detail": "Выбор актуальной записи по последнему seq; область последовательности неизвестна."
+        },
+        {
+          "source": "VG",
+          "locator": "VG04–VG06",
+          "detail": "req_hash/code_hash и replay имеют ограничения; совпадение исхода не равно приёмке."
+        }
+      ],
+      "impact": "Использование глобально последней записи без идентичности claim, версии и сценария может дать ложное подтверждение. Это риск композиции, не установленный дефект оригинала.",
+      "next": "Исследовать область актуальности, идентичность проверяемого объекта и условия повторной верификации.",
+      "status": "open_composition_review",
+      "presentation": {
+        "kind": "Риск сочетания свидетельств",
+        "basis": "Гипотеза при глобальном выборе последней записи",
+        "state": "Открыты правила применимости"
+      }
+    },
+    {
+      "id": "R-07",
+      "type": "conditional_incompatibility",
+      "title": "Извлечение исходного intent и нормативная сила исторических дополнений",
+      "basis": [
+        {
+          "source": "scope",
+          "locator": "разделы 1–3",
+          "detail": "Не противоречащие исторические дополнения могут не относиться к текущему scope; пилотное наблюдение UNVERIFIED."
+        },
+        {
+          "source": "D",
+          "locator": "D-008, D-010, D-012",
+          "detail": "Первичный контекст сохраняется; действующие нормы меняются после отдельного утверждения."
+        }
+      ],
+      "impact": "Полнота захвата и применимость не совпадают; лишние поля/сценарии могут попасть в реализацию при автоматическом переносе.",
+      "next": "Отдельно рассмотреть draft проверки применимости; сохранить его статус и ограничения пилота.",
+      "status": "open_intent_review",
+      "presentation": {
+        "kind": "Риск ошибочного переноса требований",
+        "basis": "Наблюдение пилота UNVERIFIED; риск следует из различия scope и полноты",
+        "state": "Открыт draft применимости"
+      }
+    },
+    {
+      "id": "R-08",
+      "type": "semantic_gap",
+      "title": "Связность, успешная проверка и достаточность",
+      "basis": [
+        {
+          "source": "G",
+          "locator": "раздел 2, G03; таблица G05",
+          "detail": "MustVerify проверяет наличие V-M-*; MustPassCommand выполняет команду с runCommands."
+        },
+        {
+          "source": "O",
+          "locator": "O03",
+          "detail": "Статус готовности артефакта не устанавливает его качество."
+        },
+        {
+          "source": "GO7",
+          "locator": "GO7-02.01, GO7-04.01, GO7-08.02",
+          "detail": "Обязательство подтверждения, связность графа и достаточность тестов различны."
+        }
+      ],
+      "impact": "Единый PASS/DONE без разделения оснований смешивает независимые свойства.",
+      "next": "Сформировать модель утверждения, проверки, свидетельства и достаточности; сравнить GSN и proof obligations.",
+      "status": "open_research",
+      "presentation": {
+        "kind": "Неопределённая семантика",
+        "basis": "Пробел в модели достаточности",
+        "state": "Открыто исследование"
+      }
+    },
+    {
+      "id": "R-09",
+      "type": "scope_tension",
+      "title": "Раздельное наполнение EFE/EFER и граница текущего исследования",
+      "basis": [
+        {
+          "source": "scope",
+          "locator": "раздел 6",
+          "detail": "Последующее наполнение двух проектов EFER предлагается после проверки подключения MCP."
+        },
+        {
+          "source_path": "research/2026-12-03-efe-evolution-and-research-traceability-draft.md",
+          "locator": "раздел 6",
+          "detail": "Пилот на EFER не входит в текущие работы."
+        }
+      ],
+      "impact": "Предложение о будущем наполнении может быть ошибочно воспринято как текущая задача; условие допуска и отдельный контур должны сохраняться.",
+      "next": "Не переносить в текущий план исполнение EFER; рассмотреть только требования и сценарии интеграции.",
+      "status": "scope_resolved_for_current_work",
+      "presentation": {
+        "kind": "Граница объёма работ",
+        "basis": "Текущая граница установлена D-015",
+        "state": "Разрешено для текущего контура; будущий сценарий не утверждён"
+      }
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-01",
+      "title": "Достаточность и доверие",
+      "groups": [
+        "C-07",
+        "C-08",
+        "C-09",
+        "C-10",
+        "C-12"
+      ],
+      "pending": [
+        "evidence-sufficiency"
+      ],
+      "question": "Что именно подтверждается и какие сочетания оснований достаточны? Как учитывать зависимые ошибки, версии и отрицательные свидетельства?",
+      "first": "Сопоставить GRACE Expectations, Vector Grace measure/replay и GSN; сохранить границы источников.",
+      "priority_basis": "Непосредственно влияет на D-003–D-006 и возможность обоснованной приёмки.",
+      "revision": 1,
+      "status": "open"
+    },
+    {
+      "id": "Q-02",
+      "title": "Идентичность, нормативность и применимость",
+      "groups": [
+        "C-01",
+        "C-02",
+        "C-03",
+        "C-04",
+        "C-05",
+        "C-06"
+      ],
+      "pending": [
+        "historical-scope",
+        "configuration-policy",
+        "grace-open-mechanisms"
+      ],
+      "question": "Как сохранять исходный смысл, проверять scope и утверждать именно актуальную версию?",
+      "first": "Сопоставить Doorstop, Vector Grace, OpenSpec и текущие D-008/D-010; рассмотреть draft применимости.",
+      "priority_basis": "Предшествует корректной формализации критериев; часть механизмов уже исследована.",
+      "revision": 1,
+      "status": "open"
+    },
+    {
+      "id": "Q-03",
+      "title": "Семантика инженерного знания и визуальные представления",
+      "groups": [
+        "C-03",
+        "C-10",
+        "C-12",
+        "C-19",
+        "C-20"
+      ],
+      "pending": [
+        "traceability",
+        "final-schema",
+        "research-standards",
+        "visual-navigation",
+        "completeness",
+        "terminology",
+        "adaptive-references",
+        "question-evolution"
+      ],
+      "question": "Какие минимальные сущности и отношения позволяют отличать первичный факт, интерпретацию, оценку, решение и проверку?",
+      "first": "На закреплённых материалах сравнить PROV-O, nanopublications, RDF/SHACL, ADR, OSLC и systematic mapping.",
+      "priority_basis": "Согласованный этап 3 после реконструкции/анализа; влияет на управляемость всех остальных вопросов.",
+      "revision": 1,
+      "status": "open"
+    },
+    {
+      "id": "Q-04",
+      "title": "Эволюция и управляемый поиск",
+      "groups": [
+        "C-21",
+        "C-22",
+        "C-23"
+      ],
+      "pending": [
+        "upstream-learning",
+        "ideation",
+        "question-evolution"
+      ],
+      "question": "Что считается новым знанием, полезным улучшением и достаточным поиском? Какие основания инициируют пересмотр?",
+      "first": "Разобрать Vibe PPM и lineage-aware discovery вместе с реконструированными механизмами опыта, не выдавая пересказы за проверенные свойства.",
+      "priority_basis": "Детализирует согласованный D-015.",
+      "revision": 1,
+      "status": "open"
+    },
+    {
+      "id": "Q-05",
+      "title": "Исполнимость политик, полномочия и устойчивость работы",
+      "groups": [
+        "C-05",
+        "C-13",
+        "C-15",
+        "C-17",
+        "C-18"
+      ],
+      "pending": [
+        "risk-effort",
+        "formal-policies",
+        "configuration-policy"
+      ],
+      "question": "Как доказать корректность правил и их исполнения при конкуренции, сбое, смене контекста и ограничении ресурсов?",
+      "first": "Сравнить модели норм и состояния, затем изучить точки enforcement в существующих harness.",
+      "priority_basis": "Обеспечивает независимость и ограничения D-006/D-007; не требует выбора одного harness.",
+      "revision": 1,
+      "status": "open"
+    },
+    {
+      "id": "Q-06",
+      "title": "Композиционные свойства и интерфейсное соответствие",
+      "groups": [
+        "C-11",
+        "C-13",
+        "C-14",
+        "C-16",
+        "C-20"
+      ],
+      "pending": [
+        "pre-code",
+        "architecture-evaluation",
+        "guide-scope"
+      ],
+      "question": "Какие механизмы дополняют друг друга, где дублируют функции и какие свойства теряются при композиции?",
+      "first": "Сопоставить P-002, GRACE contracts и наблюдение UI; построить небольшой сценарий с альтернативами, не вводя обязательный workflow.",
+      "priority_basis": "Необходим для обоснованного выбора частей будущего инструментария.",
+      "revision": 1,
+      "status": "open"
+    },
+    {
+      "id": "Q-07",
+      "title": "Выявление, интерпретация и эволюция намерений",
+      "groups": [
+        "C-01",
+        "C-02",
+        "C-06",
+        "C-22"
+      ],
+      "pending": [
+        "intent-analysis",
+        "terminology"
+      ],
+      "question": "Как выявлять действительные намерения, различать явные, скрытые, конфликтующие и уточняемые, проверять соответствие требований намерению и обнаруживать изменение самого намерения?",
+      "first": "Восстановить logical model и словарь, сопоставить механизмы elicitation, Agile Deliberation, исходные спаны и семантическую проверку; сохранить неопределённость.",
+      "priority_basis": "Намерения имеют самостоятельный предмет и не сводятся к ожиданиям, нормативным изменениям или доказательствам.",
+      "revision": 1,
+      "status": "open"
+    }
+  ],
+  "coverage": {
+    "explicit_entries": 112,
+    "assigned_once": 112,
+    "families": {
+      "G": 14,
+      "F": 9,
+      "VG": 7,
+      "O": 8,
+      "GO7": 40,
+      "HC": 24,
+      "P": 10
+    },
+    "decision_records": 15,
+    "groups": 23,
+    "open_questions": 7
+  },
+  "question_management": {
+    "status": "draft",
+    "source": "research/2026-12-11-intent-reconciliation.json",
+    "locator": "question_evolution"
+  },
+  "issue_classification": {
+    "source": "research/2026-12-11-intent-reconciliation.json",
+    "meaning": "Независимые поля: характер проблемы, основания подтверждения и состояние разрешения."
+  },
+  "reconciliation_extension": {
+    "source": "research/2026-12-11-intent-reconciliation.json",
+    "base_revision": "5cccd3c0986b2271b82cc2632cfe4487e297af36",
+    "scope": "Классификация расхождений и расширение исследовательских вопросов; исходные записи и источники не меняются."
+  }
+}

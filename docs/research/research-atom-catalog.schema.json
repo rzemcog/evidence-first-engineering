@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/rzemcog/evidence-first-engineering/blob/main/docs/research/research-atom-catalog.schema.json",
+  "title": "EFE research atom catalog (experimental)",
+  "description": "Пилотная схема исследовательских записей; не нормативная модель EFE или EFER.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_id",
+    "status",
+    "date",
+    "scope",
+    "source",
+    "groups",
+    "atoms",
+    "external_references"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "catalog_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "status": {
+      "const": "research_prototype"
+    },
+    "date": {
+      "type": "string",
+      "format": "date"
+    },
+    "scope": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "author",
+        "received",
+        "sha256",
+        "locator",
+        "metadata",
+        "access",
+        "archive_status",
+        "archive_limitation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "author": {
+          "type": "string",
+          "minLength": 1
+        },
+        "received": {
+          "type": "string",
+          "format": "date"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "metadata": {
+          "type": "string",
+          "minLength": 1
+        },
+        "access": {
+          "const": "author_description_only"
+        },
+        "archive_status": {
+          "enum": [
+            "not_archived",
+            "partial",
+            "archived"
+          ]
+        },
+        "archive_limitation": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "groups": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "atoms": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/atom"
+      }
+    },
+    "external_references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "url",
+          "scope",
+          "archive_status",
+          "limitation"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "scope": {
+            "type": "string",
+            "minLength": 1
+          },
+          "archive_status": {
+            "enum": [
+              "not_archived",
+              "partial",
+              "archived"
+            ]
+          },
+          "limitation": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "atom": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "group",
+        "kind",
+        "statement",
+        "source_evidence",
+        "assessment",
+        "statement_origin",
+        "relations"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "group": {
+          "type": "string",
+          "minLength": 1
+        },
+        "kind": {
+          "enum": [
+            "mechanism",
+            "policy",
+            "claim"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source_evidence": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "source_id",
+            "line_start",
+            "line_end",
+            "quote",
+            "context_summary",
+            "basis"
+          ],
+          "properties": {
+            "source_id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "line_start": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "line_end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 1
+            },
+            "context_summary": {
+              "type": "string",
+              "minLength": 1
+            },
+            "basis": {
+              "enum": [
+                "author_text",
+                "author_report"
+              ]
+            }
+          }
+        },
+        "assessment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "recommendation",
+            "rationale",
+            "conditions",
+            "related_decisions",
+            "revisit_when",
+            "decision_status",
+            "external_reference_ids"
+          ],
+          "properties": {
+            "recommendation": {
+              "enum": [
+                "recommend",
+                "adapt",
+                "reject_as_rule",
+                "defer"
+              ]
+            },
+            "rationale": {
+              "type": "string",
+              "minLength": 1
+            },
+            "conditions": {
+              "type": "string",
+              "minLength": 1
+            },
+            "related_decisions": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^D-[0-9]{3}$"
+              }
+            },
+            "revisit_when": {
+              "type": "string",
+              "minLength": 1
+            },
+            "decision_status": {
+              "const": "not_decided"
+            },
+            "external_reference_ids": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "statement_origin": {
+          "enum": [
+            "source_description",
+            "analytical_interpretation"
+          ]
+        },
+        "relations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "target_id",
+              "rationale"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "refines",
+                  "qualifies",
+                  "complements",
+                  "contrasts_with"
+                ]
+              },
+              "target_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "rationale": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
