@@ -2265,12 +2265,12 @@
         }
       ],
       "impact": "Ограничение относится к конкретному исследовательскому контуру, а не к личности агента. Одни агенты могут выполнять отдельно разрешённые задачи EFE и EFER.",
-      "next": "Соблюдать назначение и полномочия конкретной задачи. Точная редакция уточнения D-015 — CA-05.",
+      "next": "Агент вправе проактивно предлагать изменения EFER; исполнение требует отдельного допустимого объёма. CA-05 revision 2.",
       "status": "scope_resolved_for_current_work",
       "presentation": {
         "kind": "Граница объёма работ",
         "basis": "Текущая граница установлена D-015",
-        "state": "Граница задачи определена; уточнение формулировки подготовлено."
+        "state": "Граница задачи определена; уточнённая редакция подготовлена."
       }
     }
   ],
@@ -2287,7 +2287,8 @@
       ],
       "pending": [
         "evidence-sufficiency",
-        "configurable-agent-evals"
+        "configurable-agent-evals",
+        "incremental-review"
       ],
       "question": "Что именно подтверждается и какие сочетания оснований достаточны? Как учитывать зависимые ошибки, версии и отрицательные свидетельства?",
       "first": "Сопоставить GRACE Expectations, Vector Grace measure/replay и GSN; сохранить границы источников.",
@@ -2336,7 +2337,8 @@
         "terminology",
         "adaptive-references",
         "question-evolution",
-        "evidence-preserving-memory"
+        "evidence-preserving-memory",
+        "incremental-review"
       ],
       "question": "Какие минимальные сущности и отношения позволяют отличать первичный факт, интерпретацию, оценку, решение и проверку?",
       "first": "На закреплённых материалах сравнить PROV-O, nanopublications, RDF/SHACL, ADR, OSLC и systematic mapping.",
@@ -2393,7 +2395,8 @@
         "contextual-choice",
         "agent-specific-authority",
         "configurable-agent-evals",
-        "human-control"
+        "human-control",
+        "incremental-review"
       ],
       "question": "Как доказать корректность правил и их исполнения при конкуренции, сбое, смене контекста и ограничении ресурсов?",
       "first": "Сравнить модели норм и состояния, затем изучить точки enforcement в существующих harness.",
