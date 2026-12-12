@@ -1,0 +1,253 @@
+{
+  "kind": "research_delta",
+  "schema_version": "0.1.0",
+  "status": "non_normative",
+  "date": "2026-12-13",
+  "basis_revision": "bb67e5a2c563b129707ea4011834c21da49c3178",
+  "scope": "Выявление требований, прототипирование, отложенный выбор и границы интерпретации SpecFirst/Coconut.",
+  "sources": [
+    {
+      "id": "SF",
+      "url": "https://arxiv.org/html/2607.27167v1",
+      "title": "SpecFirst: Behavioral Specification Elicitation as a First-Class Step in Agent-Based Program Synthesis from Scratch",
+      "version": "v1",
+      "locator": "§II–III, IV-C, V-A, VII-B–D, Tables II, VI, VII",
+      "access": "HTML inspected",
+      "archive": "not_archived",
+      "limit": "arXiv non-exclusive license does not establish redistribution permission; original bytes not captured."
+    },
+    {
+      "id": "POST1",
+      "url": null,
+      "locator": "Предоставленный пост об OpenSpec и SpecFirst; таблица VI из SF",
+      "archive": "not_archived",
+      "limit": "Прямой URL и право распространения не установлены."
+    },
+    {
+      "id": "POST2",
+      "url": null,
+      "locator": "Предоставленный пост о пяти этапах аналитики, прототипировании и KV Cache",
+      "archive": "not_archived",
+      "limit": "Прямой URL и право распространения не установлены."
+    },
+    {
+      "id": "IV",
+      "url": "https://vk.ru/@turboplanner-kot-shredingera-v-golove-u-gpt-kak-superpoziciya-smyslov-men",
+      "title": "Кот Шрёдингера в голове у GPT: Как суперпозиция смыслов меняет правила игры с ИИ",
+      "author": "Владимир Иванов",
+      "received": "2026-12-13",
+      "filename": "Кот-Шрёдингера-в-голове-у-GPT-Как.md",
+      "sha256_received": "a818c347a731893b0856f12c9d6cf3659081a733c8a07de3379f8164872ca1a9",
+      "bytes_received": 17814,
+      "locator": "Markdown-извлечение, строки 16–38, 40–50, 56–82",
+      "archive": "not_archived",
+      "limit": "Полученное Markdown-извлечение прочитано полностью; изображения представлены ссылками, исходный HTML и дата публикации не установлены. Право публикации извлечения в публичном EFE не установлено. SHA-256 относится к полученному файлу, не к оригиналу сайта."
+    },
+    {
+      "id": "CO",
+      "url": "https://arxiv.org/html/2412.06769v3",
+      "title": "Training Large Language Models to Reason in a Continuous Latent Space",
+      "version": "v3",
+      "locator": "§3, §4.1–4.4",
+      "archive": "not_archived",
+      "limit": "Проверено HTML-представление v3; исходные байты и разрешение на перепубликацию не установлены."
+    },
+    {
+      "id": "KV",
+      "url": "https://huggingface.co/docs/transformers/cache_explanation",
+      "title": "How caching works",
+      "locator": "Causal attention and KV caching",
+      "archive": "not_archived",
+      "limit": "Динамическая документация; версия и исходные байты не закреплены."
+    }
+  ],
+  "records": [
+    {
+      "id": "SP-01",
+      "statement": "Выделение выявления требований из реализации",
+      "source": "SF",
+      "locator": "§II–III, V-A",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Отдельное исследование исполняемого эталона предоставляет новые наблюдения до реализации; полезно при миграции и восстановлении поведения. Не устанавливать обязательный этап для всех задач.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-02",
+        "Q-07"
+      ]
+    },
+    {
+      "id": "SP-02",
+      "statement": "Секционная спецификация и формат OpenSpec",
+      "source": "SF",
+      "locator": "Table VI",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "В 50 задачах GPT-5.4-mini средняя доля пройденных тестов: baseline 55.9%, freeform 60.7%, OpenSpec 61.7%, sections 62.6%. Разница sections/OpenSpec 0.9 п.п.; её значимость не установлена. Сравнение форматов не оценивает полный workflow OpenSpec.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-02",
+        "Q-03"
+      ]
+    },
+    {
+      "id": "SP-03",
+      "statement": "Эффективность SpecFirst и стоимость",
+      "source": "SF",
+      "locator": "Abstract, Table VII, VII-D",
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "На 200 задачах четырёх моделей сообщается относительный прирост средней доли пройденных тестов 6.9–21.3%, стоимость +48–130%. Различие бюджета, один harness и детерминированные CLI ограничивают переносимость. Не равно доле полностью решённых задач.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-01",
+        "Q-06"
+      ]
+    },
+    {
+      "id": "SP-04",
+      "statement": "Прототип как артефакт intent alignment и приёмки",
+      "source": "POST2",
+      "locator": "Этапы 2–5",
+      "assessment": {
+        "recommendation": "direction_agreed",
+        "rationale": "Использовать прототипы наряду с текстом, сценариями, контрактами и наблюдениями для выявления/формирования намерений и проверки наблюдаемых свойств. Согласование прототипа не доказывает невидимые свойства; сохранять версию, область, реакцию и ограничения. Глубина и обязательность контекстны.",
+        "decision_status": "concept_agreed_not_normative_revision"
+      },
+      "questions": [
+        "Q-07",
+        "Q-02",
+        "Q-01"
+      ]
+    },
+    {
+      "id": "SP-05",
+      "statement": "Независимая критика постановки в свежем контексте",
+      "source": "POST2",
+      "locator": "Этапы 3–4",
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "Снижает зависимость от прежних предпосылок как кандидатный механизм; комплект передачи должен сохранять действующие намерения, ограничения, источники и открытые вопросы. Прирост 30–40% из авторского опыта не установлен независимо.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-05",
+        "Q-07"
+      ]
+    },
+    {
+      "id": "SP-06",
+      "statement": "Утверждение всех прототипов до интеграции",
+      "source": "POST2",
+      "locator": "Этап 4",
+      "assessment": {
+        "recommendation": "reject_as_universal",
+        "rationale": "В отдельных проектах полезно; универсальный барьер препятствует раннему выявлению интеграционных проблем. Сравнить вертикальные срезы и адаптивное прототипирование.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-06",
+        "Q-07"
+      ]
+    },
+    {
+      "id": "SP-07",
+      "statement": "Отложенный выбор и явное сохранение альтернатив",
+      "source": "IV",
+      "locator": "Строки 48–50, 62–76",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Практический механизм: сформировать несколько существенно различных кандидатов, сравнить по критериям и основаниям, не закрывать неопределённые варианты преждевременно. Не требовать ручного разрешения каждого выбора; действует контекстная политика D-013.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-06",
+        "Q-07"
+      ]
+    },
+    {
+      "id": "SP-08",
+      "statement": "Coconut и скрытый поиск альтернатив",
+      "source": "CO",
+      "locator": "§3–4",
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "Специальное обучение на базе GPT-2 и обратная подача hidden state как следующего embedding; наблюдалось поведение, напоминающее BFS, на задачах логического поиска. Не доказано, что обычный промпт активирует этот механизм в произвольной модели.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-06",
+        "Q-04"
+      ]
+    },
+    {
+      "id": "SP-09",
+      "statement": "KV Cache как причина невозможности пересмотра",
+      "source": "IV",
+      "locator": "Строки 40–50",
+      "assessment": {
+        "recommendation": "reject_as_universal",
+        "rationale": "Кэш сохраняет ключи и значения прежних токенов; новые позиции могут учитывать последующий контекст. Для фиксированного префикса кэширование эквивалентно пересчёту в идеальной арифметике. Якорение и ранние ошибки возможны, но не следуют из кэширования как неизбежность.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-06",
+        "Q-04"
+      ]
+    },
+    {
+      "id": "SP-10",
+      "statement": "Визуализация поведения и аналитический UI",
+      "source": "POST2",
+      "locator": "Этап 5",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Представлять существенные результаты и проверяемые основания человеку, с доступом к первичным свидетельствам. Визуализация не заменяет проверку корректности данных и соответствия намерениям.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-01",
+        "Q-03",
+        "Q-07"
+      ]
+    },
+    {
+      "id": "SP-11",
+      "statement": "Рубрики и сравнение альтернатив",
+      "source": "POST2",
+      "locator": "Этап 1",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Явные критерии помогают сопоставлять варианты; разделять обязательные ограничения и предпочтения, не выводить универсальную методику из неподтверждённых заявлений о тренировке Flash-моделей.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-05",
+        "Q-06",
+        "Q-07"
+      ]
+    }
+  ],
+  "links": {
+    "existing": [
+      "D-013",
+      "D-014",
+      "D-010",
+      "Q-01",
+      "Q-02",
+      "Q-03",
+      "Q-04",
+      "Q-05",
+      "Q-06",
+      "Q-07"
+    ],
+    "related": [
+      "2026-12-12-grace-evolution.json",
+      "../2026-12-12-contextual-autonomy.json"
+    ]
+  },
+  "limitations": "Независимые испытания не проводились; оригиналы не архивированы, ограничения указаны в реестре источников. Исследовательские записи не интегрированы в общий crosswalk. SP-04 согласовано как направление, новая нормативная редакция не вводится."
+}
