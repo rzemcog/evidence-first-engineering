@@ -1,0 +1,215 @@
+{
+  "kind": "research_delta",
+  "schema_version": "0.1.0",
+  "status": "preliminary_non_normative",
+  "date": "2026-12-14",
+  "basis_revision": "33049f492f799b6bd2c796f79e39d69bb5dba1f4",
+  "sources": [
+    {
+      "id": "SGR",
+      "url": "https://abdullin.com/schema-guided-reasoning/",
+      "locator": "Definition, benefits, support; July 2025",
+      "status": "not_archived",
+      "limitation": "HTML прочитан; разрешение на перепубликацию, исходные байты и точная ревизия не установлены."
+    },
+    {
+      "id": "PAT",
+      "url": "https://abdullin.com/schema-guided-reasoning/patterns",
+      "locator": "Cascade, Routing, Cycle",
+      "status": "not_archived",
+      "limitation": "Доступное веб-представление; точная редакция и право копирования не установлены."
+    },
+    {
+      "id": "CASE",
+      "url": "https://t.me/s/llm_under_hood/1014",
+      "locator": "Публикации о progressive disclosure и Schema-Guided Reasoning для отладки harness",
+      "status": "not_archived",
+      "limitation": "Предоставленный пост подтверждается публичной лентой; комментарии, исходный benchmark, схема, версии инструкций, логи и независимая оценка недоступны. Право перепубликации не установлено."
+    },
+    {
+      "id": "CLI",
+      "url": "https://learn.chatgpt.com/docs/developer-commands?surface=cli",
+      "locator": "codex exec, --output-schema, --output-last-message, --json",
+      "status": "not_archived",
+      "limitation": "Динамическая документация; версия и разрешение на перепубликацию не установлены."
+    },
+    {
+      "id": "EVAL",
+      "url": "https://developers.openai.com/blog/eval-skills",
+      "locator": "§5, JSONL trace and deterministic graders",
+      "status": "not_archived",
+      "limitation": "Веб-руководство просмотрено; исходная ревизия, байты и разрешение на копирование не установлены."
+    },
+    {
+      "id": "GEPA",
+      "url": "https://arxiv.org/abs/2507.19457",
+      "locator": "Abstract; reflective prompt evolution",
+      "status": "not_archived",
+      "limitation": "Проверены аннотация и описание; полный сравнительный аудит и лицензия конкретного файла не установлены."
+    },
+    {
+      "id": "DSPY",
+      "url": "https://dspy.ai/api/optimizers/GEPA/overview/",
+      "locator": "GEPA Overview",
+      "status": "not_archived",
+      "limitation": "Описание готового оптимизатора; код не исследован; точная редакция и права копирования не установлены."
+    }
+  ],
+  "records": [
+    {
+      "id": "SG-01",
+      "statement": "Структурированная схема как средство направления анализа",
+      "source_ids": [
+        "SGR",
+        "PAT",
+        "CLI"
+      ],
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Обязательные поля и типы уменьшают структурные пропуски; не гарантируют истинность, полноту анализа или порядок внутренних вычислений. Cascade/Routing/Cycle — кандидаты для проектирования отдельных операций, не обязательная архитектура.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-03",
+        "Q-05",
+        "Q-06"
+      ]
+    },
+    {
+      "id": "SG-02",
+      "statement": "Разделение финального отчёта, наблюдаемой трассы и оценки",
+      "source_ids": [
+        "CLI",
+        "EVAL"
+      ],
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "output-schema ограничивает финальный ответ; JSONL событий и внешние наблюдения позволяют проверить фактические операции. Сопоставлять отчёт с первичными артефактами; отсутствие события не всегда означает отсутствие действия, если инструмент не наблюдает его.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-01",
+        "Q-03",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "SG-03",
+      "statement": "Итеративная отладка инструкций на поведенческих задачах",
+      "source_ids": [
+        "CASE",
+        "EVAL",
+        "GEPA"
+      ],
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "Автор сообщает прохождение частного набора задач после примерно 30 минут и ещё 30 минут улучшения читаемости. Нет контрольного варианта, независимого holdout, повторных прогонов и точной стоимости. Улучшение instructions не меняет веса LLM. Оценивать применительно к модели, harness и классу задач.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-04",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "SG-04",
+      "statement": "Минимальные изменения и progressive disclosure",
+      "source_ids": [
+        "CASE"
+      ],
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Оптимизировать причины ошибок и сохранять компактность управляющего контекста. Проверять загрузку релевантных инструкций, а не только их наличие. Минимальный diff — предпочтение, не гарантия минимального смыслового воздействия; критические полномочия проверять внешней политикой.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-03",
+        "Q-05",
+        "Q-06"
+      ]
+    },
+    {
+      "id": "SG-05",
+      "statement": "Раздельные наборы оптимизации и приёмки",
+      "source_ids": [
+        "CASE",
+        "GEPA",
+        "EVAL"
+      ],
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Кандидатный дизайн: изолировать проверочные случаи, условия успеха и эталонные данные от изменений оптимизатора; использовать holdout, контрпримеры и регрессии, где бюджет позволяет. Не считать прохождение известных примеров доказательством универсального соблюдения политики. D-014 сохраняет конфигурируемость evals.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "SG-06",
+      "statement": "Переиспользование GEPA/DSPy и feedback-driven optimization",
+      "source_ids": [
+        "GEPA",
+        "DSPY"
+      ],
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "GEPA использует языковую обратную связь и эволюционный поиск для текстовых компонентов. Сравнить с простым циклом агента, прежде чем создавать собственный оптимизатор. Сохранение версий, неизменность авторитетных требований и независимая приёмка остаются отдельными задачами.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-04",
+        "Q-06"
+      ]
+    },
+    {
+      "id": "SG-07",
+      "statement": "Диагностика на уровне причин и проверяемых гипотез",
+      "source_ids": [
+        "SGR",
+        "EVAL",
+        "CASE"
+      ],
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Структурировать ID правила, применимость, наблюдение, ожидаемое поведение, гипотезу причины, альтернативы исправления, ссылки на свидетельства и неопределённость. Проверять гипотезу контрастным прогоном, где предусмотрено политикой. Не считать самоотчёт агента доказательством причины.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-01",
+        "Q-04",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "SG-08",
+      "statement": "Формальная и поведенческая проверка инструкций как разные механизмы",
+      "source_ids": [
+        "CLI",
+        "EVAL"
+      ],
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Проверка схемы, непротиворечивости формализованных правил, технического исполнения ограничений и фактического поведения решают разные задачи. Комбинировать по контексту; приёмка не должна зависеть исключительно от самооценки или eval score.",
+        "decision_status": "not_decided"
+      },
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    }
+  ],
+  "related": [
+    "D-013",
+    "D-014",
+    "AN-01–AN-05",
+    "Q-05",
+    "Q-04"
+  ],
+  "limitations": [
+    "Независимые эксперименты не проводились; оригинальный экзамен и настройки автора недоступны.",
+    "Оригиналы веб-источников не сохранены: право перепубликации не установлено; см. реестр.",
+    "Не выполнен аудит кода GEPA/DSPy; новые записи не интегрированы в общий crosswalk."
+  ]
+}
