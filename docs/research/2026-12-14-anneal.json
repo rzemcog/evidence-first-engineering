@@ -1,0 +1,207 @@
+{
+  "kind": "research_delta",
+  "schema_version": "0.1.0",
+  "status": "preliminary_non_normative",
+  "date": "2026-12-14",
+  "basis_revision": "2e535b83f48374e11b4a2e74b8e42d4d091e42c3",
+  "upstream": {
+    "repository": "google/anneal",
+    "revision": "87cb54cd0f2642075770d65b665d30957d0032d6",
+    "source_manifest": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/README.source.md",
+    "files": [
+      {
+        "path": "README.md",
+        "source_url": "https://github.com/google/anneal/blob/87cb54cd0f2642075770d65b665d30957d0032d6/README.md",
+        "git_blob_sha": "94e85002b7c4e48d73c8785585988c1f8d9505d0",
+        "sha256_utf8_snapshot": "63d3865f6ee3dee0508ae29fb756b0d9f776666fccb8e625a42138f9db94909e",
+        "bytes_utf8": 12663,
+        "copy_kind": "complete UTF-8 text returned by GitHub connector; original byte identity not independently checked"
+      },
+      {
+        "path": "PRINCIPLES.md",
+        "source_url": "https://github.com/google/anneal/blob/87cb54cd0f2642075770d65b665d30957d0032d6/PRINCIPLES.md",
+        "git_blob_sha": "78649130a028487cae0f54b5f1fc347128da35c4",
+        "sha256_utf8_snapshot": "76d59e596a9bc585a611b6106b56570f982445fdc2f089194685d0e94cdae9f9",
+        "bytes_utf8": 6229,
+        "copy_kind": "complete UTF-8 text returned by GitHub connector; original byte identity not independently checked"
+      },
+      {
+        "path": "THREAT_MODEL.md",
+        "source_url": "https://github.com/google/anneal/blob/87cb54cd0f2642075770d65b665d30957d0032d6/THREAT_MODEL.md",
+        "git_blob_sha": "7d0ed086c2beb6518c3f999080eb37caf03db77f",
+        "sha256_utf8_snapshot": "ffbd61d20f79068e553c467c85e58948fc9e2e379eebd2a21a09e2985d8b5a91",
+        "bytes_utf8": 20296,
+        "copy_kind": "complete UTF-8 text returned by GitHub connector; original byte identity not independently checked"
+      },
+      {
+        "path": "docs/alpha.md",
+        "source_url": "https://github.com/google/anneal/blob/87cb54cd0f2642075770d65b665d30957d0032d6/docs/alpha.md",
+        "git_blob_sha": "a9da601692b511b16f8cb6f9829a8c4b0a4574a0",
+        "sha256_utf8_snapshot": "55d96a85795ff609b5a2efae1a8ceceb42b2067992fada96f13e40f1761d2c9c",
+        "bytes_utf8": 84896,
+        "copy_kind": "complete UTF-8 text returned by GitHub connector; original byte identity not independently checked"
+      },
+      {
+        "path": "trusted/cargo-anneal/skills/cargo-anneal/SKILL.md",
+        "source_url": "https://github.com/google/anneal/blob/87cb54cd0f2642075770d65b665d30957d0032d6/trusted/cargo-anneal/skills/cargo-anneal/SKILL.md",
+        "git_blob_sha": "b784264cba9a4431d151568b5441abe31c052c3c",
+        "sha256_utf8_snapshot": "031c6423810533fb1b5b88a075687ccb0216d7ef0354d6614c3556fa6395d1ed",
+        "bytes_utf8": 19134,
+        "copy_kind": "complete UTF-8 text returned by GitHub connector; original byte identity not independently checked"
+      },
+      {
+        "path": "LICENSE-MIT",
+        "source_url": "https://github.com/google/anneal/blob/87cb54cd0f2642075770d65b665d30957d0032d6/LICENSE-MIT",
+        "git_blob_sha": "cbe6828888c1c4c4ac30056633ea97387508370a",
+        "sha256_utf8_snapshot": "24fa231567ace7e0cdd96e5b2e649b0445d280710f7018d01ba6411e06aa641e",
+        "bytes_utf8": 1059,
+        "copy_kind": "complete UTF-8 text returned by GitHub connector; original byte identity not independently checked"
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "AN-01",
+      "statement": "Раздельное создание и проверка доказательства",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Синтез доказательства может быть недоверенным; проверка ядром Lean и ограничения доверенной базы отделяют проверяемую теорему от автора доказательства. Состояние alpha не позволяет принять общую гарантию как установленную.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/README.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "AN-02",
+      "statement": "Квитанция верификации с привязкой к входам",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Receipt v3 фиксирует scope, конфигурацию компиляции, дайджесты, допущения и изоляцию. Кандидат для модели свидетельств EFE и повторной проверки применимости; формат не универсализировать.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/docs/alpha.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-03"
+      ]
+    },
+    {
+      "id": "AN-03",
+      "statement": "Явное разделение спецификации и доверенной базы TCB",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Спецификация выражает проверяемое свойство, TCB содержит непроверенные предпосылки и доверенный код. Проверка доказательства не подтверждает соответствие спецификации намерению. Кандидат для ограниченной области независимого ревью.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/THREAT_MODEL.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-02",
+        "Q-07"
+      ]
+    },
+    {
+      "id": "AN-04",
+      "statement": "Устойчивость оракула к reward hacking",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Учитывать ослабление спецификации, подмену её зависимостей, допущений и среды. Изоляция, запрет несанкционированных изменений и проверка значимости спецификации дополняют доказательство. Полнота защит alpha не установлена.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/THREAT_MODEL.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "AN-05",
+      "statement": "Fail-closed и градуированные результаты",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Различаются OK, SCOPED, WARN, TAINTED, FAIL и отдельные коды ошибок/быстрого прохода; непроверенное или частичное утверждение не превращается в универсальный PASS. Результат интерпретируется вместе с receipt и кодом выхода.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/trusted/cargo-anneal/skills/cargo-anneal/SKILL.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "AN-06",
+      "statement": "Независимые семантические основания и тесты самого верификатора",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Формальная связь с lean-miri/MiniRust, differential testing с rustc/Miri, mutation testing и red-teaming дополняют друг друга. Profile v1 имеет заявленную универсальную связь с эталонной моделью, Profile v2 — ещё нет. Не считать тесты доказательством полной корректности.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/README.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-06"
+      ]
+    },
+    {
+      "id": "AN-07",
+      "statement": "Границы применимости и зрелость инструмента",
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "Stage 0, Profile v1 ограничен скалярным кодом, Profile v2 экспериментален; TCB не прошёл независимый аудит. Использовать для исследования дефектов, не как самостоятельный производственный оракул корректности. FFI и asm вне автоматической проверки.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/docs/alpha.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-01",
+        "Q-06"
+      ]
+    },
+    {
+      "id": "AN-08",
+      "statement": "Skills для формальной верификации",
+      "assessment": {
+        "recommendation": "consider",
+        "rationale": "Разделение работы с запуском, спецификациями, масштабированием доказательств и аудитом границы. Изучен основной skill, три сопутствующих только идентифицированы. Возможен reuse, без обязательной зависимости EFE от Rust.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/google/anneal/87cb54cd0f2642075770d65b665d30957d0032d6/trusted/cargo-anneal/skills/cargo-anneal/SKILL.md",
+        "upstream_revision": "87cb54cd0f2642075770d65b665d30957d0032d6"
+      },
+      "questions": [
+        "Q-05",
+        "Q-06"
+      ]
+    }
+  ],
+  "limitations": [
+    "Короткая ссылка поста недоступна; использована первичная документация upstream.",
+    "Не выполнены запуск, аудит реализации и проверка заявленных теорем.",
+    "Архив содержит полные UTF-8 текстовые представления выбранных файлов, а не весь репозиторий.",
+    "Новые записи не интегрированы в общий crosswalk; форматы, нормативные решения и EFER не меняются."
+  ]
+}
