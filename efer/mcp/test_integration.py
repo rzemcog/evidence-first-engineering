@@ -14,6 +14,7 @@ from mcp.client.stdio import stdio_client
 EXPECTED = {
     "efer_list_projects", "efer_list_entities", "efer_get_entity",
     "efer_list_revisions", "efer_get_revision", "efer_check_project",
+    "efer_get_task_evidence_chain", "efer_get_task_obligations",
     "efer_register_project", "efer_create_entity", "efer_append_revision",
 }
 
