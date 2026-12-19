@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
-import { LayoutDashboard, List, Target, ClipboardList, Scale, FileText, BookOpen, Database, GitBranch, History, ShieldCheck, ChevronLeft, ChevronRight } from 'lucide-react'
+import { LayoutDashboard, List, Target, ClipboardList, Scale, ListChecks, Shield, CheckSquare, BookOpen, Database, GitBranch, History, ShieldCheck, ChevronLeft, ChevronRight, ExternalLink } from 'lucide-react'
 import { Input } from './components/ui/input'
 import { PreferencesProvider, usePreferences } from './preferences'
 import { DiffText } from './DiffText'
@@ -13,7 +13,24 @@ type Entity = { id: string; kind: string; head_rev: number; approved_rev: number
 type Link = { target_id: string; target_rev: number; rel_type: string }
 type Summary = { rev: number; digest: string; normative_status: string | null }
 type Revision = Summary & { project_id: string; entity_id: string; kind: string; base_rev: number; content: Record<string, unknown>; provenance: Record<string, unknown>; links: Link[] }
-type Detail = { latest: Revision; approved: Revision | null; approval: { rev: number; digest: string; asserted_by: string } | null }
+type ApprovalEvent = {
+  event_id: string
+  rev: number
+  digest?: string
+  approval_kind: string
+  channel: string
+  asserted_by: string
+  reason: string | null
+  revoked: boolean
+  revokes_event_id: string | null
+  created_at: string
+}
+type Detail = {
+  latest: Revision
+  approved: Revision | null
+  approval: { rev: number; digest: string; asserted_by: string } | null
+  approval_events?: ApprovalEvent[]
+}
 type Resource<T> = { state: 'loading' } | { state: 'ready'; value: T } | { state: 'error'; error: string }
 type Check = {
   integrity: 'pass' | 'fail'
@@ -27,8 +44,21 @@ const kinds: Record<string, [string, string]> = {
   source: ['Источник', 'Source'], intent: ['Намерение', 'Intent'], term: ['Термин', 'Term'],
   requirement: ['Требование', 'Requirement'], evidence_ref: ['Ссылка на свидетельство', 'Evidence reference'],
   check_action: ['Действие проверки', 'Check action'], check_result: ['Результат проверки', 'Check result'],
-  evidence: ['Свидетельство', 'Evidence'], adr: ['Решение', 'Decision'], spec: ['Спецификация', 'Specification'],
+  evidence: ['Свидетельство', 'Evidence'], decision: ['Решение', 'Decision'], task: ['Задача', 'Task'],
+  policy: ['Политика', 'Policy'], acceptance_criterion: ['Критерий приёмки', 'Acceptance criterion'],
+  evidence_obligation: ['Обязательство по свидетельству', 'Evidence obligation'],
 }
+const approvalKinds: Record<string, [string, string]> = {
+  normative_approval: ['Нормативное утверждение', 'Normative approval'],
+  technical_verification: ['Техническая верификация', 'Technical verification'],
+  semantic_check: ['Семантическая проверка', 'Semantic check'],
+  user_acceptance: ['Пользовательская приёмка', 'User acceptance'],
+  risk_acceptance: ['Принятие риска', 'Risk acceptance'],
+  deferral: ['Отсрочка', 'Deferral'],
+  conflict_resolution: ['Разрешение конфликта', 'Conflict resolution'],
+  revocation: ['Отзыв', 'Revocation'],
+}
+const approvalKindLabel = (t: Translate, kind: string) => approvalKinds[kind] ? t(...approvalKinds[kind]) : kind
 const statuses: Record<string, [string, string]> = {
   approved: ['Утверждено', 'Approved'], draft: ['Черновик', 'Draft'], proposed: ['Предложено', 'Proposed'],
   rejected: ['Отклонено', 'Rejected'], superseded: ['Заменено', 'Superseded'], retired: ['Выведено из действия', 'Retired'],
@@ -44,10 +74,12 @@ const sections = [
   { id: 'registry', label: ['Реестр', 'Registry'], icon: List },
   { id: 'intents', label: ['Намерения', 'Intents'], icon: Target, kinds: ['intent'] },
   { id: 'requirements', label: ['Требования', 'Requirements'], icon: ClipboardList, kinds: ['requirement'] },
-  { id: 'decisions', label: ['Решения (ADR)', 'Decisions (ADR)'], icon: Scale, kinds: ['adr'], planned: true },
-  { id: 'specifications', label: ['Спецификации', 'Specifications'], icon: FileText, kinds: ['spec'], planned: true },
+  { id: 'decisions', label: ['Решения', 'Decisions'], icon: Scale, kinds: ['decision'] },
+  { id: 'tasks', label: ['Задачи', 'Tasks'], icon: ListChecks, kinds: ['task'] },
+  { id: 'policies', label: ['Политики', 'Policies'], icon: Shield, kinds: ['policy'] },
+  { id: 'criteria', label: ['Критерии и обязательства', 'Criteria & obligations'], icon: CheckSquare, kinds: ['acceptance_criterion', 'evidence_obligation'] },
   { id: 'glossary', label: ['Словарь', 'Glossary'], icon: BookOpen, kinds: ['term'] },
-  { id: 'sources', label: ['Источники и свидетельства', 'Sources & evidence'], icon: Database, kinds: ['source', 'evidence_ref', 'evidence'] },
+  { id: 'sources', label: ['Источники и свидетельства', 'Sources & evidence'], icon: Database, kinds: ['source', 'evidence_ref', 'evidence', 'check_action', 'check_result'] },
   { id: 'traceability', label: ['Трассировка', 'Traceability'], icon: GitBranch },
   { id: 'history', label: ['История', 'History'], icon: History },
   { id: 'checks', label: ['Проверки', 'Checks'], icon: ShieldCheck },
@@ -150,9 +182,17 @@ function App() {
   const { t } = usePreferences()
   const route = useRoute()
   const projects = useResource<Project[]>('/projects')
+  const currentProjectId = projects.state === 'ready'
+    ? (projects.value.find(p => p.id === route.project) ?? (!route.project ? projects.value[0] : undefined))?.id
+    : undefined
+  const ownerHref = currentProjectId ? '/owner?project_id=' + encodeURIComponent(currentProjectId) : '/owner'
   return <>
     <header className="top"><div className="brand-group"><div className="brand-mark" aria-hidden="true">E</div><div><div className="brand">EFER <span>Registry</span></div><div className="subtitle">Evidence-First Engineering</div></div></div>
-      <Badge tone="neutral">{t('Экспериментальный · чтение', 'Experimental · read only')}</Badge><Settings />
+      <div className="header-actions">
+        <a className="owner-link" href={ownerHref}><ExternalLink size={14} aria-hidden="true" /><span>{t('Консоль владельца (/owner)', 'Owner console (/owner)')}</span></a>
+        <Badge tone="neutral">{t('Экспериментальный · чтение', 'Experimental · read only')}</Badge>
+        <Settings />
+      </div>
     </header>
     <main><State resource={projects}>{items => {
       const current = items.find(p => p.id === route.project) ?? (!route.project ? items[0] : undefined)
@@ -180,14 +220,12 @@ function ProjectContent({ project, view, entity, rev }: { project: Project; view
     <nav className="navigation" aria-label={t('Разделы проекта', 'Project sections')}>
       <div className="nav-project"><small>{t('Рабочее пространство', 'Workspace')}</small><strong>{project.name}</strong></div>
       {sections.map(s => <a key={s.id} href={href(project.id, undefined, undefined, s.id)} aria-current={view === s.id ? 'page' : undefined}>
-        <s.icon size={17} aria-hidden="true" /><span>{t(s.label[0], s.label[1])}</span>{'planned' in s && <><span className="planned-dot" title={t('Запланировано', 'Planned')} aria-hidden="true" /><span className="sr-only">{t('Запланировано', 'Planned')}</span></>}
+        <s.icon size={17} aria-hidden="true" /><span>{t(s.label[0], s.label[1])}</span>
       </a>)}
     </nav>
     <div className="section-body"><div className="section-heading"><h1>{t(section.label[0], section.label[1])}</h1><p className="muted">{project.name}</p></div>
       {view === 'checks' ? <CheckPanel project={project.id} /> : <State resource={list}>{items =>
         view === 'overview' ? <Overview project={project.id} items={items} /> :
-        'planned' in section && !items.some(item => (section.kinds as readonly string[]).includes(item.kind)) ?
-          <div className="empty card"><h2>{t('Раздел запланирован', 'Section planned')}</h2><p>{t('В текущем API нет поддержки этого типа. Здесь будут доступны сущности и их редакции после реализации соответствующего механизма.', 'The current API does not support this type. Entities and their revisions will appear here once support is implemented.')}</p></div> :
           <Workspace key={view} project={project.id} entity={entity} rev={rev} section={section} items={items} />
       }</State>}
     </div>
@@ -195,7 +233,7 @@ function ProjectContent({ project, view, entity, rev }: { project: Project; view
 }
 function Overview({ project, items }: { project: string; items: Entity[] }) {
   const { t } = usePreferences()
-  const groups = sections.filter((s): s is Extract<Section, { kinds: readonly string[] }> => 'kinds' in s && !('planned' in s))
+  const groups = sections.filter((s): s is Extract<Section, { kinds: readonly string[] }> => 'kinds' in s)
   const approved = items.filter(item => item.approved_rev !== null).length
   return <div className="overview">
     <div className="overview-metrics">
@@ -309,6 +347,7 @@ function EntityDetail({ project, entity, rev, view }: { project: string; entity:
       <div><small>{t('Утверждённая редакция', 'Approved revision')}</small>{value.approved ? <a href={href(project,entity,value.approved.rev,view)}>v{value.approved.rev}</a> : <strong>{t('Отсутствует', 'None')}</strong>}</div>
       <div><small>{t('Статус последней редакции', 'Latest revision status')}</small><strong>{statusLabel(t,value.latest.normative_status)}</strong></div></div>
     {value.approval && <p className="muted">{t('Утверждение v', 'Approval v')}{value.approval.rev} · {t('заявлено', 'asserted by')}: {value.approval.asserted_by}</p>}
+    {value.approval_events && value.approval_events.length > 0 && <ApprovalEvents project={project} entity={entity} view={view} events={value.approval_events} />}
     <RevisionCard project={project} entity={entity} rev={rev ?? value.latest.rev} latestRev={value.latest.rev} />
     <section className="card"><h2>{t('Редакции', 'Revisions')}</h2><State resource={history}>{items => <div className="history">{items.map(item => <a key={item.rev} className={(rev ?? value.latest.rev) === item.rev ? 'active' : ''} href={href(project,entity,item.rev,view)}>
       <strong>v{item.rev}</strong><span>{statusLabel(t,item.normative_status)}</span>
@@ -316,6 +355,34 @@ function EntityDetail({ project, entity, rev, view }: { project: string; entity:
     </a>)}{!items.length && <p>{t('Нет редакций', 'No revisions')}</p>}</div>}</State></section>
     <State resource={history}>{items => items.length > 1 ? <Compare key={entity + '/' + items.length} path={path} revisions={items} /> : null}</State>
   </>}</State>
+}
+function formatEventTime(value: string): string {
+  const date = new Date(value)
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+}
+function ApprovalEvents({ project, entity, view, events }: { project: string; entity: string; view: View; events: ApprovalEvent[] }) {
+  const { t } = usePreferences()
+  return <section className="card">
+    <div className="detail-heading"><h2>{t('История утверждений и событий', 'Approval & event history')}</h2><Badge tone="neutral">{events.length}</Badge></div>
+    <div className="approval-events">{events.map(event => <div key={event.event_id} className={'approval-event' + (event.revoked ? ' is-revoked' : '')}>
+      <div className="approval-event-head">
+        <div className="badges">
+          <Badge tone={event.approval_kind === 'revocation' ? 'danger' : event.revoked ? 'neutral' : 'approved'}>{approvalKindLabel(t, event.approval_kind)}</Badge>
+          {event.revoked && <Badge tone="danger">REVOKED</Badge>}
+          <Badge tone="neutral">{event.channel}</Badge>
+        </div>
+        <a href={href(project, entity, event.rev, view)}><strong>v{event.rev}</strong></a>
+      </div>
+      <div className="approval-event-meta">
+        <span><strong>{t('Кто', 'By')}:</strong> {event.asserted_by}</span>
+        <span><strong>{t('Когда', 'At')}:</strong> {formatEventTime(event.created_at)}</span>
+        <span className="muted"><code>{event.approval_kind}</code></span>
+      </div>
+      {event.reason && <p className="approval-event-reason"><strong>{t('Причина', 'Reason')}:</strong> {event.reason}</p>}
+      {event.revokes_event_id && <div className="approval-event-ref muted">{t('Отзывает событие', 'Revokes event')}: <code>{event.revokes_event_id}</code></div>}
+      <div className="approval-event-ref muted"><code>{event.event_id}</code></div>
+    </div>)}</div>
+  </section>
 }
 function RevisionCard({ project, entity, rev, latestRev }: { project: string; entity: string; rev: number; latestRev: number }) {
   const { t } = usePreferences()

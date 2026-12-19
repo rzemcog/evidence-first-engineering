@@ -66,6 +66,9 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; font: inherit }
 .brand { font-size: 1.25rem; font-weight: 750; letter-spacing: .01em }
 .brand span { font-weight: 500; color: var(--subtle) }
 .subtitle { font-size: .75rem; color: var(--subtle) }
+.header-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.owner-link { display: inline-flex; align-items: center; gap: 6px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised); color: var(--link); font-size: .82rem; font-weight: 600; white-space: nowrap }
+.owner-link:hover { background: var(--selection); text-decoration: none }
 .settings { display: flex; align-items: center; gap: 8px }
 .settings select { width: auto; min-width: 94px }
 main { max-width: 1800px; margin: auto; padding: 18px 24px }
@@ -120,6 +123,13 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .history a { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; border: 1px solid var(--line); padding: 9px 12px; border-radius: 6px; color: var(--ink) }
 .history a.active { background: var(--selection); border-color: var(--focus) }
 .history a span:not(.badge) { font-size: .8rem }
+.approval-events { display: grid; gap: 10px }
+.approval-event { border: 1px solid var(--line); border-radius: 7px; padding: 11px 12px; display: grid; gap: 6px; background: var(--surface) }
+.approval-event.is-revoked { border-color: var(--bad); background: var(--raised) }
+.approval-event-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.approval-event-meta { display: flex; gap: 12px; flex-wrap: wrap; font-size: .84rem; color: var(--ink) }
+.approval-event-reason { margin: 0; font-size: .88rem; overflow-wrap: anywhere }
+.approval-event-ref { font-size: .75rem; overflow-wrap: anywhere }
 .digest { font-size: .8rem; margin-top: 12px; overflow-wrap: anywhere; color: var(--subtle) }
 .fields { margin: 0 }
 .fields>div { padding: 10px 0; border-bottom: 1px solid var(--line) }
