@@ -38,6 +38,18 @@
         "git_blob_sha": "593894f15365a17bc3396095c81b4ac4e59a80a8",
         "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/NOTICE",
         "sha256": null
+      },
+      {
+        "path": "skills/rattle/SKILL.md",
+        "git_blob_sha": "f4551a4687c1c7a8cba5ec72384d0d5bf404b228",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "sha256": null
+      },
+      {
+        "path": "skills/antt/SKILL.md",
+        "git_blob_sha": "47770c9d8014dcb04ce4054ae6b66cc747a8a77b",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md",
+        "sha256": null
       }
     ]
   },
@@ -307,7 +319,7 @@
       "statement": "Структурированные результаты и агентные skills",
       "assessment": {
         "recommendation": "adapt",
-        "rationale": "README указывает skills; SGR может структурировать отчёт о scope, аксиомах и проверке, но не заменяет доказательство. Содержимое skills не исследовано.",
+        "rationale": "Основные skills исследованы в дополнительных записях; SGR не заменяет доказательство.",
         "decision_status": "not_decided",
         "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
         "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
@@ -580,6 +592,318 @@
       ],
       "questions": [
         "Q-01"
+      ]
+    },
+    {
+      "id": "FV-25",
+      "statement": "Промежуточный и окончательный вердикт",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "PASS только после финальной проверки полного scope.",
+        "decision_status": "not_decided",
+        "conditions": "PASS только после финальной проверки полного scope.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 20,
+        "line_end": 20
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-04"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-26",
+      "statement": "Именованные обязательства",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Фиксировать открытые цели и доступные факты.",
+        "decision_status": "not_decided",
+        "conditions": "Фиксировать открытые цели и доступные факты.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 3,
+        "line_end": 3
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-04"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-27",
+      "statement": "Защита контрактов",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Не ослаблять постусловия, усиливать предусловия или добавлять аксиомы без разрешения.",
+        "decision_status": "not_decided",
+        "conditions": "Не ослаблять постусловия, усиливать предусловия или добавлять аксиомы без разрешения.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 24,
+        "line_end": 24
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-20"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-28",
+      "statement": "Мутационная проверка оракула",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "На изолированной копии нарушить контракт и проверить отказ; это не доказывает полноту оракула.",
+        "decision_status": "not_decided",
+        "conditions": "На изолированной копии нарушить контракт и проверить отказ; это не доказывает полноту оракула.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 222,
+        "line_end": 222
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-12"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-29",
+      "statement": "Диагностика контрпримеров",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Различать достижимый дефект и недостаточную модель фактов.",
+        "decision_status": "not_decided",
+        "conditions": "Различать достижимый дефект и недостаточную модель фактов.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 186,
+        "line_end": 186
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-04"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-30",
+      "statement": "Исчерпание ресурсов",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Лимит означает неопределённый результат, не опровержение.",
+        "decision_status": "not_decided",
+        "conditions": "Лимит означает неопределённый результат, не опровержение.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 235,
+        "line_end": 235
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-21"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-31",
+      "statement": "Полнота охвата",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Проверять полный scope, включая модули вне импортов корня.",
+        "decision_status": "not_decided",
+        "conditions": "Проверять полный scope, включая модули вне импортов корня.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 33,
+        "line_end": 33
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-10"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-32",
+      "statement": "Независимая проверка без кеша",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "При оценке недоверенного текста отключать кеш и инспектировать утверждение.",
+        "decision_status": "not_decided",
+        "conditions": "При оценке недоверенного текста отключать кеш и инспектировать утверждение.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 35,
+        "line_end": 35
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-09"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-33",
+      "statement": "Переиспользование лемм",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Искать существующее доказательство перед созданием нового.",
+        "decision_status": "not_decided",
+        "conditions": "Искать существующее доказательство перед созданием нового.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 204,
+        "line_end": 204
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-24"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-34",
+      "statement": "Адресное чтение документации",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Читать релевантные разделы, расширять контекст по зависимостям.",
+        "decision_status": "not_decided",
+        "conditions": "Читать релевантные разделы, расширять контекст по зависимостям.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 11,
+        "line_end": 11
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-16"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-35",
+      "statement": "Контрактные границы",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "При модульной проверке использовать контракт вызываемого компонента.",
+        "decision_status": "not_decided",
+        "conditions": "При модульной проверке использовать контракт вызываемого компонента.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 19,
+        "line_end": 19
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-02"
+        }
+      ],
+      "questions": [
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-36",
+      "statement": "Блокирующие ошибки",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Устранять первичную ошибку до интерпретации отсутствующих результатов.",
+        "decision_status": "not_decided",
+        "conditions": "Устранять первичную ошибку до интерпретации отсутствующих результатов.",
+        "revisit_when": "После пилота или контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 35,
+        "line_end": 35
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-15"
+        }
+      ],
+      "questions": [
+        "Q-05"
       ]
     }
   ]
