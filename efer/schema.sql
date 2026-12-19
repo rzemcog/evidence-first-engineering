@@ -8,7 +8,7 @@ CREATE TABLE entities (
     kind text NOT NULL CHECK (kind IN (
         'source','intent','term','requirement','evidence_ref',
         'check_action','check_result','evidence','decision','task',
-        'policy','acceptance_criterion','evidence_obligation'
+        'policy','acceptance_criterion','evidence_obligation','idea'
     )),
     head_rev integer NOT NULL DEFAULT 0 CHECK (head_rev >= 0),
     PRIMARY KEY (project_id, id)
@@ -30,6 +30,7 @@ CREATE TABLE revision_links (
     to_id uuid NOT NULL,
     to_rev integer NOT NULL,
     rel_type text NOT NULL CHECK (length(rel_type) BETWEEN 1 AND 100),
+    rationale text NULL CHECK (rationale IS NULL OR length(rationale) BETWEEN 1 AND 2000),
     PRIMARY KEY (project_id, from_id, from_rev, to_id, to_rev, rel_type),
     FOREIGN KEY (project_id, from_id, from_rev)
         REFERENCES revisions(project_id, entity_id, rev),
@@ -101,7 +102,8 @@ CREATE TABLE approvals (
     asserted_by text NOT NULL CHECK (length(asserted_by) BETWEEN 1 AND 200),
     approval_kind text NOT NULL DEFAULT 'normative_approval' CHECK (approval_kind IN (
         'normative_approval','technical_verification','semantic_check',
-        'user_acceptance','risk_acceptance','deferral','conflict_resolution','revocation'
+        'user_acceptance','risk_acceptance','deferral','conflict_resolution',
+        'revocation','withdrawal'
     )),
     subject_id uuid NULL REFERENCES subjects(id),
     authority_basis_entity_id uuid NULL,
@@ -212,7 +214,13 @@ CREATE FUNCTION require_current_approval() RETURNS trigger LANGUAGE plpgsql AS $
 DECLARE
     head integer;
 BEGIN
-    IF NEW.approval_kind <> 'revocation' THEN
+    IF NEW.approval_kind = 'withdrawal' THEN
+        SELECT head_rev INTO head FROM entities
+        WHERE project_id = NEW.project_id AND id = NEW.entity_id FOR UPDATE;
+        IF head IS NULL OR NEW.rev <> head THEN
+            RAISE EXCEPTION 'withdrawal must refer to the current revision';
+        END IF;
+    ELSIF NEW.approval_kind <> 'revocation' THEN
         SELECT head_rev INTO head FROM entities
         WHERE project_id = NEW.project_id AND id = NEW.entity_id FOR UPDATE;
         IF head IS NULL OR NEW.rev <> head THEN

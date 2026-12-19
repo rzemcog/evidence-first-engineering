@@ -1000,6 +1000,177 @@ def ears_validator():
     print("EARS_VALIDATOR_PASS")
 
 
+def trace_impact_withdraw_ideas():
+    _, owner_cli_token = create_subject("human_owner", "Owner CLI P33-67", "owner_cli")
+    _, agent_token = create_subject("agent", "Agent P33-67", "mcp")
+    project = new_project("Synthetic Trace Impact Withdraw Ideas")
+
+    # Package 67: idea kind & idea_status validation.
+    call(f"/projects/{project}/entities", {
+        "kind": "idea",
+        "base_rev": 0,
+        "content": {"title": "Invalid idea status", "idea_status": "unknown_status"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=422)
+    idea = call(f"/projects/{project}/entities", {
+        "kind": "idea",
+        "base_rev": 0,
+        "content": {"title": "Promising idea", "idea_status": "captured"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    assert idea["kind"] == "idea" and idea["content"]["idea_status"] == "captured"
+
+    # Package 46: scoped glossary (+ global).
+    term_global = call(f"/projects/{project}/entities", {
+        "kind": "term",
+        "base_rev": 0,
+        "content": {"term": "Traceability", "definition": "Ability to follow links", "scope": "global"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    term_ui = call(f"/projects/{project}/entities", {
+        "kind": "term",
+        "base_rev": 0,
+        "content": {"term": "Card", "definition": "UI summary panel", "scope": "ui"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    term_default = call(f"/projects/{project}/entities", {
+        "kind": "term",
+        "base_rev": 0,
+        "content": {"term": "ProjectTerm", "definition": "Default project scope"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    glossary_all = call(f"/projects/{project}/glossary")
+    assert len(glossary_all) == 3
+    glossary_ui = call(f"/projects/{project}/glossary?scope=ui")
+    ui_ids = {t["entity_id"] for t in glossary_ui}
+    assert ui_ids == {term_ui["entity_id"], term_global["entity_id"]}, glossary_ui
+    glossary_ui_only = call(f"/projects/{project}/glossary?scope=ui&include_global=false")
+    assert {t["entity_id"] for t in glossary_ui_only} == {term_ui["entity_id"]}, glossary_ui_only
+    default_entry = next(t for t in glossary_all if t["entity_id"] == term_default["entity_id"])
+    assert default_entry["latest"]["scope"] == "project"
+    assert default_entry["normative_force"] == "draft"
+
+    # Package 44: links with rationale + package 67 promoted_from link.
+    intent_v1 = entity(project, "intent", "Core intent v1")
+    req_v1 = call(f"/projects/{project}/entities", {
+        "kind": "requirement",
+        "base_rev": 0,
+        "content": {"text": "Req derived from intent and idea"},
+        "provenance": {"synthetic": True},
+        "normative_status": "draft",
+        "links": [
+            {
+                "target_id": intent_v1["entity_id"],
+                "target_rev": 1,
+                "rel_type": "derived_from",
+                "rationale": "Intent explicitly requires this safeguard",
+            },
+            {
+                "target_id": idea["entity_id"],
+                "target_rev": 1,
+                "rel_type": "promoted_from",
+                "rationale": "Promoted from captured idea after triage",
+            },
+        ],
+    }, expected=201)
+    req_view = call(f"/projects/{project}/entities/{req_v1['entity_id']}")
+    assert any(l.get("rationale") == "Intent explicitly requires this safeguard" for l in req_view["latest"]["links"])
+    req_rev_view = call(f"/projects/{project}/entities/{req_v1['entity_id']}/revisions/1")
+    assert any(l.get("rationale") == "Promoted from captured idea after triage" for l in req_rev_view["links"])
+
+    task_v1 = call(f"/projects/{project}/entities", {
+        "kind": "task",
+        "base_rev": 0,
+        "content": {"title": "Implement req"},
+        "provenance": {"synthetic": True},
+        "links": [
+            {
+                "target_id": req_v1["entity_id"],
+                "target_rev": 1,
+                "rel_type": "implements",
+                "rationale": "Tracks delivery of requirement v1",
+            }
+        ],
+    }, expected=201)
+
+    # Package 49: reverse trace (direct & transitive + rationale).
+    rt_v1 = call(f"/projects/{project}/entities/{intent_v1['entity_id']}/revisions/1/reverse-trace?max_depth=3")
+    assert rt_v1["is_target_stale"] is False
+    assert rt_v1["head_rev"] == 1
+    depth1 = [d for d in rt_v1["dependents"] if d["depth"] == 1]
+    depth2 = [d for d in rt_v1["dependents"] if d["depth"] == 2]
+    assert len(depth1) == 1 and depth1[0]["entity_id"] == req_v1["entity_id"]
+    assert depth1[0]["rationale"] == "Intent explicitly requires this safeguard"
+    assert len(depth2) == 1 and depth2[0]["entity_id"] == task_v1["entity_id"]
+    assert depth2[0]["rationale"] == "Tracks delivery of requirement v1"
+
+    # Packages 47 & 48: intent_impact and requirement_impact detect stale dependents.
+    intent_v2 = revision(project, intent_v1["entity_id"], 1, "Core intent v2")
+    assert intent_v2["rev"] == 2
+    intent_imp = call(f"/projects/{project}/entities/{intent_v1['entity_id']}/impact")
+    assert intent_imp["impact_kind"] == "intent_impact"
+    assert intent_imp["head_rev"] == 2
+    assert len(intent_imp["stale_dependents"]) == 1
+    assert intent_imp["stale_dependents"][0]["entity_id"] == req_v1["entity_id"]
+    assert intent_imp["current_dependents"] == []
+
+    rt_stale = call(f"/projects/{project}/entities/{intent_v1['entity_id']}/revisions/1/reverse-trace")
+    assert rt_stale["is_target_stale"] is True
+    assert rt_stale["dependents"][0]["is_stale"] is True
+
+    # Package 33 & 35: has_unapproved_draft and withdrawal (owner-only).
+    before_approve = call(f"/projects/{project}/entities/{req_v1['entity_id']}")
+    assert before_approve["has_unapproved_draft"] is True
+    assert before_approve["normative_force"] == "draft"
+
+    approve(project, req_v1, expected=201, token=owner_cli_token)
+    after_approve = call(f"/projects/{project}/entities/{req_v1['entity_id']}")
+    assert after_approve["has_unapproved_draft"] is False
+    assert after_approve["normative_force"] == "active"
+
+    # Advancing requirement creates unapproved draft and triggers requirement_impact on task_v1.
+    req_v2 = revision(project, req_v1["entity_id"], 1, "Req v2 updated", [link(intent_v2, "derived_from")])
+    after_rev = call(f"/projects/{project}/entities/{req_v1['entity_id']}")
+    assert after_rev["has_unapproved_draft"] is True
+    assert after_rev["normative_force"] == "active"
+
+    req_imp = call(f"/projects/{project}/entities/{req_v1['entity_id']}/impact")
+    assert req_imp["impact_kind"] == "requirement_impact"
+    assert req_imp["head_rev"] == 2
+    assert len(req_imp["stale_dependents"]) == 1
+    assert req_imp["stale_dependents"][0]["entity_id"] == task_v1["entity_id"]
+
+    # Withdrawal is owner-only: 403 for agent, 201 for human_owner.
+    approve(
+        project,
+        req_v2,
+        expected=403,
+        token=agent_token,
+        approval_kind="withdrawal",
+        reason="unauthorized withdrawal",
+    )
+    approve(
+        project,
+        req_v2,
+        expected=201,
+        token=owner_cli_token,
+        approval_kind="withdrawal",
+        reason="Superseded by new architecture",
+    )
+    after_withdraw = call(f"/projects/{project}/entities/{req_v1['entity_id']}")
+    assert after_withdraw["normative_force"] == "withdrawn"
+
+    report = call(f"/projects/{project}/check")
+    assert report["integrity"] == "pass", report
+    assert report["findings"] == [], report
+    print("TRACE_IMPACT_WITHDRAW_IDEAS_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
@@ -1015,5 +1186,7 @@ if __name__ == "__main__":
         tasks_policies_obligations()
     elif sys.argv[1] == "ears_validator":
         ears_validator()
+    elif sys.argv[1] == "trace_impact_withdraw_ideas":
+        trace_impact_withdraw_ideas()
     else:
         persistence(json.loads(sys.argv[2]))

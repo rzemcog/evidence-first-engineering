@@ -17,7 +17,7 @@ MCP_TOKEN = os.environ.get("EFER_MCP_TOKEN")
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
     "check_action", "check_result", "evidence", "decision", "task",
-    "policy", "acceptance_criterion", "evidence_obligation",
+    "policy", "acceptance_criterion", "evidence_obligation", "idea",
 ]
 DraftStatus = Literal["draft", "informational"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -30,6 +30,7 @@ class Link(BaseModel):
     target_id: UUID
     target_rev: PositiveRevision
     rel_type: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    rationale: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)] | None = None
 
 
 def request(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
@@ -68,7 +69,7 @@ def revision_payload(
         "content": content,
         "provenance": provenance,
         "normative_status": normative_status,
-        "links": [link.model_dump(mode="json") for link in links or []],
+        "links": [link.model_dump(mode="json", exclude_none=True) for link in links or []],
     }
     try:
         json.dumps(payload, allow_nan=False, ensure_ascii=False).encode("utf-8")
@@ -134,6 +135,26 @@ def efer_get_task_obligations(
         params.append(f"policy_rev={policy_rev}")
     query = ("?" + "&".join(params)) if params else ""
     return request("GET", f"/projects/{project_id}/tasks/{task_id}/obligations{query}")
+
+
+@mcp.tool()
+def efer_reverse_trace(
+    project_id: UUID,
+    entity_id: UUID,
+    rev: PositiveRevision,
+    max_depth: Annotated[int, Field(ge=1, le=5)] = 3,
+) -> dict[str, Any]:
+    """Trace incoming revision links to (entity_id, rev) transitively up to max_depth (1..5)."""
+    return request(
+        "GET",
+        entity_path(project_id, entity_id) + f"/revisions/{rev}/reverse-trace?max_depth={max_depth}",
+    )
+
+
+@mcp.tool()
+def efer_entity_impact(project_id: UUID, entity_id: UUID) -> dict[str, Any]:
+    """Find latest-revision dependents referencing stale or current revisions of an entity."""
+    return request("GET", entity_path(project_id, entity_id) + "/impact")
 
 
 @mcp.tool()

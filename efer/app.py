@@ -28,7 +28,7 @@ app = FastAPI(title="EFER", version="0.2.0", description="Experimental, non-norm
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
     "check_action", "check_result", "evidence", "decision", "task",
-    "policy", "acceptance_criterion", "evidence_obligation",
+    "policy", "acceptance_criterion", "evidence_obligation", "idea",
 ]
 ApprovalKind = Literal[
     "normative_approval",
@@ -39,6 +39,7 @@ ApprovalKind = Literal[
     "deferral",
     "conflict_resolution",
     "revocation",
+    "withdrawal",
 ]
 OWNER_ONLY_OPS = frozenset({
     "normative_approval",
@@ -46,7 +47,9 @@ OWNER_ONLY_OPS = frozenset({
     "deferral",
     "conflict_resolution",
     "revocation",
+    "withdrawal",
 })
+IDEA_STATUSES = frozenset({"captured", "exploring", "promoted", "parked", "discarded"})
 DELEGABLE_OPS = frozenset({
     "technical_verification",
     "semantic_check",
@@ -71,6 +74,7 @@ HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Relation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+Rationale = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2000)]
 Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
 
 
@@ -95,6 +99,7 @@ class Link(Request):
     target_id: UUID
     target_rev: int = Field(gt=0)
     rel_type: Relation
+    rationale: Rationale | None = None
 
 
 class RevisionRequest(Request):
@@ -322,10 +327,10 @@ def revision_view(row):
 
 def normalize_links(request):
     links = sorted(
-        (link.model_dump(mode="json") for link in request.links),
+        (link.model_dump(mode="json", exclude_none=True) for link in request.links),
         key=lambda link: (link["target_id"], link["target_rev"], link["rel_type"]),
     )
-    if len({canonical(link) for link in links}) != len(links):
+    if len({(l["target_id"], l["target_rev"], l["rel_type"]) for l in links}) != len(links):
         raise HTTPException(422, "Duplicate link")
     return links
 
@@ -400,6 +405,47 @@ def validate_criterion_ref(kind: str, content: dict) -> None:
             )
 
 
+def validate_idea_status(kind: str, content: dict) -> None:
+    if kind != "idea":
+        return
+    if "idea_status" in content and content["idea_status"] is not None:
+        val = content["idea_status"]
+        if not isinstance(val, str) or val not in IDEA_STATUSES:
+            raise HTTPException(
+                422,
+                "Invalid idea_status; expected one of: captured, exploring, promoted, parked, discarded",
+            )
+
+
+def _compute_normative_force(
+    conn,
+    project_id: UUID,
+    entity_id: UUID,
+    head_rev: int,
+    approved_rev: int | None,
+) -> str:
+    revs_to_check = [head_rev]
+    if approved_rev is not None and approved_rev not in revs_to_check:
+        revs_to_check.append(approved_rev)
+    withdrawn = conn.execute(
+        """SELECT 1 FROM approvals a
+           WHERE a.project_id = %s
+             AND a.entity_id = %s
+             AND a.rev = ANY(%s)
+             AND a.approval_kind = 'withdrawal'
+             AND NOT EXISTS (
+                 SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+             )
+           LIMIT 1""",
+        (project_id, entity_id, revs_to_check),
+    ).fetchone()
+    if withdrawn:
+        return "withdrawn"
+    if approved_rev is not None:
+        return "active"
+    return "draft"
+
+
 def extract_task_categories(content: dict | None) -> list[str]:
     if not isinstance(content, dict):
         return []
@@ -426,6 +472,7 @@ def append_revision(conn, entity, request):
     validate_external_provenance(entity["kind"], request.content, request.provenance)
     validate_task_categories(entity["kind"], request.content)
     validate_criterion_ref(entity["kind"], request.content)
+    validate_idea_status(entity["kind"], request.content)
     rev = head + 1
     links = normalize_links(request)
     for link in links:
@@ -456,9 +503,9 @@ def append_revision(conn, entity, request):
     )
     for link in links:
         conn.execute(
-            """INSERT INTO revision_links (project_id,from_id,from_rev,to_id,to_rev,rel_type)
-            VALUES (%s,%s,%s,%s,%s,%s)""",
-            (project_id, entity_id, rev, link["target_id"], link["target_rev"], link["rel_type"]),
+            """INSERT INTO revision_links (project_id,from_id,from_rev,to_id,to_rev,rel_type,rationale)
+            VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+            (project_id, entity_id, rev, link["target_id"], link["target_rev"], link["rel_type"], link.get("rationale")),
         )
     conn.execute(
         "UPDATE entities SET head_rev=%s WHERE project_id=%s AND id=%s",
@@ -684,13 +731,21 @@ def get_entity(project_id: UUID, entity_id: UUID):
             (project_id, entity_id),
         ).fetchall()
         approved = None
+        approved_rev = None
         if approval:
-            approved = revision_view(read_revision(conn, project_id, entity_id, approval["rev"]))
+            approved_rev = approval["rev"]
+            approved = revision_view(read_revision(conn, project_id, entity_id, approved_rev))
+        has_unapproved_draft = (approved_rev is None) or (entity["head_rev"] > approved_rev)
+        normative_force = _compute_normative_force(
+            conn, project_id, entity_id, entity["head_rev"], approved_rev
+        )
         return {
             "latest": revision_view(read_revision(conn, project_id, entity_id, entity["head_rev"])),
             "approved": approved,
             "approval": approval,
             "approval_events": events,
+            "has_unapproved_draft": has_unapproved_draft,
+            "normative_force": normative_force,
         }
 
 
@@ -750,7 +805,7 @@ def check(project_id: UUID):
             (project_id,),
         ).fetchall()
         links = conn.execute(
-            """SELECT l.from_id,l.from_rev,l.to_id,l.to_rev,l.rel_type,
+            """SELECT l.from_id,l.from_rev,l.to_id,l.to_rev,l.rel_type,l.rationale,
                 r.rev AS target_exists,e.kind AS target_kind,e.head_rev AS target_head
             FROM revision_links l
             LEFT JOIN revisions r ON (r.project_id,r.entity_id,r.rev)=(l.project_id,l.to_id,l.to_rev)
@@ -786,6 +841,7 @@ def check(project_id: UUID):
         findings = []
         impacts = []
         valid_approvals = set()
+        withdrawn_keys = set()
         conflicts = {}
         for approval in approval_rows:
             if approval["revision_digest"] is None:
@@ -795,15 +851,21 @@ def check(project_id: UUID):
                   or sha256(approval["revision_payload"]) != approval["approval_digest"]):
                 findings.append({"code": "approval_digest_mismatch",
                                  "entity_id": approval["entity_id"], "rev": approval["rev"]})
-            elif (not approval["revoked"]
-                  and approval["approval_kind"] in NORMATIVE_APPROVAL_KINDS):
-                valid_approvals.add((approval["entity_id"], approval["rev"]))
+            elif not approval["revoked"]:
+                if approval["approval_kind"] == "withdrawal":
+                    withdrawn_keys.add((approval["entity_id"], approval["rev"]))
+                elif approval["approval_kind"] in NORMATIVE_APPROVAL_KINDS:
+                    valid_approvals.add((approval["entity_id"], approval["rev"]))
+        valid_approvals -= withdrawn_keys
         for link in links:
             key = (link["from_id"], link["from_rev"])
-            link_map.setdefault(key, []).append({
+            link_entry = {
                 "target_id": str(link["to_id"]), "target_rev": link["to_rev"],
                 "rel_type": link["rel_type"],
-            })
+            }
+            if link["rationale"] is not None:
+                link_entry["rationale"] = link["rationale"]
+            link_map.setdefault(key, []).append(link_entry)
             if link["target_exists"] is None:
                 findings.append({"code": "broken_link", "entity_id": link["from_id"],
                                  "rev": link["from_rev"], "target_id": link["to_id"]})
@@ -873,7 +935,11 @@ def check(project_id: UUID):
                                  "links": list(related_links.values())}
         return {"integrity": "pass" if not findings else "fail", "findings": findings,
                 "term_impacts": impacts, "revisions_checked": len(revisions),
-                "open_conflicts": list(conflicts.values())}
+                "open_conflicts": list(conflicts.values()),
+                "withdrawn": [
+                    {"entity_id": eid, "rev": rev}
+                    for eid, rev in sorted(withdrawn_keys, key=lambda item: (str(item[0]), item[1]))
+                ]}
 
 
 # --- Packages 19-25: task events, policies, impact, evidence-chain, obligations ---
@@ -1524,6 +1590,185 @@ def get_task_obligations(
             },
             "task_state": task_state,
             "obligations": results,
+        }
+
+
+# --- Packages 46, 47, 48, 49: scoped glossary, reverse trace, entity impact ---
+
+@app.get("/projects/{project_id}/glossary")
+def get_glossary(
+    project_id: UUID,
+    scope: str | None = None,
+    include_global: bool = True,
+):
+    clean_scope = scope.strip() if isinstance(scope, str) and scope.strip() else None
+    allowed_scopes: set[str] | None = None
+    if clean_scope is not None:
+        allowed_scopes = {clean_scope}
+        if include_global:
+            allowed_scopes.add("global")
+    with transaction(project_id, readonly=True) as conn:
+        rows = conn.execute(
+            """SELECT e.id, e.head_rev, r.payload, r.digest,
+                (SELECT max(a.rev) FROM approvals a
+                 WHERE a.project_id = e.project_id
+                   AND a.entity_id = e.id
+                   AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                   AND NOT EXISTS (
+                       SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                   )) AS approved_rev
+               FROM entities e
+               JOIN revisions r
+                 ON (r.project_id, r.entity_id, r.rev) = (e.project_id, e.id, e.head_rev)
+               WHERE e.project_id = %s AND e.kind = 'term'
+               ORDER BY e.id""",
+            (project_id,),
+        ).fetchall()
+        result = []
+        for row in rows:
+            payload = json.loads(row["payload"])
+            content = payload.get("content") if isinstance(payload.get("content"), dict) else {}
+            term_scope = _non_empty_str(content.get("scope")) or "project"
+            if allowed_scopes is not None and term_scope not in allowed_scopes:
+                continue
+            normative_force = _compute_normative_force(
+                conn, project_id, row["id"], row["head_rev"], row["approved_rev"]
+            )
+            result.append({
+                "entity_id": str(row["id"]),
+                "head_rev": row["head_rev"],
+                "approved_rev": row["approved_rev"],
+                "normative_force": normative_force,
+                "latest": {
+                    "rev": row["head_rev"],
+                    "digest": row["digest"],
+                    "term": content.get("term"),
+                    "definition": content.get("definition"),
+                    "scope": term_scope,
+                    "content": content,
+                },
+            })
+        return result
+
+
+@app.get("/projects/{project_id}/entities/{entity_id}/revisions/{rev}/reverse-trace")
+def reverse_trace(
+    project_id: UUID,
+    entity_id: UUID,
+    rev: int,
+    max_depth: int = 3,
+):
+    if rev <= 0:
+        raise HTTPException(422, "rev must be > 0")
+    if not (1 <= max_depth <= 5):
+        raise HTTPException(422, "max_depth must be between 1 and 5")
+    with transaction(project_id, readonly=True) as conn:
+        target_entity = read_entity(conn, project_id, entity_id)
+        read_revision(conn, project_id, entity_id, rev)
+        entity_rows = conn.execute(
+            "SELECT id, kind, head_rev FROM entities WHERE project_id = %s",
+            (project_id,),
+        ).fetchall()
+        entities_by_id = {row["id"]: row for row in entity_rows}
+        link_rows = conn.execute(
+            """SELECT from_id, from_rev, to_id, to_rev, rel_type, rationale
+               FROM revision_links
+               WHERE project_id = %s
+               ORDER BY from_id, from_rev, to_id, to_rev, rel_type""",
+            (project_id,),
+        ).fetchall()
+        inbound: dict[tuple[UUID, int], list[dict]] = {}
+        for row in link_rows:
+            inbound.setdefault((row["to_id"], row["to_rev"]), []).append(row)
+
+        dependents = []
+        queue: list[tuple[UUID, int, int]] = [(entity_id, rev, 0)]
+        seen_nodes: set[tuple[UUID, int]] = {(entity_id, rev)}
+        while queue:
+            cur_id, cur_rev, cur_depth = queue.pop(0)
+            if cur_depth >= max_depth:
+                continue
+            target_info = entities_by_id.get(cur_id)
+            target_head = target_info["head_rev"] if target_info else cur_rev
+            for edge in inbound.get((cur_id, cur_rev), []):
+                from_id = edge["from_id"]
+                from_rev = edge["from_rev"]
+                from_info = entities_by_id.get(from_id)
+                if from_info is None:
+                    continue
+                dependents.append({
+                    "entity_id": str(from_id),
+                    "rev": from_rev,
+                    "kind": from_info["kind"],
+                    "rel_type": edge["rel_type"],
+                    "rationale": edge["rationale"],
+                    "depth": cur_depth + 1,
+                    "pinned_target_rev": cur_rev,
+                    "is_stale": cur_rev < target_head,
+                })
+                node_key = (from_id, from_rev)
+                if node_key not in seen_nodes:
+                    seen_nodes.add(node_key)
+                    queue.append((from_id, from_rev, cur_depth + 1))
+
+        return {
+            "target": {
+                "entity_id": str(entity_id),
+                "rev": rev,
+                "kind": target_entity["kind"],
+            },
+            "head_rev": target_entity["head_rev"],
+            "is_target_stale": rev < target_entity["head_rev"],
+            "max_depth": max_depth,
+            "dependents": dependents,
+        }
+
+
+@app.get("/projects/{project_id}/entities/{entity_id}/impact")
+def entity_impact(project_id: UUID, entity_id: UUID):
+    with transaction(project_id, readonly=True) as conn:
+        entity = read_entity(conn, project_id, entity_id)
+        head_rev = entity["head_rev"]
+        if entity["kind"] == "intent":
+            impact_kind = "intent_impact"
+        elif entity["kind"] == "requirement":
+            impact_kind = "requirement_impact"
+        else:
+            impact_kind = "entity_impact"
+
+        rows = conn.execute(
+            """SELECT l.from_id, l.from_rev, e.kind, l.to_rev, l.rel_type, l.rationale
+               FROM revision_links l
+               JOIN entities e ON (e.project_id, e.id) = (l.project_id, l.from_id)
+               WHERE l.project_id = %s
+                 AND l.to_id = %s
+                 AND l.from_rev = e.head_rev
+               ORDER BY l.from_id, l.to_rev, l.rel_type""",
+            (project_id, entity_id),
+        ).fetchall()
+        stale_dependents = []
+        current_dependents = []
+        for row in rows:
+            entry = {
+                "entity_id": str(row["from_id"]),
+                "rev": row["from_rev"],
+                "kind": row["kind"],
+                "rel_type": row["rel_type"],
+                "rationale": row["rationale"],
+                "pinned_target_rev": row["to_rev"],
+            }
+            if row["to_rev"] < head_rev:
+                stale_dependents.append(entry)
+            elif row["to_rev"] == head_rev:
+                current_dependents.append(entry)
+
+        return {
+            "impact_kind": impact_kind,
+            "entity_id": str(entity_id),
+            "kind": entity["kind"],
+            "head_rev": head_rev,
+            "stale_dependents": stale_dependents,
+            "current_dependents": current_dependents,
         }
 
 
