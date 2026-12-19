@@ -1,0 +1,270 @@
+{
+  "kind": "research_delta",
+  "schema_version": "0.1.0",
+  "status": "preliminary_non_normative",
+  "date": "2026-12-19",
+  "basis_revision": "63097079daaa044f67e7ddc623ce13202474b3c8",
+  "upstream": {
+    "repository": "anthropics/rattle",
+    "revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+    "source_manifest": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.source.md",
+    "files": [
+      {
+        "path": "README.md",
+        "git_blob_sha": "5577fa036f0353fc485451c99d62ad8ed332d6de",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "sha256": null
+      },
+      {
+        "path": "rattle/docs/THREAT_MODEL.md",
+        "git_blob_sha": "fbe00ab2a2be94051be68e5351cb210fd3c6327e",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "sha256": null
+      },
+      {
+        "path": "antt/README.md",
+        "git_blob_sha": "e4bd253a3aefd489ba5b06c89bc88b93e9a6024e",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md",
+        "sha256": null
+      },
+      {
+        "path": "LICENSE",
+        "git_blob_sha": "16fe87b06e802f094b3fbb0894b137bca2b16ef1",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/LICENSE",
+        "sha256": null
+      },
+      {
+        "path": "NOTICE",
+        "git_blob_sha": "593894f15365a17bc3396095c81b4ac4e59a80a8",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/NOTICE",
+        "sha256": null
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "FV-01",
+      "statement": "Разделение генератора и проверяющего",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Генератор доказательств и borrow checker недоверенные; проверка AnTT зависит от TCB.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-02",
+      "statement": "Контракты requires",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Предусловия задают обязательства вызывающего; не подтверждают намерение.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-03",
+      "statement": "Контракты ensures",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Постусловия задают проверяемое свойство результата.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-04",
+      "statement": "Явные proof obligations",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Перенос контрактов на MIR позволяет связывать утверждения с проверяемыми обязательствами.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-03"
+      ]
+    },
+    {
+      "id": "FV-05",
+      "statement": "Сохранение семантики при компиляции",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Верифицированные backend-переходы расширяют область гарантии; frontend доверенный.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-06"
+      ]
+    },
+    {
+      "id": "FV-06",
+      "statement": "Явная доверенная база",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Учитывать ядро, elaborator, frontend, driver, build и модель машины.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-07",
+      "statement": "Граница модели и реальности",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Соответствие модели x86/Linux проверено тестами, не доказано.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-08",
+      "statement": "Внешние аксиомы",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "FFI-контракты становятся аксиомами; ложная аксиома лишает гарантий, проверка ограничена MIR.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-06"
+      ]
+    },
+    {
+      "id": "FV-09",
+      "statement": "Инвалидация кеша",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Устаревшие кеши принимали ложные утверждения; повторная проверка должна учитывать зависимости.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-03"
+      ]
+    },
+    {
+      "id": "FV-10",
+      "statement": "Независимая повторная проверка",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "AnTT описывает свежий кеш и медленное ядро; доказательство ядра ограничено правилами и не покрывает окружающий код.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-11",
+      "statement": "Невакуозность и прогресс",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Немедленное исчерпание стека может удовлетворять контракту; нужны дополнительные свидетельства прогресса.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-12",
+      "statement": "Проверка соответствия спецификации намерению",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Ревью контрактов и импортируемых лемм остаётся необходимым; сочетать с intent alignment и семантическим ревью GRACE.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-07"
+      ]
+    },
+    {
+      "id": "FV-13",
+      "statement": "Обязательный переход на Rattle",
+      "assessment": {
+        "recommendation": "reject",
+        "rationale": "Research preview, известные дефекты, ограниченная платформа; противоречит технологической независимости EFE.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-06"
+      ]
+    },
+    {
+      "id": "FV-14",
+      "statement": "Структурированные результаты и агентные skills",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "README указывает skills; SGR может структурировать отчёт о scope, аксиомах и проверке, но не заменяет доказательство. Содержимое skills не исследовано.",
+        "decision_status": "not_decided"
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+      },
+      "questions": [
+        "Q-05"
+      ]
+    }
+  ]
+}
