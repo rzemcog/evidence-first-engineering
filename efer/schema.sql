@@ -7,7 +7,7 @@ CREATE TABLE entities (
     id uuid NOT NULL,
     kind text NOT NULL CHECK (kind IN (
         'source','intent','term','requirement','evidence_ref',
-        'check_action','check_result','evidence'
+        'check_action','check_result','evidence','decision','task'
     )),
     head_rev integer NOT NULL DEFAULT 0 CHECK (head_rev >= 0),
     PRIMARY KEY (project_id, id)

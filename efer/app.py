@@ -17,7 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 app = FastAPI(title="EFER", version="0.1.0", description="Experimental, non-normative registry")
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
-    "check_action", "check_result", "evidence"
+    "check_action", "check_result", "evidence", "decision", "task"
 ]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Relation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]

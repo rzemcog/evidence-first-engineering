@@ -88,12 +88,22 @@ async def run(api_url: str):
             assert [item["rev"] for item in history] == [1, 2]
             assert history[0]["digest"] == requirement["digest"] and history[1]["digest"] == revision["digest"]
             assert await call("efer_get_revision", project_id=project, entity_id=entity, rev=1) == requirement
+            decision = await call("efer_create_entity", project_id=project, kind="decision",
+                                  content={"title": "Draft decision"}, provenance=provenance, links=[link])
+            assert decision["kind"] == "decision" and decision["normative_status"] == "draft"
+            task = await call("efer_create_entity", project_id=project, kind="task",
+                              content={"title": "Draft task"}, provenance=provenance,
+                              links=[{"target_id": decision["entity_id"], "target_rev": 1, "rel_type": "implements"}])
+            assert task["kind"] == "task" and task["normative_status"] == "draft"
+            assert (await call("efer_get_entity", project_id=project, entity_id=decision["entity_id"]))["latest"] == decision
+            assert (await call("efer_get_entity", project_id=project, entity_id=task["entity_id"]))["latest"] == task
             await reject("efer_get_entity", "404", project_id=other, entity_id=entity)
             await reject("efer_create_entity", "409", project_id=other, kind="requirement",
                          content={"title": "Cross-project link"}, provenance=provenance, links=[link])
             assert await call("efer_list_entities", project_id=other) == []
             check = await call("efer_check_project", project_id=project)
             assert check["findings"] == [] and check["open_conflicts"] == []
+            assert check["revisions_checked"] == 5
             print(json.dumps({"result": "MCP_INTEGRATION_PASS", "tools": sorted(EXPECTED)}))
 
 

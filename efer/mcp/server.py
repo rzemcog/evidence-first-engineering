@@ -15,7 +15,7 @@ mcp = FastMCP("EFER")
 API_URL = os.environ.get("EFER_API_URL", "http://127.0.0.1:8000")
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
-    "check_action", "check_result", "evidence",
+    "check_action", "check_result", "evidence", "decision", "task",
 ]
 DraftStatus = Literal["draft", "informational"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]

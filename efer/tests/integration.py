@@ -259,10 +259,43 @@ def conflicts():
     print("CONFLICTS_PASS")
 
 
+def decision_and_task():
+    project = new_project("Synthetic decision/task")
+    source = entity(project, "source", "synthetic source for decision/task")
+    decision = entity(
+        project,
+        "decision",
+        "synthetic decision draft",
+        [link(source, "derived_from")],
+        normative_status="draft",
+    )
+    task = entity(
+        project,
+        "task",
+        "synthetic task draft",
+        [link(decision, "implements")],
+        normative_status="draft",
+    )
+    assert decision["kind"] == "decision" and decision["normative_status"] == "draft"
+    assert task["kind"] == "task" and task["normative_status"] == "draft"
+    decision_view = call(f"/projects/{project}/entities/{decision['entity_id']}")
+    task_view = call(f"/projects/{project}/entities/{task['entity_id']}")
+    assert decision_view["latest"] == decision and decision_view["approved"] is None
+    assert task_view["latest"] == task and task_view["approved"] is None
+    assert len(call(f"/projects/{project}/entities")) == 3
+    report = call(f"/projects/{project}/check")
+    assert report["integrity"] == "pass", report
+    assert report["findings"] == [] and report["open_conflicts"] == []
+    assert report["revisions_checked"] == 3
+    print("DECISION_AND_TASK_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
     elif sys.argv[1] == "conflicts":
         conflicts()
+    elif sys.argv[1] == "decision_and_task":
+        decision_and_task()
     else:
         persistence(json.loads(sys.argv[2]))
