@@ -48,11 +48,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Генератор доказательств и borrow checker недоверенные; проверка AnTT зависит от TCB.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 29,
+        "line_start": 29
       },
       "questions": [
         "Q-01"
@@ -64,11 +68,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Предусловия задают обязательства вызывающего; не подтверждают намерение.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 31,
+        "line_start": 31
       },
       "questions": [
         "Q-01"
@@ -80,11 +88,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Постусловия задают проверяемое свойство результата.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 32,
+        "line_start": 32
       },
       "questions": [
         "Q-01"
@@ -96,11 +108,15 @@
       "assessment": {
         "recommendation": "adapt",
         "rationale": "Перенос контрактов на MIR позволяет связывать утверждения с проверяемыми обязательствами.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 38,
+        "line_start": 38
       },
       "questions": [
         "Q-03"
@@ -112,11 +128,15 @@
       "assessment": {
         "recommendation": "adapt",
         "rationale": "Верифицированные backend-переходы расширяют область гарантии; frontend доверенный.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 38,
+        "line_start": 38
       },
       "questions": [
         "Q-06"
@@ -128,11 +148,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Учитывать ядро, elaborator, frontend, driver, build и модель машины.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 19,
+        "line_start": 19
       },
       "questions": [
         "Q-01"
@@ -144,11 +168,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Соответствие модели x86/Linux проверено тестами, не доказано.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 74,
+        "line_start": 74
       },
       "questions": [
         "Q-01"
@@ -160,11 +188,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "FFI-контракты становятся аксиомами; ложная аксиома лишает гарантий, проверка ограничена MIR.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 45,
+        "line_start": 45
       },
       "questions": [
         "Q-06"
@@ -176,11 +208,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Устаревшие кеши принимали ложные утверждения; повторная проверка должна учитывать зависимости.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 53,
+        "line_start": 53
       },
       "questions": [
         "Q-03"
@@ -192,11 +228,15 @@
       "assessment": {
         "recommendation": "adapt",
         "rationale": "AnTT описывает свежий кеш и медленное ядро; доказательство ядра ограничено правилами и не покрывает окружающий код.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 69,
+        "line_start": 69
       },
       "questions": [
         "Q-01"
@@ -208,11 +248,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Немедленное исчерпание стека может удовлетворять контракту; нужны дополнительные свидетельства прогресса.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 15,
+        "line_start": 15
       },
       "questions": [
         "Q-01"
@@ -224,11 +268,15 @@
       "assessment": {
         "recommendation": "recommend",
         "rationale": "Ревью контрактов и импортируемых лемм остаётся необходимым; сочетать с intent alignment и семантическим ревью GRACE.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 5,
+        "line_start": 5
       },
       "questions": [
         "Q-07"
@@ -240,11 +288,15 @@
       "assessment": {
         "recommendation": "reject",
         "rationale": "Research preview, известные дефекты, ограниченная платформа; противоречит технологической независимости EFE.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 3,
+        "line_start": 3
       },
       "questions": [
         "Q-06"
@@ -256,14 +308,278 @@
       "assessment": {
         "recommendation": "adapt",
         "rationale": "README указывает skills; SGR может структурировать отчёт о scope, аксиомах и проверке, но не заменяет доказательство. Содержимое skills не исследовано.",
-        "decision_status": "not_decided"
+        "decision_status": "not_decided",
+        "conditions": "Применять как исследовательский кандидат при наличии формализуемого свойства и установленной области проверки; не считать утверждённым требованием.",
+        "revisit_when": "При появлении контрпримера, изменении предпосылок или результатов пилота."
       },
       "source": {
         "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
-        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56"
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_end": 65,
+        "line_start": 65
       },
       "questions": [
         "Q-05"
+      ]
+    },
+    {
+      "id": "FV-15",
+      "statement": "Инкрементальная проверка деклараций",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Кешировать атомарные результаты с зависимостями и раскрытием определений; при изменении входа инвалидировать зависимые результаты.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 14,
+        "line_end": 14
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-09"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-16",
+      "statement": "Контролируемое раскрытие",
+      "assessment": {
+        "recommendation": "research",
+        "rationale": "Исследовать явное раскрытие зависимостей как аналог progressive disclosure; не считать непрозрачность логики эквивалентом контекстного окна.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 14,
+        "line_end": 14
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-15"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-17",
+      "statement": "Предсказуемые алгоритмы для агентов",
+      "assessment": {
+        "recommendation": "research",
+        "rationale": "Сравнить воспроизводимость и число исправлений при явных аннотациях и эвристическом поиске.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/antt/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 9,
+        "line_end": 9
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-04"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-18",
+      "statement": "Бутстраппинг и доверие к исполняемому инструменту",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Отличать доказательство исходника инструмента от доверия к фактически запущенному бинарнику.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 26,
+        "line_end": 26
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-06"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-19",
+      "statement": "Подмена проверяемых входов",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Привязывать результат к неизменяемому снимку входов; при изменении во время проверки результат не переносить.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 55,
+        "line_end": 55
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-09"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-20",
+      "statement": "Скрытые аксиомы и ослабление спецификации",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Проверять раскрытые утверждения, аксиомы и зависимости отдельно от доказательства; запрещать несанкционированное изменение проверяемого свойства.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 54,
+        "line_end": 54
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-12"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-21",
+      "statement": "Границы liveness и ресурсов",
+      "assessment": {
+        "recommendation": "recommend",
+        "rationale": "Отдельно проверять прогресс, ресурсные пределы и временные свойства, если они входят в требования.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 84,
+        "line_end": 84
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-11"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-22",
+      "statement": "Демонстрации сквозной верификации",
+      "assessment": {
+        "recommendation": "research",
+        "rationale": "Авторы сообщают о компиляторе выражений, zlib с доказанным AVX-512 assembly и ray tracer; результаты производительности предварительные, не воспроизведены.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 47,
+        "line_end": 47
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-05"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-23",
+      "statement": "Композиция разнородных свидетельств",
+      "assessment": {
+        "recommendation": "research",
+        "rationale": "Выводить составную гарантию только при явном правиле композиции и выполненных предпосылках; семантическая оценка LLM не становится формальным доказательством.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/rattle/docs/THREAT_MODEL.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 43,
+        "line_end": 43
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-08"
+        }
+      ],
+      "questions": [
+        "Q-01"
+      ]
+    },
+    {
+      "id": "FV-24",
+      "statement": "Агент как генератор доказательств",
+      "assessment": {
+        "recommendation": "research",
+        "rationale": "Проверить на агентных политиках: агент строит доказательство, независимый checker проверяет формализованное свойство; классификация реального действия остаётся отдельной задачей.",
+        "decision_status": "not_decided",
+        "conditions": "Исследовать в контуре проверки свидетельств EFE; применять только к свойствам с явно установленной областью.",
+        "revisit_when": "После пилота или обнаружения контрпримера."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 14,
+        "line_end": 14
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-01"
+        }
+      ],
+      "questions": [
+        "Q-01"
       ]
     }
   ]
