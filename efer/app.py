@@ -5,6 +5,7 @@ import hmac
 import html
 import json
 import os
+import re
 import secrets
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -54,6 +55,17 @@ NORMATIVE_APPROVAL_KINDS = ("normative_approval", "conflict_resolution")
 OWNER_SESSION_COOKIE = "efer_owner_session"
 PASSWORD_HASH_ITERATIONS = 260_000
 OWNER_SETUP_LOCK_ID = 734021901
+TaskEventState = Literal[
+    "planned", "running", "completed", "failed",
+    "cancelled", "deferred", "paused_policy_change", "rejected",
+]
+EXTERNAL_SOURCE_KEYS = ("url", "uri", "external_url", "locator")
+CRITERION_REF_KINDS = frozenset({
+    "acceptance_criterion", "evidence_obligation",
+    "check_action", "check_result", "evidence",
+})
+CRITERION_REF_RE = re.compile(r"^[^@#\s]+@[1-9][0-9]*#[^#\s]+$")
+HEX64_RE = re.compile(r"^[0-9a-f]{64}$")
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Relation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -105,6 +117,22 @@ class ApprovalRequest(Request):
     authority_basis_entity_id: UUID | None = None
     authority_basis_rev: int | None = Field(default=None, gt=0)
     revokes_event_id: UUID | None = None
+
+
+class TaskEventRequest(Request):
+    task_rev: int = Field(gt=0)
+    attempt_no: int = Field(gt=0)
+    state: TaskEventState
+    reason: str | None = Field(default=None, max_length=2000)
+    policy_entity_id: UUID | None = None
+    policy_rev: int | None = Field(default=None, gt=0)
+    evidence_refs: list[JsonValue] = Field(default_factory=list)
+
+
+class PolicyImpactRequest(Request):
+    new_rev: int = Field(gt=0)
+    apply_pause: bool = False
+    reason: str | None = Field(default=None, max_length=2000)
 
 
 @contextmanager
@@ -293,10 +321,102 @@ def normalize_links(request):
     return links
 
 
+def _non_empty_str(value) -> str | None:
+    if isinstance(value, str) and value.strip():
+        return value.strip()
+    return None
+
+
+def validate_external_provenance(kind: str, content: dict, provenance: dict) -> None:
+    if kind not in ("source", "evidence_ref"):
+        return
+    has_external_in_content = any(
+        _non_empty_str(content.get(key)) is not None for key in EXTERNAL_SOURCE_KEYS
+    )
+    is_external_origin = provenance.get("origin_type") == "external"
+    if not (has_external_in_content or is_external_origin):
+        return
+    if _non_empty_str(provenance.get("origin_type")) is None:
+        raise HTTPException(
+            422,
+            "External source/evidence_ref requires provenance.origin_type",
+        )
+    has_locator = any(
+        _non_empty_str(provenance.get(key)) is not None for key in ("locator", "uri", "url")
+    )
+    if not has_locator:
+        raise HTTPException(
+            422,
+            "External source/evidence_ref requires provenance.locator (or uri/url)",
+        )
+    if _non_empty_str(provenance.get("captured_at")) is None:
+        raise HTTPException(
+            422,
+            "External source/evidence_ref requires provenance.captured_at",
+        )
+    digest_val = provenance.get("sha256")
+    has_sha256 = isinstance(digest_val, str) and bool(HEX64_RE.fullmatch(digest_val))
+    has_gap = (
+        _non_empty_str(provenance.get("gap_reason")) is not None
+        or _non_empty_str(provenance.get("unknown_reason")) is not None
+    )
+    if not (has_sha256 or has_gap):
+        raise HTTPException(
+            422,
+            "External source/evidence_ref requires provenance.sha256 (64-hex) or provenance.gap_reason/unknown_reason",
+        )
+
+
+def validate_task_categories(kind: str, content: dict) -> None:
+    if kind != "task":
+        return
+    if "category" in content and content["category"] is not None:
+        if _non_empty_str(content["category"]) is None:
+            raise HTTPException(422, "task content.category must be a non-empty string")
+    if "categories" in content and content["categories"] is not None:
+        cats = content["categories"]
+        if not isinstance(cats, list) or any(_non_empty_str(item) is None for item in cats):
+            raise HTTPException(422, "task content.categories must be a list of non-empty strings")
+
+
+def validate_criterion_ref(kind: str, content: dict) -> None:
+    if kind not in CRITERION_REF_KINDS:
+        return
+    if "criterion_ref" in content and content["criterion_ref"] is not None:
+        ref = content["criterion_ref"]
+        if not isinstance(ref, str) or not CRITERION_REF_RE.fullmatch(ref):
+            raise HTTPException(
+                422,
+                "Invalid criterion_ref format; expected <procedure_id>@<rev>#<criterion_id>",
+            )
+
+
+def extract_task_categories(content: dict | None) -> list[str]:
+    if not isinstance(content, dict):
+        return []
+    result: list[str] = []
+    seen: set[str] = set()
+    single = _non_empty_str(content.get("category"))
+    if single is not None and single not in seen:
+        seen.add(single)
+        result.append(single)
+    multi = content.get("categories")
+    if isinstance(multi, list):
+        for item in multi:
+            cleaned = _non_empty_str(item)
+            if cleaned is not None and cleaned not in seen:
+                seen.add(cleaned)
+                result.append(cleaned)
+    return result
+
+
 def append_revision(conn, entity, request):
     project_id, entity_id, head = entity["project_id"], entity["id"], entity["head_rev"]
     if request.base_rev != head:
         raise HTTPException(409, {"code": "stale_base", "current_rev": head})
+    validate_external_provenance(entity["kind"], request.content, request.provenance)
+    validate_task_categories(entity["kind"], request.content)
+    validate_criterion_ref(entity["kind"], request.content)
     rev = head + 1
     links = normalize_links(request)
     for link in links:
@@ -745,6 +865,657 @@ def check(project_id: UUID):
         return {"integrity": "pass" if not findings else "fail", "findings": findings,
                 "term_impacts": impacts, "revisions_checked": len(revisions),
                 "open_conflicts": list(conflicts.values())}
+
+
+# --- Packages 19-25: task events, policies, impact, evidence-chain, obligations ---
+
+def _extract_policy_obligations_by_category(content: dict | None) -> dict[str, list[dict]]:
+    """Normalize obligations declared in a policy revision keyed by category ('*' = global)."""
+    by_cat: dict[str, list[dict]] = {}
+    if not isinstance(content, dict):
+        return by_cat
+
+    def add_item(cat: str, raw_item) -> None:
+        if isinstance(raw_item, str):
+            norm = {"criterion_ref": raw_item} if CRITERION_REF_RE.fullmatch(raw_item) else {"obligation_id": raw_item}
+        elif isinstance(raw_item, dict):
+            norm = dict(raw_item)
+        else:
+            return
+        by_cat.setdefault(cat, []).append(norm)
+
+    obligations = content.get("obligations")
+    if isinstance(obligations, list):
+        for item in obligations:
+            if not isinstance(item, dict):
+                continue
+            item_cats = extract_task_categories(item)
+            if not item_cats:
+                item_cats = ["*"]
+            for cat in item_cats:
+                add_item(cat, item)
+
+    cat_map = content.get("category_obligations")
+    if isinstance(cat_map, dict):
+        for raw_cat, items in cat_map.items():
+            cat = _non_empty_str(raw_cat)
+            if cat is None:
+                continue
+            if isinstance(items, list):
+                for item in items:
+                    add_item(cat, item)
+            else:
+                add_item(cat, items)
+
+    for cat in extract_task_categories(content):
+        by_cat.setdefault(cat, [])
+
+    return by_cat
+
+
+def _normalize_obligation_list(items: list[dict]) -> list[str]:
+    return sorted(canonical(item) for item in items)
+
+
+def _compute_affected_categories(base_content: dict | None, new_content: dict | None) -> list[str]:
+    new_map = _extract_policy_obligations_by_category(new_content)
+    if base_content is None:
+        return sorted(new_map.keys())
+    base_map = _extract_policy_obligations_by_category(base_content)
+    all_cats = set(base_map.keys()) | set(new_map.keys())
+    affected = []
+    for cat in sorted(all_cats):
+        if _normalize_obligation_list(base_map.get(cat, [])) != _normalize_obligation_list(new_map.get(cat, [])):
+            affected.append(cat)
+    return affected
+
+
+def _check_pause_authority(conn, project_id: UUID, principal: Principal | None) -> None:
+    if principal is None:
+        raise HTTPException(403, "apply_pause requires an authenticated human_owner or active mandate")
+    if principal.kind == "human_owner" and principal.channel in TRUSTED_OWNER_CHANNELS:
+        return
+    mandate = conn.execute(
+        """SELECT 1 FROM mandates
+           WHERE project_id = %s
+             AND subject_id = %s
+             AND target_kind IN ('task', 'policy')
+             AND revoked_at IS NULL
+             AND (expires_at IS NULL OR expires_at > now())
+           LIMIT 1""",
+        (project_id, principal.subject_id),
+    ).fetchone()
+    if not mandate:
+        raise HTTPException(
+            403,
+            "apply_pause requires a human_owner on a trusted channel or an active task/policy mandate",
+        )
+
+
+def _build_evidence_chain(conn, project_id: UUID, task_id: UUID, task_rev: int) -> dict:
+    entity_rows = conn.execute(
+        "SELECT id, kind, head_rev FROM entities WHERE project_id = %s",
+        (project_id,),
+    ).fetchall()
+    entities_by_id = {row["id"]: row for row in entity_rows}
+
+    rev_rows = conn.execute(
+        "SELECT entity_id, rev, payload, digest FROM revisions WHERE project_id = %s",
+        (project_id,),
+    ).fetchall()
+    revs_by_key = {(row["entity_id"], row["rev"]): row for row in rev_rows}
+
+    link_rows = conn.execute(
+        """SELECT from_id, from_rev, to_id, to_rev, rel_type
+           FROM revision_links WHERE project_id = %s
+           ORDER BY from_id, from_rev, to_id, to_rev, rel_type""",
+        (project_id,),
+    ).fetchall()
+
+    approval_rows = conn.execute(
+        """SELECT a.event_id, a.entity_id, a.rev, a.approval_kind, a.asserted_by,
+                  a.subject_id, a.reason, a.channel, a.created_at
+           FROM approvals a
+           WHERE a.project_id = %s
+             AND a.approval_kind <> 'revocation'
+             AND NOT EXISTS (
+                 SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+             )
+           ORDER BY a.created_at ASC, a.event_id ASC""",
+        (project_id,),
+    ).fetchall()
+    approvals_by_key: dict[tuple[UUID, int], list[dict]] = {}
+    for row in approval_rows:
+        approvals_by_key.setdefault((row["entity_id"], row["rev"]), []).append(dict(row))
+
+    adj: dict[tuple[UUID, int], list[tuple[UUID, int, str, str]]] = {}
+    for l in link_rows:
+        fk = (l["from_id"], l["from_rev"])
+        tk = (l["to_id"], l["to_rev"])
+        adj.setdefault(fk, []).append((tk[0], tk[1], l["rel_type"], "outbound"))
+        adj.setdefault(tk, []).append((fk[0], fk[1], l["rel_type"], "inbound"))
+
+    allowed_kinds = {
+        "evidence_obligation", "acceptance_criterion",
+        "check_action", "check_result", "evidence", "evidence_ref",
+    }
+    visited: dict[tuple[UUID, int], dict] = {}
+    edges: list[dict] = []
+    seen_edges: set[tuple] = set()
+    stale_links: list[dict] = []
+
+    def make_node(eid: UUID, rev: int) -> dict | None:
+        ent = entities_by_id.get(eid)
+        r = revs_by_key.get((eid, rev))
+        if not ent or not r:
+            return None
+        payload = json.loads(r["payload"])
+        content = payload.get("content") if isinstance(payload.get("content"), dict) else {}
+        return {
+            "entity_id": str(eid),
+            "kind": ent["kind"],
+            "rev": rev,
+            "head_rev": ent["head_rev"],
+            "stale": rev != ent["head_rev"],
+            "normative_status": payload.get("normative_status"),
+            "criterion_ref": content.get("criterion_ref"),
+            "title": extract_title(content, str(eid)),
+            "content": content,
+            "active_approvals": approvals_by_key.get((eid, rev), []),
+        }
+
+    root_key = (task_id, task_rev)
+    queue: list[tuple[UUID, int]] = [root_key]
+    seen_traversal: set[tuple[UUID, int]] = {root_key}
+
+    while queue:
+        cur_id, cur_rev = queue.pop(0)
+        for nbr_id, nbr_rev, rel_type, direction in adj.get((cur_id, cur_rev), []):
+            nbr_ent = entities_by_id.get(nbr_id)
+            if not nbr_ent or nbr_ent["kind"] not in allowed_kinds:
+                continue
+            edge_key = (
+                (str(cur_id), cur_rev, str(nbr_id), nbr_rev, rel_type)
+                if direction == "outbound"
+                else (str(nbr_id), nbr_rev, str(cur_id), cur_rev, rel_type)
+            )
+            if edge_key not in seen_edges:
+                seen_edges.add(edge_key)
+                edge_is_stale = nbr_rev != nbr_ent["head_rev"]
+                edge_obj = {
+                    "from_id": edge_key[0],
+                    "from_rev": edge_key[1],
+                    "to_id": edge_key[2],
+                    "to_rev": edge_key[3],
+                    "rel_type": edge_key[4],
+                    "stale": edge_is_stale,
+                }
+                edges.append(edge_obj)
+                if edge_is_stale:
+                    stale_links.append(edge_obj)
+            nkey = (nbr_id, nbr_rev)
+            if nkey not in visited:
+                node = make_node(nbr_id, nbr_rev)
+                if node is not None:
+                    visited[nkey] = node
+            if nkey not in seen_traversal:
+                seen_traversal.add(nkey)
+                queue.append(nkey)
+
+    nodes_list = list(visited.values())
+    grouped = {
+        "obligations": [n for n in nodes_list if n["kind"] in ("evidence_obligation", "acceptance_criterion")],
+        "check_actions": [n for n in nodes_list if n["kind"] == "check_action"],
+        "check_results": [n for n in nodes_list if n["kind"] == "check_result"],
+        "evidence": [n for n in nodes_list if n["kind"] in ("evidence", "evidence_ref")],
+    }
+    has_stale = any(n["stale"] for n in nodes_list) or bool(stale_links)
+    return {
+        "task_id": str(task_id),
+        "task_rev": task_rev,
+        "has_stale": has_stale,
+        "stale_links": stale_links,
+        "edges": edges,
+        **grouped,
+        "nodes": nodes_list,
+    }
+
+
+def _latest_approved_rev(conn, project_id: UUID, entity_id: UUID, before_rev: int | None = None) -> int | None:
+    if before_rev is not None:
+        row = conn.execute(
+            """SELECT max(a.rev) AS approved_rev
+               FROM approvals a
+               WHERE a.project_id = %s
+                 AND a.entity_id = %s
+                 AND a.rev < %s
+                 AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                 AND NOT EXISTS (
+                     SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                 )""",
+            (project_id, entity_id, before_rev),
+        ).fetchone()
+    else:
+        row = conn.execute(
+            """SELECT max(a.rev) AS approved_rev
+               FROM approvals a
+               WHERE a.project_id = %s
+                 AND a.entity_id = %s
+                 AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                 AND NOT EXISTS (
+                     SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                 )""",
+            (project_id, entity_id),
+        ).fetchone()
+    return row["approved_rev"] if row else None
+
+
+@app.post("/projects/{project_id}/tasks/{task_id}/events", status_code=201)
+def create_task_event(
+    project_id: UUID,
+    task_id: UUID,
+    request: TaskEventRequest,
+    http_request: FastAPIRequest,
+):
+    token = extract_token(http_request)
+    if (request.policy_entity_id is None) != (request.policy_rev is None):
+        raise HTTPException(
+            422,
+            "policy_entity_id and policy_rev must be provided together",
+        )
+    clean_reason = _non_empty_str(request.reason)
+    with transaction(project_id) as conn:
+        principal = resolve_principal(conn, token)
+        task_entity = read_entity(conn, project_id, task_id, lock=True)
+        if task_entity["kind"] != "task":
+            raise HTTPException(400, "Target entity must have kind='task'")
+        read_revision(conn, project_id, task_id, request.task_rev)
+        if request.policy_entity_id is not None:
+            read_revision(conn, project_id, request.policy_entity_id, request.policy_rev)
+        try:
+            row = conn.execute(
+                """INSERT INTO task_events (
+                       project_id, task_entity_id, task_rev, attempt_no, state,
+                       subject_id, policy_entity_id, policy_rev, reason, evidence_refs
+                   )
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s::jsonb)
+                   RETURNING event_id, project_id, task_entity_id, task_rev, attempt_no,
+                             state, subject_id, policy_entity_id, policy_rev, reason,
+                             evidence_refs, created_at""",
+                (
+                    project_id,
+                    task_id,
+                    request.task_rev,
+                    request.attempt_no,
+                    request.state,
+                    principal.subject_id if principal else None,
+                    request.policy_entity_id,
+                    request.policy_rev,
+                    clean_reason,
+                    canonical(request.evidence_refs),
+                ),
+            ).fetchone()
+        except errors.RaiseException as exc:
+            msg = str(exc.diag.message_primary or exc)
+            if "kind=task" in msg:
+                raise HTTPException(400, msg) from exc
+            raise HTTPException(409, msg) from exc
+        return row
+
+
+@app.get("/projects/{project_id}/tasks/{task_id}/events")
+def list_task_events(project_id: UUID, task_id: UUID):
+    with transaction(project_id, readonly=True) as conn:
+        task_entity = read_entity(conn, project_id, task_id)
+        if task_entity["kind"] != "task":
+            raise HTTPException(400, "Target entity must have kind='task'")
+        events = conn.execute(
+            """SELECT event_id, project_id, task_entity_id, task_rev, attempt_no,
+                      state, subject_id, policy_entity_id, policy_rev, reason,
+                      evidence_refs, created_at
+               FROM task_events
+               WHERE project_id = %s AND task_entity_id = %s
+               ORDER BY created_at ASC, event_id ASC""",
+            (project_id, task_id),
+        ).fetchall()
+        attempts_map: dict[int, dict] = {}
+        for ev in events:
+            ano = ev["attempt_no"]
+            entry = attempts_map.get(ano)
+            if entry is None:
+                entry = {
+                    "attempt_no": ano,
+                    "current_state": ev["state"],
+                    "task_rev": ev["task_rev"],
+                    "event_count": 0,
+                    "last_event_at": ev["created_at"],
+                }
+                attempts_map[ano] = entry
+            entry["current_state"] = ev["state"]
+            entry["task_rev"] = ev["task_rev"]
+            entry["event_count"] += 1
+            entry["last_event_at"] = ev["created_at"]
+        last_ev = events[-1] if events else None
+        return {
+            "task_id": str(task_id),
+            "head_rev": task_entity["head_rev"],
+            "current_state": last_ev["state"] if last_ev else None,
+            "current_attempt_no": last_ev["attempt_no"] if last_ev else None,
+            "attempts": [attempts_map[k] for k in sorted(attempts_map.keys())],
+            "events": events,
+        }
+
+
+@app.get("/projects/{project_id}/policies/active")
+def list_active_policies(project_id: UUID, include_drafts: bool = False):
+    with transaction(project_id, readonly=True) as conn:
+        rows = conn.execute(
+            """SELECT e.id, e.head_rev,
+                (SELECT max(a.rev) FROM approvals a
+                 WHERE a.project_id = e.project_id
+                   AND a.entity_id = e.id
+                   AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                   AND NOT EXISTS (
+                       SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                   )) AS approved_rev
+               FROM entities e
+               WHERE e.project_id = %s AND e.kind = 'policy'
+               ORDER BY e.id""",
+            (project_id,),
+        ).fetchall()
+        result = []
+        for row in rows:
+            if not include_drafts and row["approved_rev"] is None:
+                continue
+            active_rev = row["approved_rev"] if row["approved_rev"] is not None else row["head_rev"]
+            rev_row = read_revision(conn, project_id, row["id"], active_rev)
+            payload = json.loads(rev_row["payload"])
+            result.append({
+                "id": row["id"],
+                "head_rev": row["head_rev"],
+                "approved_rev": row["approved_rev"],
+                "active_rev": active_rev,
+                "normative_status": payload.get("normative_status"),
+                "content": payload.get("content"),
+            })
+        return result
+
+
+@app.post("/projects/{project_id}/policies/{policy_id}/impact")
+def policy_impact(
+    project_id: UUID,
+    policy_id: UUID,
+    request: PolicyImpactRequest,
+    http_request: FastAPIRequest,
+):
+    token = extract_token(http_request)
+    with transaction(project_id) as conn:
+        principal = resolve_principal(conn, token)
+        if request.apply_pause:
+            _check_pause_authority(conn, project_id, principal)
+        policy_entity = read_entity(conn, project_id, policy_id)
+        if policy_entity["kind"] != "policy":
+            raise HTTPException(400, "Target entity must have kind='policy'")
+        new_rev_row = read_revision(conn, project_id, policy_id, request.new_rev)
+        new_payload = json.loads(new_rev_row["payload"])
+        new_content = new_payload.get("content") if isinstance(new_payload.get("content"), dict) else {}
+
+        base_rev = _latest_approved_rev(conn, project_id, policy_id, before_rev=request.new_rev)
+        if base_rev is None and request.new_rev > 1:
+            base_rev = request.new_rev - 1
+        base_content = None
+        if base_rev is not None:
+            base_row = read_revision(conn, project_id, policy_id, base_rev)
+            base_payload = json.loads(base_row["payload"])
+            base_content = base_payload.get("content") if isinstance(base_payload.get("content"), dict) else {}
+
+        affected_categories = _compute_affected_categories(base_content, new_content)
+        affected_cat_set = set(affected_categories)
+
+        task_rows = conn.execute(
+            """SELECT e.id, e.head_rev, r.payload
+               FROM entities e
+               JOIN revisions r ON (r.project_id, r.entity_id, r.rev) = (e.project_id, e.id, e.head_rev)
+               WHERE e.project_id = %s AND e.kind = 'task'
+               ORDER BY e.id""",
+            (project_id,),
+        ).fetchall()
+
+        affected_tasks = []
+        unaffected_tasks = []
+        paused_task_ids = []
+        clean_reason = _non_empty_str(request.reason) or f"Paused due to policy change ({policy_id}@{request.new_rev})"
+
+        for trow in task_rows:
+            tpayload = json.loads(trow["payload"])
+            tcontent = tpayload.get("content") if isinstance(tpayload.get("content"), dict) else {}
+            tcats = extract_task_categories(tcontent)
+            is_affected = ("*" in affected_cat_set) or any(cat in affected_cat_set for cat in tcats)
+            summary = {
+                "entity_id": str(trow["id"]),
+                "task_rev": trow["head_rev"],
+                "categories": tcats,
+                "title": extract_title(tcontent, str(trow["id"])),
+            }
+            if is_affected:
+                affected_tasks.append(summary)
+                if request.apply_pause:
+                    last_ev = conn.execute(
+                        """SELECT attempt_no, state FROM task_events
+                           WHERE project_id = %s AND task_entity_id = %s
+                           ORDER BY created_at DESC, event_id DESC
+                           LIMIT 1""",
+                        (project_id, trow["id"]),
+                    ).fetchone()
+                    if last_ev and last_ev["state"] in ("cancelled", "rejected"):
+                        continue
+                    attempt_no = last_ev["attempt_no"] if last_ev else 1
+                    conn.execute(
+                        """INSERT INTO task_events (
+                               project_id, task_entity_id, task_rev, attempt_no, state,
+                               subject_id, policy_entity_id, policy_rev, reason, evidence_refs
+                           )
+                           VALUES (%s,%s,%s,%s,'paused_policy_change',%s,%s,%s,%s,'[]'::jsonb)""",
+                        (
+                            project_id,
+                            trow["id"],
+                            trow["head_rev"],
+                            attempt_no,
+                            principal.subject_id if principal else None,
+                            policy_id,
+                            request.new_rev,
+                            clean_reason,
+                        ),
+                    )
+                    paused_task_ids.append(str(trow["id"]))
+            else:
+                unaffected_tasks.append(summary)
+
+        return {
+            "policy_id": str(policy_id),
+            "new_rev": request.new_rev,
+            "base_rev": base_rev,
+            "affected_categories": affected_categories,
+            "affected_tasks": affected_tasks,
+            "unaffected_tasks": unaffected_tasks,
+            "applied_pause": request.apply_pause,
+            "paused_task_ids": paused_task_ids,
+        }
+
+
+@app.get("/projects/{project_id}/tasks/{task_id}/evidence-chain")
+def get_task_evidence_chain(project_id: UUID, task_id: UUID):
+    with transaction(project_id, readonly=True) as conn:
+        task_entity = read_entity(conn, project_id, task_id)
+        if task_entity["kind"] != "task":
+            raise HTTPException(400, "Target entity must have kind='task'")
+        return _build_evidence_chain(conn, project_id, task_id, task_entity["head_rev"])
+
+
+@app.get("/projects/{project_id}/tasks/{task_id}/obligations")
+def get_task_obligations(
+    project_id: UUID,
+    task_id: UUID,
+    policy_id: UUID | None = None,
+    policy_rev: int | None = None,
+):
+    if policy_rev is not None and policy_id is None:
+        raise HTTPException(422, "policy_rev requires policy_id")
+    if policy_rev is not None and policy_rev <= 0:
+        raise HTTPException(422, "policy_rev must be > 0")
+
+    with transaction(project_id, readonly=True) as conn:
+        task_entity = read_entity(conn, project_id, task_id)
+        if task_entity["kind"] != "task":
+            raise HTTPException(400, "Target entity must have kind='task'")
+        task_rev_row = read_revision(conn, project_id, task_id, task_entity["head_rev"])
+        task_payload = json.loads(task_rev_row["payload"])
+        task_content = task_payload.get("content") if isinstance(task_payload.get("content"), dict) else {}
+        task_categories = extract_task_categories(task_content)
+
+        last_ev = conn.execute(
+            """SELECT state, attempt_no FROM task_events
+               WHERE project_id = %s AND task_entity_id = %s
+               ORDER BY created_at DESC, event_id DESC
+               LIMIT 1""",
+            (project_id, task_id),
+        ).fetchone()
+        task_state = last_ev["state"] if last_ev else None
+
+        chosen_policy_id: UUID | None = None
+        chosen_policy_rev: int | None = None
+        chosen_approved_rev: int | None = None
+
+        if policy_id is not None:
+            pol_ent = read_entity(conn, project_id, policy_id)
+            if pol_ent["kind"] != "policy":
+                raise HTTPException(400, "policy_id must reference an entity with kind='policy'")
+            chosen_policy_id = policy_id
+            chosen_approved_rev = _latest_approved_rev(conn, project_id, policy_id)
+            if policy_rev is not None:
+                read_revision(conn, project_id, policy_id, policy_rev)
+                chosen_policy_rev = policy_rev
+            else:
+                chosen_policy_rev = chosen_approved_rev if chosen_approved_rev is not None else pol_ent["head_rev"]
+        else:
+            pol_rows = conn.execute(
+                """SELECT e.id, e.head_rev,
+                    (SELECT max(a.rev) FROM approvals a
+                     WHERE a.project_id = e.project_id
+                       AND a.entity_id = e.id
+                       AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                       AND NOT EXISTS (
+                           SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                       )) AS approved_rev
+                   FROM entities e
+                   WHERE e.project_id = %s AND e.kind = 'policy'
+                   ORDER BY e.id""",
+                (project_id,),
+            ).fetchall()
+            active_pols = [r for r in pol_rows if r["approved_rev"] is not None]
+            if active_pols:
+                chosen = active_pols[-1]
+                chosen_policy_id = chosen["id"]
+                chosen_approved_rev = chosen["approved_rev"]
+                chosen_policy_rev = chosen["approved_rev"]
+
+        if chosen_policy_id is None or chosen_policy_rev is None:
+            return {
+                "task_id": str(task_id),
+                "task_rev": task_entity["head_rev"],
+                "categories": task_categories,
+                "policy": None,
+                "task_state": task_state,
+                "obligations": [],
+            }
+
+        pol_rev_row = read_revision(conn, project_id, chosen_policy_id, chosen_policy_rev)
+        pol_payload = json.loads(pol_rev_row["payload"])
+        pol_content = pol_payload.get("content") if isinstance(pol_payload.get("content"), dict) else {}
+        ob_by_cat = _extract_policy_obligations_by_category(pol_content)
+
+        applicable: list[tuple[str, dict]] = []
+        seen_ob_keys: set[str] = set()
+        for cat in ["*"] + task_categories:
+            for item in ob_by_cat.get(cat, []):
+                key = canonical({"category": cat, **item})
+                if key not in seen_ob_keys:
+                    seen_ob_keys.add(key)
+                    applicable.append((cat, item))
+
+        chain = _build_evidence_chain(conn, project_id, task_id, task_entity["head_rev"])
+        chain_nodes = chain["nodes"]
+
+        results = []
+        for cat, item in applicable:
+            ob_id = _non_empty_str(item.get("obligation_id")) or _non_empty_str(item.get("id"))
+            ev_ob_id = _non_empty_str(item.get("evidence_obligation_id"))
+            crit_ref = _non_empty_str(item.get("criterion_ref"))
+
+            matched = []
+            for node in chain_nodes:
+                nc = node["content"]
+                n_crit = _non_empty_str(node.get("criterion_ref"))
+                n_ob = _non_empty_str(nc.get("obligation_id")) or _non_empty_str(nc.get("id"))
+                if crit_ref and n_crit == crit_ref:
+                    matched.append(node)
+                elif ev_ob_id and node["entity_id"] == ev_ob_id:
+                    matched.append(node)
+                elif ob_id and (n_ob == ob_id or node["entity_id"] == ob_id):
+                    matched.append(node)
+                elif not (crit_ref or ob_id or ev_ob_id) and node["kind"] in ("check_result", "evidence"):
+                    matched.append(node)
+
+            has_fresh_evidence = any(
+                (not n["stale"]) and (
+                    n["kind"] in ("check_result", "evidence")
+                    or any(a["approval_kind"] == "technical_verification" for a in n["active_approvals"])
+                )
+                for n in matched
+            )
+            has_stale = any(n["stale"] for n in matched)
+
+            if task_state == "paused_policy_change":
+                status = "paused_policy_change"
+            elif has_fresh_evidence:
+                status = "satisfied"
+            elif has_stale:
+                status = "stale"
+            else:
+                status = "missing"
+
+            results.append({
+                "obligation_id": ob_id or ev_ob_id,
+                "criterion_ref": crit_ref,
+                "category": cat,
+                "status": status,
+                "matched_entities": [
+                    {
+                        "entity_id": n["entity_id"],
+                        "kind": n["kind"],
+                        "rev": n["rev"],
+                        "stale": n["stale"],
+                    }
+                    for n in matched
+                ],
+                "basis": {
+                    "policy_id": str(chosen_policy_id),
+                    "policy_rev": chosen_policy_rev,
+                },
+            })
+
+        return {
+            "task_id": str(task_id),
+            "task_rev": task_entity["head_rev"],
+            "categories": task_categories,
+            "policy": {
+                "entity_id": str(chosen_policy_id),
+                "rev": chosen_policy_rev,
+                "approved_rev": chosen_approved_rev,
+            },
+            "task_state": task_state,
+            "obligations": results,
+        }
 
 
 # --- Minimal secured owner web UI (stdlib only) ---

@@ -650,6 +650,274 @@ def owner_password_auth():
     print("OWNER_PASSWORD_AUTH_PASS")
 
 
+def tasks_policies_obligations():
+    _, owner_cli_token = create_subject("human_owner", "Owner CLI P19-25", "owner_cli")
+    _, agent_token = create_subject("agent", "Agent P19-25", "mcp")
+    project = new_project("Synthetic Tasks Policies Obligations")
+
+    # Package 20: external source provenance validation (fail-closed 422).
+    call(f"/projects/{project}/entities", {
+        "kind": "source",
+        "base_rev": 0,
+        "content": {"title": "External doc without provenance", "url": "https://example.org/doc"},
+        "provenance": {"origin_type": "external"},
+        "links": [],
+    }, expected=422)
+    call(f"/projects/{project}/entities", {
+        "kind": "source",
+        "base_rev": 0,
+        "content": {"title": "External doc missing sha256/gap", "url": "https://example.org/doc"},
+        "provenance": {
+            "origin_type": "external",
+            "locator": "https://example.org/doc",
+            "captured_at": "2026-12-19T00:00:00Z",
+        },
+        "links": [],
+    }, expected=422)
+    ext_sha = call(f"/projects/{project}/entities", {
+        "kind": "source",
+        "base_rev": 0,
+        "content": {"title": "External doc with sha256", "url": "https://example.org/doc-sha"},
+        "provenance": {
+            "origin_type": "external",
+            "locator": "https://example.org/doc-sha",
+            "captured_at": "2026-12-19T00:00:00Z",
+            "sha256": "a" * 64,
+        },
+        "links": [],
+    }, expected=201)
+    ext_gap = call(f"/projects/{project}/entities", {
+        "kind": "evidence_ref",
+        "base_rev": 0,
+        "content": {"title": "External ref with gap_reason", "uri": "https://example.org/doc-gap"},
+        "provenance": {
+            "origin_type": "external",
+            "uri": "https://example.org/doc-gap",
+            "captured_at": "2026-12-19T00:00:00Z",
+            "gap_reason": "upstream digest unavailable",
+        },
+        "links": [],
+    }, expected=201)
+    assert ext_sha["kind"] == "source" and ext_gap["kind"] == "evidence_ref"
+
+    # Existing simple local source still works unchanged.
+    entity(project, "source", "Simple local source")
+
+    # Package 21: versioned task category membership.
+    call(f"/projects/{project}/entities", {
+        "kind": "task",
+        "base_rev": 0,
+        "content": {"title": "Bad category", "category": "   "},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=422)
+    task_a = call(f"/projects/{project}/entities", {
+        "kind": "task",
+        "base_rev": 0,
+        "content": {"title": "Task A", "category": "cat_a"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    task_b = call(f"/projects/{project}/entities", {
+        "kind": "task",
+        "base_rev": 0,
+        "content": {"title": "Task B", "categories": ["cat_b"]},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    task_c = call(f"/projects/{project}/entities", {
+        "kind": "task",
+        "base_rev": 0,
+        "content": {"title": "Task C (reclassified)", "category": "cat_old"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    task_c_v2 = call(f"/projects/{project}/entities/{task_c['entity_id']}/revisions", {
+        "base_rev": 1,
+        "content": {"title": "Task C (reclassified)", "category": "cat_new"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    assert call(f"/projects/{project}/entities/{task_c['entity_id']}/revisions/1")["content"]["category"] == "cat_old"
+    assert task_c_v2["content"]["category"] == "cat_new"
+
+    # Package 19: task_events lifecycle & AD-012 guards.
+    # Non-task entity rejected with 400.
+    call(f"/projects/{project}/tasks/{ext_sha['entity_id']}/events", {
+        "task_rev": 1, "attempt_no": 1, "state": "planned",
+    }, expected=400)
+    call(f"/projects/{project}/tasks/{task_a['entity_id']}/events", {
+        "task_rev": 1, "attempt_no": 1, "state": "planned",
+    }, expected=201)
+    call(f"/projects/{project}/tasks/{task_a['entity_id']}/events", {
+        "task_rev": 1, "attempt_no": 1, "state": "running",
+    }, expected=201)
+    call(f"/projects/{project}/tasks/{task_a['entity_id']}/events", {
+        "task_rev": 1, "attempt_no": 1, "state": "rejected", "reason": "missing evidence",
+    }, expected=201)
+    # Continuing rejected attempt_no=1 must fail with 409.
+    call(f"/projects/{project}/tasks/{task_a['entity_id']}/events", {
+        "task_rev": 1, "attempt_no": 1, "state": "running",
+    }, expected=409)
+    # New attempt_no=2 succeeds.
+    call(f"/projects/{project}/tasks/{task_a['entity_id']}/events", {
+        "task_rev": 1, "attempt_no": 2, "state": "running",
+    }, expected=201)
+    # cancelled is terminal within its attempt.
+    call(f"/projects/{project}/tasks/{task_c['entity_id']}/events", {
+        "task_rev": 2, "attempt_no": 1, "state": "cancelled", "reason": "superseded",
+    }, expected=201)
+    call(f"/projects/{project}/tasks/{task_c['entity_id']}/events", {
+        "task_rev": 2, "attempt_no": 1, "state": "running",
+    }, expected=409)
+    events_view = call(f"/projects/{project}/tasks/{task_a['entity_id']}/events")
+    assert events_view["current_state"] == "running"
+    assert events_view["current_attempt_no"] == 2
+    assert len(events_view["attempts"]) == 2
+
+    # Packages 23 & 24: criterion_ref validation & evidence-chain with stale detection.
+    call(f"/projects/{project}/entities", {
+        "kind": "acceptance_criterion",
+        "base_rev": 0,
+        "content": {"title": "Bad ref", "criterion_ref": "bad-format"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=422)
+    crit_v1 = call(f"/projects/{project}/entities", {
+        "kind": "acceptance_criterion",
+        "base_rev": 0,
+        "content": {"title": "Crit A", "criterion_ref": "PROC-01@1#C1"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    action_a = call(f"/projects/{project}/entities", {
+        "kind": "check_action",
+        "base_rev": 0,
+        "content": {"title": "Run check A", "criterion_ref": "PROC-01@1#C1"},
+        "provenance": {"synthetic": True},
+        "links": [link(crit_v1, "checks")],
+    }, expected=201)
+    result_a = call(f"/projects/{project}/entities", {
+        "kind": "check_result",
+        "base_rev": 0,
+        "content": {"title": "Result A", "criterion_ref": "PROC-01@1#C1"},
+        "provenance": {"synthetic": True},
+        "links": [link(action_a, "result_of")],
+    }, expected=201)
+    ev_a = call(f"/projects/{project}/entities", {
+        "kind": "evidence",
+        "base_rev": 0,
+        "content": {"title": "Evidence A", "criterion_ref": "PROC-01@1#C1"},
+        "provenance": {"synthetic": True},
+        "links": [link(result_a, "supports")],
+    }, expected=201)
+
+    # Package 22: versioned policy & selective impact/pause.
+    policy_v1 = call(f"/projects/{project}/entities", {
+        "kind": "policy",
+        "base_rev": 0,
+        "content": {
+            "title": "Health Policy v1",
+            "category_obligations": {
+                "cat_a": [{"obligation_id": "ob_a", "criterion_ref": "PROC-01@1#C1"}],
+                "cat_b": [{"obligation_id": "ob_b", "criterion_ref": "PROC-02@1#C1"}],
+            },
+        },
+        "provenance": {"synthetic": True},
+        "normative_status": "draft",
+        "links": [],
+    }, expected=201, token=owner_cli_token)
+    assert call(f"/projects/{project}/policies/active") == []
+    assert len(call(f"/projects/{project}/policies/active?include_drafts=true")) == 1
+    approve(project, policy_v1, token=owner_cli_token)
+    assert len(call(f"/projects/{project}/policies/active")) == 1
+
+    # Package 25: before linking evidence, obligation for task_a is missing.
+    ob_missing = call(f"/projects/{project}/tasks/{task_a['entity_id']}/obligations")
+    assert ob_missing["obligations"][0]["status"] == "missing", ob_missing
+
+    # Link task_a rev 2 to crit_v1 + evidence chain -> satisfied.
+    task_a_v2 = call(f"/projects/{project}/entities/{task_a['entity_id']}/revisions", {
+        "base_rev": 1,
+        "content": {"title": "Task A", "category": "cat_a"},
+        "provenance": {"synthetic": True},
+        "links": [link(crit_v1, "requires"), link(ev_a, "evidenced_by")],
+    }, expected=201)
+    assert task_a_v2["rev"] == 2
+
+    chain_fresh = call(f"/projects/{project}/tasks/{task_a['entity_id']}/evidence-chain")
+    assert chain_fresh["has_stale"] is False
+    assert len(chain_fresh["obligations"]) == 1
+    assert len(chain_fresh["check_actions"]) == 1
+    assert len(chain_fresh["check_results"]) == 1
+    assert len(chain_fresh["evidence"]) == 1
+
+    ob_satisfied = call(f"/projects/{project}/tasks/{task_a['entity_id']}/obligations")
+    assert ob_satisfied["obligations"][0]["status"] == "satisfied", ob_satisfied
+
+    # Advance crit_v1 to rev 2 so link to rev 1 is detected as stale.
+    call(f"/projects/{project}/entities/{crit_v1['entity_id']}/revisions", {
+        "base_rev": 1,
+        "content": {"title": "Crit A v2", "criterion_ref": "PROC-01@2#C1"},
+        "provenance": {"synthetic": True},
+        "links": [],
+    }, expected=201)
+    chain_stale = call(f"/projects/{project}/tasks/{task_a['entity_id']}/evidence-chain")
+    assert chain_stale["has_stale"] is True, chain_stale
+    assert len(chain_stale["stale_links"]) >= 1
+
+    # Policy v2 changes only cat_a; cat_b is unaffected.
+    policy_v2 = call(f"/projects/{project}/entities/{policy_v1['entity_id']}/revisions", {
+        "base_rev": 1,
+        "content": {
+            "title": "Health Policy v2",
+            "category_obligations": {
+                "cat_a": [
+                    {"obligation_id": "ob_a", "criterion_ref": "PROC-01@1#C1"},
+                    {"obligation_id": "ob_a2", "criterion_ref": "PROC-01@2#C1"},
+                ],
+                "cat_b": [{"obligation_id": "ob_b", "criterion_ref": "PROC-02@1#C1"}],
+            },
+        },
+        "provenance": {"synthetic": True},
+        "normative_status": "draft",
+        "links": [],
+    }, expected=201, token=owner_cli_token)
+
+    # apply_pause=True without owner/mandate fails with 403.
+    call(f"/projects/{project}/policies/{policy_v1['entity_id']}/impact", {
+        "new_rev": policy_v2["rev"],
+        "apply_pause": True,
+    }, expected=403, token=agent_token)
+
+    impact = call(f"/projects/{project}/policies/{policy_v1['entity_id']}/impact", {
+        "new_rev": policy_v2["rev"],
+        "apply_pause": True,
+        "reason": "Policy v2 updated cat_a obligations",
+    }, expected=200, token=owner_cli_token)
+    assert impact["affected_categories"] == ["cat_a"], impact
+    assert [t["entity_id"] for t in impact["affected_tasks"]] == [task_a["entity_id"]], impact
+    assert task_b["entity_id"] in [t["entity_id"] for t in impact["unaffected_tasks"]], impact
+    assert impact["paused_task_ids"] == [task_a["entity_id"]], impact
+
+    # Task A is paused_policy_change; Task B is untouched.
+    assert call(f"/projects/{project}/tasks/{task_a['entity_id']}/events")["current_state"] == "paused_policy_change"
+    assert call(f"/projects/{project}/tasks/{task_b['entity_id']}/events")["current_state"] is None
+
+    # Package 25: after pause, obligations report paused_policy_change.
+    ob_paused = call(f"/projects/{project}/tasks/{task_a['entity_id']}/obligations")
+    assert ob_paused["obligations"][0]["status"] == "paused_policy_change", ob_paused
+
+    # Querying draft policy v2 explicitly works via ?policy_id=...&policy_rev=...
+    ob_draft = call(
+        f"/projects/{project}/tasks/{task_a['entity_id']}/obligations"
+        f"?policy_id={policy_v1['entity_id']}&policy_rev={policy_v2['rev']}"
+    )
+    assert len(ob_draft["obligations"]) == 2
+
+    print("TASKS_POLICIES_OBLIGATIONS_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
@@ -661,5 +929,7 @@ if __name__ == "__main__":
         authority_and_owner_ui()
     elif sys.argv[1] == "owner_password_auth":
         owner_password_auth()
+    elif sys.argv[1] == "tasks_policies_obligations":
+        tasks_policies_obligations()
     else:
         persistence(json.loads(sys.argv[2]))

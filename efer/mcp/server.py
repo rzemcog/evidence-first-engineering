@@ -114,6 +114,29 @@ def efer_check_project(project_id: UUID) -> dict[str, Any]:
 
 
 @mcp.tool()
+def efer_get_task_evidence_chain(project_id: UUID, task_id: UUID) -> dict[str, Any]:
+    """Read the evidence chain (obligations, criteria, check actions, results, evidence, approvals) for a task."""
+    return request("GET", f"/projects/{project_id}/tasks/{task_id}/evidence-chain")
+
+
+@mcp.tool()
+def efer_get_task_obligations(
+    project_id: UUID,
+    task_id: UUID,
+    policy_id: UUID | None = None,
+    policy_rev: PositiveRevision | None = None,
+) -> dict[str, Any]:
+    """Compute applicable policy obligations and satisfaction status for a task (read-only)."""
+    params = []
+    if policy_id is not None:
+        params.append(f"policy_id={policy_id}")
+    if policy_rev is not None:
+        params.append(f"policy_rev={policy_rev}")
+    query = ("?" + "&".join(params)) if params else ""
+    return request("GET", f"/projects/{project_id}/tasks/{task_id}/obligations{query}")
+
+
+@mcp.tool()
 def efer_register_project(name: Name) -> dict[str, Any]:
     """Register a project through the HTTP API. List existing projects before registering."""
     return request("POST", "/projects", {"name": name})
