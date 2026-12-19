@@ -10,6 +10,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app.py .
+COPY ears_validator.py .
 COPY --from=ui /ui/dist ./ui-dist
 COPY tests ./tests
 RUN useradd --system --uid 10001 efer

@@ -22,6 +22,8 @@ from psycopg import errors
 from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
+from ears_validator import validate_ears
+
 app = FastAPI(title="EFER", version="0.2.0", description="Experimental, non-normative registry")
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
@@ -133,6 +135,13 @@ class PolicyImpactRequest(Request):
     new_rev: int = Field(gt=0)
     apply_pause: bool = False
     reason: str | None = Field(default=None, max_length=2000)
+
+
+class EarsValidateRequest(Request):
+    text: str = Field(max_length=10000)
+    language: str = "ru"
+    profile_version: str = "1.0"
+    target: str | None = Field(default=None, max_length=500)
 
 
 @contextmanager
@@ -1882,6 +1891,17 @@ async def owner_approve(request: FastAPIRequest):
             reason=reason,
         )
     return RedirectResponse(url=f"/owner?project_id={project_id}", status_code=303, headers=_owner_html_headers())
+
+
+@app.post("/validate/ears")
+def validate_ears_endpoint(request: EarsValidateRequest):
+    """Stateless advisory EARS validation; never mutates registry state."""
+    return validate_ears(
+        text=request.text,
+        language=request.language,
+        profile_version=request.profile_version,
+        target=request.target,
+    )
 
 
 ui_dist = Path(__file__).parent / "ui-dist"

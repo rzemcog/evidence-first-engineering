@@ -918,6 +918,88 @@ def tasks_policies_obligations():
     print("TASKS_POLICIES_OBLIGATIONS_PASS")
 
 
+def ears_validator():
+    # EN canonical EARS patterns -> pass.
+    en_cases = [
+        ("The registry shall retain revisions.", "ubiquitous"),
+        ("When a revision is submitted, the registry shall return its identifier.", "event_driven"),
+        ("While the queue is empty, the service shall display zero.", "state_driven"),
+        ("If the digest differs, then the service shall reject the request.", "unwanted"),
+        ("Where export is enabled, the service shall expose an export action.", "optional"),
+        ("While review is open, when a draft arrives, the service shall display its identifier.", "complex"),
+    ]
+    for text, expected_pattern in en_cases:
+        res = call("/validate/ears", {"text": text, "language": "en", "target": "req-en"}, 200)
+        assert res["status"] == "pass", (text, res)
+        assert res["advisory"] is True
+        assert res["pattern"] == expected_pattern, (text, res)
+        assert res["diagnostics"] == [], (text, res)
+        assert res["validator_version"] == "0.1.0"
+        assert res["profile_version"] == "1.0"
+        assert res["language"] == "en"
+        assert res["target"] == "req-en"
+
+    # RU canonical EARS patterns -> pass.
+    ru_cases = [
+        ("Система должна сохранять редакции.", "ubiquitous"),
+        ("Реестр обязан фиксировать автора.", "ubiquitous"),
+        ("Когда поступает редакция, реестр должен вернуть её идентификатор.", "event_driven"),
+        ("При поступлении запроса система должна вернуть ответ.", "event_driven"),
+        ("Пока очередь пуста, система должна показывать ноль.", "state_driven"),
+        ("Если digest отличается, то система должна отклонить запрос.", "unwanted"),
+        ("Там, где включён экспорт, система должна отображать кнопку экспорта.", "optional"),
+        ("Если включена опция экспорта, система должна отображать действие экспорта.", "optional"),
+        ("Пока открыт обзор, если digest отличается, то система должна отклонить экспорт.", "complex"),
+    ]
+    for text, expected_pattern in ru_cases:
+        res = call("/validate/ears", {"text": text, "language": "ru"}, 200)
+        assert res["status"] == "pass", (text, res)
+        assert res["advisory"] is True
+        assert res["pattern"] == expected_pattern, (text, res)
+        assert res["diagnostics"] == [], (text, res)
+
+    # Vague words -> warn.
+    for text in (
+        "The registry shall respond quickly.",
+        "The service shall provide a fast user-friendly view, etc., as appropriate.",
+    ):
+        res = call("/validate/ears", {"text": text, "language": "en"}, 200)
+        assert res["status"] == "warn", (text, res)
+        assert any(d["code"] == "VAGUE_TERM" for d in res["diagnostics"]), res
+
+    for text in (
+        "Система должна быстро и удобно отображать данные.",
+        "Реестр должен по возможности корректно сохранять поля и т.д.",
+    ):
+        res = call("/validate/ears", {"text": text, "language": "ru"}, 200)
+        assert res["status"] == "warn", (text, res)
+        assert any(d["code"] == "VAGUE_TERM" for d in res["diagnostics"]), res
+
+    # Too long requirement -> warn.
+    long_text = "The registry shall " + " ".join(["store"] * 40) + " records."
+    res_long = call("/validate/ears", {"text": long_text, "language": "en"}, 200)
+    assert res_long["status"] == "warn", res_long
+    assert any(d["code"] == "TOO_LONG" for d in res_long["diagnostics"]), res_long
+
+    # Empty / unstructured / missing modal / missing then / unsupported language -> fail.
+    for payload, expected_code in (
+        ({"text": "", "language": "ru"}, "EMPTY"),
+        ({"text": "   ", "language": "en"}, "EMPTY"),
+        ({"text": "Just some unstructured note.", "language": "en"}, "MISSING_OBLIGATION"),
+        ({"text": "Произвольная заметка без структуры.", "language": "ru"}, "MISSING_OBLIGATION"),
+        ({"text": "The registry retains revisions.", "language": "en"}, "MISSING_OBLIGATION"),
+        ({"text": "If the digest differs, the service shall reject it.", "language": "en"}, "MISSING_THEN"),
+        ({"text": "Если digest отличается, система должна отклонить запрос.", "language": "ru"}, "MISSING_THEN"),
+        ({"text": "Das Register muss Revisionen speichern.", "language": "de"}, "UNSUPPORTED_LANGUAGE"),
+    ):
+        res = call("/validate/ears", payload, 200)
+        assert res["status"] == "fail", (payload, res)
+        assert res["advisory"] is True
+        assert any(d["code"] == expected_code for d in res["diagnostics"]), (payload, res)
+
+    print("EARS_VALIDATOR_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
@@ -931,5 +1013,7 @@ if __name__ == "__main__":
         owner_password_auth()
     elif sys.argv[1] == "tasks_policies_obligations":
         tasks_policies_obligations()
+    elif sys.argv[1] == "ears_validator":
+        ears_validator()
     else:
         persistence(json.loads(sys.argv[2]))
