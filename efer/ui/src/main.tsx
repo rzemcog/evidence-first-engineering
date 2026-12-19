@@ -151,6 +151,7 @@ const approvalKinds: Record<string, [string, string]> = {
   deferral: ['Отсрочка', 'Deferral'],
   conflict_resolution: ['Разрешение конфликта', 'Conflict resolution'],
   revocation: ['Отзыв', 'Revocation'],
+  withdrawal: ['Прекращение нормативной силы', 'Withdrawal'],
 }
 const approvalKindLabel = (t: Translate, kind: string) => approvalKinds[kind] ? t(...approvalKinds[kind]) : kind
 const statuses: Record<string, [string, string]> = {

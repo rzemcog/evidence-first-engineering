@@ -26,11 +26,11 @@ _VAGUE_EN: tuple[tuple[str, re.Pattern[str]], ...] = (
 )
 
 _VAGUE_RU: tuple[tuple[str, re.Pattern[str]], ...] = (
-    ("быстро", re.compile(r"(?<!\w)быстро(?!\w)", re.IGNORECASE)),
-    ("удобно", re.compile(r"(?<!\w)удобно(?!\w)", re.IGNORECASE)),
+    ("быстро", re.compile(r"(?<!\w)быстр(?:о|ый|ая|ое|ые|ой|ому|ым|ом|ую|ых|ыми)(?!\w)", re.IGNORECASE)),
+    ("удобно", re.compile(r"(?<!\w)удобн(?:о|ый|ая|ое|ые|ой|ому|ым|ом|ую|ых|ыми)(?!\w)", re.IGNORECASE)),
     ("по возможности", re.compile(r"(?<!\w)по\s+возможности(?!\w)", re.IGNORECASE)),
     ("и т.д.", re.compile(r"(?<!\w)и\s+т\.?\s*д\.", re.IGNORECASE)),
-    ("корректно", re.compile(r"(?<!\w)корректно(?!\w)", re.IGNORECASE)),
+    ("корректно", re.compile(r"(?<!\w)корректн(?:о|ый|ая|ое|ые|ой|ому|ым|ом|ую|ых|ыми)(?!\w)", re.IGNORECASE)),
 )
 
 # Modal obligation verbs.

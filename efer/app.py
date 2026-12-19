@@ -1014,6 +1014,7 @@ def _check_pause_authority(conn, project_id: UUID, principal: Principal | None) 
         """SELECT 1 FROM mandates
            WHERE project_id = %s
              AND subject_id = %s
+             AND operation = 'user_acceptance'
              AND target_kind IN ('task', 'policy')
              AND revoked_at IS NULL
              AND (expires_at IS NULL OR expires_at > now())
