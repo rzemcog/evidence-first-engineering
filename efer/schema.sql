@@ -7,7 +7,8 @@ CREATE TABLE entities (
     id uuid NOT NULL,
     kind text NOT NULL CHECK (kind IN (
         'source','intent','term','requirement','evidence_ref',
-        'check_action','check_result','evidence','decision','task'
+        'check_action','check_result','evidence','decision','task',
+        'policy','acceptance_criterion','evidence_obligation'
     )),
     head_rev integer NOT NULL DEFAULT 0 CHECK (head_rev >= 0),
     PRIMARY KEY (project_id, id)
@@ -35,17 +36,90 @@ CREATE TABLE revision_links (
     FOREIGN KEY (project_id, to_id, to_rev)
         REFERENCES revisions(project_id, entity_id, rev)
 );
+CREATE TABLE subjects (
+    id uuid PRIMARY KEY,
+    kind text NOT NULL CHECK (kind IN ('human_owner', 'agent', 'service', 'verifier')),
+    display_name text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 200),
+    active boolean NOT NULL DEFAULT true,
+    revoked_at timestamptz NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE TABLE subject_credentials (
+    id uuid PRIMARY KEY,
+    subject_id uuid NOT NULL REFERENCES subjects(id),
+    token_hash text NOT NULL UNIQUE CHECK (token_hash ~ '^[0-9a-f]{64}$'),
+    channel text NOT NULL CHECK (channel IN ('owner_web_ui', 'owner_cli', 'mcp', 'api_service')),
+    expires_at timestamptz NULL,
+    revoked_at timestamptz NULL,
+    created_at timestamptz NOT NULL DEFAULT now()
+);
+CREATE INDEX subject_credentials_subject_idx
+    ON subject_credentials (subject_id);
+CREATE TABLE mandates (
+    id uuid PRIMARY KEY,
+    project_id uuid NOT NULL REFERENCES projects(id),
+    subject_id uuid NOT NULL REFERENCES subjects(id),
+    operation text NOT NULL CHECK (operation IN (
+        'technical_verification', 'semantic_check', 'user_acceptance'
+    )),
+    target_kind text NOT NULL CHECK (target_kind IN (
+        'source','intent','term','requirement','evidence_ref',
+        'check_action','check_result','evidence','decision','task',
+        'policy','acceptance_criterion','evidence_obligation'
+    )),
+    authority_basis_entity_id uuid NULL,
+    authority_basis_rev integer NULL,
+    granted_by_subject_id uuid NULL REFERENCES subjects(id),
+    expires_at timestamptz NULL,
+    revoked_at timestamptz NULL,
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT mandates_authority_basis_pair_check
+        CHECK ((authority_basis_entity_id IS NULL) = (authority_basis_rev IS NULL)),
+    CONSTRAINT mandates_authority_basis_rev_check
+        CHECK (authority_basis_rev IS NULL OR authority_basis_rev > 0),
+    CONSTRAINT mandates_authority_basis_fkey
+        FOREIGN KEY (project_id, authority_basis_entity_id, authority_basis_rev)
+        REFERENCES revisions(project_id, entity_id, rev)
+);
+CREATE INDEX mandates_lookup_idx
+    ON mandates (project_id, subject_id, operation, target_kind);
 CREATE TABLE approvals (
+    event_id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     project_id uuid NOT NULL,
     entity_id uuid NOT NULL,
     rev integer NOT NULL,
     digest text NOT NULL,
     asserted_by text NOT NULL CHECK (length(asserted_by) BETWEEN 1 AND 200),
-    PRIMARY KEY (project_id, entity_id, rev),
+    approval_kind text NOT NULL DEFAULT 'normative_approval' CHECK (approval_kind IN (
+        'normative_approval','technical_verification','semantic_check',
+        'user_acceptance','risk_acceptance','deferral','conflict_resolution','revocation'
+    )),
+    subject_id uuid NULL REFERENCES subjects(id),
+    authority_basis_entity_id uuid NULL,
+    authority_basis_rev integer NULL,
+    revokes_event_id uuid NULL REFERENCES approvals(event_id),
+    reason text NULL,
+    channel text NOT NULL DEFAULT 'legacy' CHECK (channel IN (
+        'legacy','owner_web_ui','owner_cli','mcp','api_service'
+    )),
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT approvals_authority_basis_pair_check
+        CHECK ((authority_basis_entity_id IS NULL) = (authority_basis_rev IS NULL)),
+    CONSTRAINT approvals_authority_basis_rev_check
+        CHECK (authority_basis_rev IS NULL OR authority_basis_rev > 0),
+    CONSTRAINT approvals_authority_basis_fkey
+        FOREIGN KEY (project_id, authority_basis_entity_id, authority_basis_rev)
+        REFERENCES revisions(project_id, entity_id, rev),
+    CONSTRAINT approvals_revocation_target_check
+        CHECK ((approval_kind = 'revocation') = (revokes_event_id IS NOT NULL)),
     FOREIGN KEY (project_id, entity_id, rev, digest)
         REFERENCES revisions(project_id, entity_id, rev, digest)
 );
--- The API role cannot mutate revisions, links or approvals after creation.
+CREATE INDEX approvals_entity_rev_idx
+    ON approvals (project_id, entity_id, rev);
+CREATE INDEX approvals_revokes_idx
+    ON approvals (revokes_event_id) WHERE revokes_event_id IS NOT NULL;
+-- The API role cannot mutate revisions, links, approvals or authority records after creation.
 CREATE FUNCTION require_unpublished_link() RETURNS trigger LANGUAGE plpgsql AS $$
 BEGIN
     IF NOT EXISTS (
@@ -95,12 +169,26 @@ CREATE TRIGGER head_transition BEFORE INSERT OR UPDATE OF head_rev ON entities
 FOR EACH ROW EXECUTE FUNCTION require_head_transition();
 
 CREATE FUNCTION require_current_approval() RETURNS trigger LANGUAGE plpgsql AS $$
-DECLARE head integer;
+DECLARE
+    head integer;
 BEGIN
-    SELECT head_rev INTO head FROM entities
-    WHERE project_id=NEW.project_id AND id=NEW.entity_id FOR UPDATE;
-    IF head IS NULL OR NEW.rev <> head THEN
-        RAISE EXCEPTION 'approval must refer to the current revision';
+    IF NEW.approval_kind <> 'revocation' THEN
+        SELECT head_rev INTO head FROM entities
+        WHERE project_id = NEW.project_id AND id = NEW.entity_id FOR UPDATE;
+        IF head IS NULL OR NEW.rev <> head THEN
+            RAISE EXCEPTION 'approval must refer to the current revision';
+        END IF;
+    ELSE
+        IF NEW.revokes_event_id IS NULL OR NOT EXISTS (
+            SELECT 1 FROM approvals a
+            WHERE a.event_id = NEW.revokes_event_id
+              AND a.project_id = NEW.project_id
+              AND a.entity_id = NEW.entity_id
+              AND a.rev = NEW.rev
+              AND a.approval_kind <> 'revocation'
+        ) THEN
+            RAISE EXCEPTION 'revocation must target a non-revocation approval event on the same revision';
+        END IF;
     END IF;
     RETURN NEW;
 END;
@@ -112,7 +200,7 @@ FOR EACH ROW EXECUTE FUNCTION require_current_approval();
 DO $$
 DECLARE table_name text;
 BEGIN
-    FOREACH table_name IN ARRAY ARRAY['entities','revisions','revision_links','approvals']
+    FOREACH table_name IN ARRAY ARRAY['entities','revisions','revision_links','approvals','mandates']
     LOOP
         EXECUTE format('ALTER TABLE %I ENABLE ROW LEVEL SECURITY', table_name);
         EXECUTE format('ALTER TABLE %I FORCE ROW LEVEL SECURITY', table_name);
@@ -127,5 +215,5 @@ END;
 $$;
 REVOKE CREATE ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO efer_app;
-GRANT SELECT, INSERT ON projects, entities, revisions, revision_links, approvals TO efer_app;
+GRANT SELECT, INSERT ON projects, entities, revisions, revision_links, approvals, subjects, subject_credentials, mandates TO efer_app;
 GRANT UPDATE (head_rev) ON entities TO efer_app;

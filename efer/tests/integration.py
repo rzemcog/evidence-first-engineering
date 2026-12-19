@@ -1,8 +1,14 @@
 """Run in the API container, using only newly registered synthetic projects."""
 import concurrent.futures
+import hashlib
+import http.cookiejar
 import json
+import os
+import re
+import secrets
 import sys
 import urllib.error
+import urllib.parse
 import urllib.request
 from uuid import uuid4
 
@@ -10,12 +16,60 @@ import psycopg
 from psycopg import errors
 
 BASE = "http://127.0.0.1:8000"
+ADMIN_DSN = (
+    os.environ.get("EFER_ADMIN_DSN")
+    or os.environ.get("DATABASE_ADMIN_URL")
+    or "postgresql://postgres:postgres@localhost:5432/efer"
+)
 
 
-def call(path, body=None, expected=200):
+def token_hash(raw_token: str) -> str:
+    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+
+
+def create_subject(kind: str, display_name: str, channel: str) -> tuple[str, str]:
+    subject_id = str(uuid4())
+    credential_id = str(uuid4())
+    raw_token = secrets.token_urlsafe(32)
+    with psycopg.connect(ADMIN_DSN) as conn:
+        with conn.transaction():
+            conn.execute(
+                "INSERT INTO subjects (id, kind, display_name) VALUES (%s, %s, %s)",
+                (subject_id, kind, display_name),
+            )
+            conn.execute(
+                """INSERT INTO subject_credentials (id, subject_id, token_hash, channel)
+                   VALUES (%s, %s, %s, %s)""",
+                (credential_id, subject_id, token_hash(raw_token), channel),
+            )
+    return subject_id, raw_token
+
+
+def create_mandate(
+    project_id: str,
+    subject_id: str,
+    operation: str,
+    target_kind: str,
+    granted_by_subject_id: str | None = None,
+) -> str:
+    mandate_id = str(uuid4())
+    with psycopg.connect(ADMIN_DSN) as conn:
+        with conn.transaction():
+            conn.execute(
+                """INSERT INTO mandates (
+                       id, project_id, subject_id, operation, target_kind, granted_by_subject_id
+                   ) VALUES (%s, %s, %s, %s, %s, %s)""",
+                (mandate_id, project_id, subject_id, operation, target_kind, granted_by_subject_id),
+            )
+    return mandate_id
+
+
+def call(path, body=None, expected=200, token=None):
     data = None if body is None else json.dumps(body).encode()
-    request = urllib.request.Request(BASE + path, data=data,
-                                    headers={"Content-Type": "application/json"})
+    headers = {"Content-Type": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    request = urllib.request.Request(BASE + path, data=data, headers=headers)
     try:
         with urllib.request.urlopen(request, timeout=15) as response:
             status, value = response.status, json.load(response)
@@ -29,13 +83,13 @@ def new_project(name):
     return call("/projects", {"name": name}, 201)["id"]
 
 
-def entity(pid, kind, text, links=None, expected=201, eid=None, normative_status=None):
+def entity(pid, kind, text, links=None, expected=201, eid=None, normative_status=None, token=None):
     body = {"kind": kind, "base_rev": 0, "content": {"text": text},
             "provenance": {"synthetic": True}, "normative_status": normative_status,
             "links": links or []}
     if eid:
         body["id"] = eid
-    return call(f"/projects/{pid}/entities", body, expected)
+    return call(f"/projects/{pid}/entities", body, expected, token=token)
 
 
 def link(revision, rel_type):
@@ -43,17 +97,35 @@ def link(revision, rel_type):
             "rel_type": rel_type}
 
 
-def revision(pid, eid, base, text, links=None, expected=201, normative_status=None):
+def revision(pid, eid, base, text, links=None, expected=201, normative_status=None, token=None):
     return call(f"/projects/{pid}/entities/{eid}/revisions", {
         "base_rev": base, "content": {"text": text},
         "provenance": {"synthetic": True}, "normative_status": normative_status,
-        "links": links or []}, expected)
+        "links": links or []}, expected, token=token)
 
 
-def approve(pid, record, expected=201, digest=None):
-    return call(f"/projects/{pid}/entities/{record['entity_id']}/approvals", {
-        "rev": record["rev"], "digest": digest or record["digest"],
-        "asserted_by": "synthetic tester"}, expected)
+def approve(
+    pid,
+    record,
+    expected=201,
+    digest=None,
+    token=None,
+    approval_kind="normative_approval",
+    reason=None,
+    revokes_event_id=None,
+    asserted_by="synthetic tester",
+):
+    body = {
+        "rev": record["rev"],
+        "digest": digest or record["digest"],
+        "asserted_by": asserted_by,
+        "approval_kind": approval_kind,
+    }
+    if reason is not None:
+        body["reason"] = reason
+    if revokes_event_id is not None:
+        body["revokes_event_id"] = revokes_event_id
+    return call(f"/projects/{pid}/entities/{record['entity_id']}/approvals", body, expected, token=token)
 
 
 def sql_scope(conn, pid):
@@ -70,7 +142,29 @@ def expect_db_error(pid, sql, args, expected):
     raise AssertionError(f"database unexpectedly allowed: {sql}")
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _owner_opener():
+    jar = http.cookiejar.CookieJar()
+    return urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar), _NoRedirect()), jar
+
+
+def _form_call(opener, path, data=None, method=None):
+    encoded = None if data is None else urllib.parse.urlencode(data).encode("utf-8")
+    headers = {"Content-Type": "application/x-www-form-urlencoded"} if data is not None else {}
+    req = urllib.request.Request(BASE + path, data=encoded, headers=headers, method=method)
+    try:
+        with opener.open(req, timeout=15) as resp:
+            return resp.status, resp.read().decode("utf-8"), resp.headers
+    except urllib.error.HTTPError as err:
+        return err.code, err.read().decode("utf-8"), err.headers
+
+
 def initial():
+    _, owner_cli_token = create_subject("human_owner", "Synthetic Owner CLI", "owner_cli")
     a, b = new_project("Synthetic A"), new_project("Synthetic B")
     source = entity(a, "source", "synthetic source")
     assert source["normative_status"] is None
@@ -98,8 +192,9 @@ def initial():
            [{"target_id": str(uuid4()), "target_rev": 1, "rel_type": "missing"}], 409)
     assert len(call(f"/projects/{a}/entities")) == 8
 
-    approve(a, req, 409, "0" * 64)
-    approve(a, req)
+    approve(a, req, 403)
+    approve(a, req, 409, "0" * 64, token=owner_cli_token)
+    approve(a, req, token=owner_cli_token)
     term2 = revision(a, term["entity_id"], 1, "term definition v2")
     draft = revision(a, req_id, 1, "draft", [link(term, "uses_term")],
                      normative_status="candidate")
@@ -108,6 +203,7 @@ def initial():
     assert view["latest"]["digest"] == draft["digest"]
     assert view["approved"]["normative_status"] == "candidate"
     assert view["latest"]["normative_status"] == "candidate"
+    assert len(view["approval_events"]) == 1
     assert call(f"/projects/{a}/entities/{req_id}/revisions/1") == req
     assert call(f"/projects/{a}/entities/{req_id}/revisions") == [
         {key: record[key] for key in ("rev", "digest", "normative_status")}
@@ -122,7 +218,7 @@ def initial():
     assert any(i["entity_id"] == req_id and i["is_approved"]
                and i["latest_term_rev"] == term2["rev"] for i in check["term_impacts"])
     assert call(f"/projects/{a}/check") == check
-    approve(a, req, 409)
+    approve(a, req, 409, token=owner_cli_token)
 
     def contender(text):
         path = f"/projects/{a}/entities/{req_id}/revisions"
@@ -185,6 +281,7 @@ def persistence(state):
 
 
 def conflicts():
+    _, owner_cli_token = create_subject("human_owner", "Synthetic Owner CLI", "owner_cli")
     a, b = new_project("Synthetic conflicts A"), new_project("Synthetic conflicts B")
     target = entity(a, "requirement", "synthetic target")
 
@@ -200,7 +297,7 @@ def conflicts():
             "links": links or []}, 201)
 
     missing = create("Missing resolution", normative="approved")
-    approve(a, missing)
+    approve(a, missing, token=owner_cli_token)
     unknown = create("Unknown resolution", "unknown")
     retired = create("Retired conflict", normative="retired")
     superseded = create("Superseded conflict", normative="superseded")
@@ -208,10 +305,10 @@ def conflicts():
     asserted = create("Status without approval", "resolved", "approved")
     linked = create("Link-only conflict", category=False, links=[link(target, "conflicts_with")])
     closed = create("Confirmed closure", "not_a_conflict")
-    approve(a, closed, expected=409, digest="0" * 64)
-    approve(a, closed)
+    approve(a, closed, expected=409, digest="0" * 64, token=owner_cli_token)
+    approve(a, closed, token=owner_cli_token)
     reopened = create("Previously confirmed", "resolved")
-    approve(a, reopened)
+    approve(a, reopened, token=owner_cli_token)
     next_rev = call(f"/projects/{a}/entities/{reopened['entity_id']}/revisions", {
         "base_rev": 1, "content": {"title": "Latest draft", "category": "conflict",
                                      "resolution_status": "resolved"},
@@ -224,8 +321,8 @@ def conflicts():
     assert next(r for r in report["open_conflicts"] if r["entity_id"] == next_rev["entity_id"])["title"] == "Latest draft"
     assert next(r for r in report["open_conflicts"] if r["entity_id"] == linked["entity_id"])["links"] == [link(target, "conflicts_with")]
     assert call(f"/projects/{b}/check")["open_conflicts"] == []
-    approve(a, draft)
-    approve(a, next_rev)
+    approve(a, draft, token=owner_cli_token)
+    approve(a, next_rev, token=owner_cli_token)
     del expected[draft["entity_id"]]
     del expected[next_rev["entity_id"]]
     assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
@@ -236,14 +333,14 @@ def conflicts():
     report = call(f"/projects/{a}/check")
     assert {r["entity_id"]: r["rev"] for r in report["open_conflicts"]} == expected
     assert next(r for r in report["open_conflicts"] if r["entity_id"] == linked["entity_id"])["links"] == [link(target, "conflicts_with")]
-    approve(a, stripped)
+    approve(a, stripped, token=owner_cli_token)
     assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
     closure = call(f"/projects/{a}/entities/{linked['entity_id']}/revisions", {
         "base_rev": 2, "content": {"title": "Explicit closure", "resolution_status": "resolved"},
         "provenance": {"synthetic": True}, "normative_status": "draft", "links": []}, 201)
     expected[linked["entity_id"]] = closure["rev"]
     assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
-    approve(a, closure)
+    approve(a, closure, token=owner_cli_token)
     del expected[linked["entity_id"]]
     assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
     category_and_link = create("Both markers", links=[link(target, "conflicts_with")])
@@ -254,7 +351,7 @@ def conflicts():
             "provenance": {"synthetic": True}, "normative_status": "draft", "links": []}, 201)
         expected[marked["entity_id"]] = removed["rev"]
         assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
-        approve(a, removed)
+        approve(a, removed, token=owner_cli_token)
         assert {r["entity_id"]: r["rev"] for r in call(f"/projects/{a}/check")["open_conflicts"]} == expected
     print("CONFLICTS_PASS")
 
@@ -290,6 +387,165 @@ def decision_and_task():
     print("DECISION_AND_TASK_PASS")
 
 
+def authority_and_owner_ui():
+    owner_cli_id, owner_cli_token = create_subject("human_owner", "Owner CLI", "owner_cli")
+    _, owner_web_token = create_subject("human_owner", "Owner Web", "owner_web_ui")
+    agent_id, agent_token = create_subject("agent", "MCP Agent", "mcp")
+
+    project = new_project("Synthetic Authority")
+    req = entity(project, "requirement", "req <script>alert(1)</script>", normative_status="draft")
+    criterion = entity(
+        project,
+        "acceptance_criterion",
+        "Must verify behavior",
+        [link(req, "verifies")],
+        normative_status="draft",
+    )
+    obligation = entity(
+        project,
+        "evidence_obligation",
+        "Provide integration log",
+        [link(criterion, "supports")],
+        normative_status="draft",
+    )
+    assert criterion["kind"] == "acceptance_criterion"
+    assert obligation["kind"] == "evidence_obligation"
+
+    # Fail-closed 403 for unauthenticated and MCP agent attempts on normative approval & policy writes.
+    approve(project, req, expected=403)
+    approve(project, req, expected=403, token=agent_token)
+    entity(project, "policy", "unauthorized policy", expected=403)
+    entity(project, "policy", "agent policy", expected=403, token=agent_token)
+    policy = entity(project, "policy", "owner policy v1", normative_status="draft", token=owner_cli_token)
+    revision(project, policy["entity_id"], 1, "agent policy rev", expected=403, token=agent_token)
+    policy_v2 = revision(project, policy["entity_id"], 1, "owner policy v2", token=owner_cli_token)
+    assert policy_v2["rev"] == 2
+
+    # Delegable technical_verification requires a mandate for non-owner subjects.
+    approve(project, req, expected=403, token=agent_token, approval_kind="technical_verification")
+    create_mandate(project, agent_id, "technical_verification", "requirement", granted_by_subject_id=owner_cli_id)
+    ver_event = approve(
+        project,
+        req,
+        expected=201,
+        token=agent_token,
+        approval_kind="technical_verification",
+        reason="automated check passed",
+    )
+    assert ver_event["channel"] == "mcp"
+    assert ver_event["approval_kind"] == "technical_verification"
+    # Mandate does not grant normative_approval or other target kinds.
+    approve(project, req, expected=403, token=agent_token, approval_kind="normative_approval")
+    approve(project, criterion, expected=403, token=agent_token, approval_kind="technical_verification")
+
+    # Multiple approval events coexist on the same revision.
+    norm_event = approve(
+        project,
+        req,
+        expected=201,
+        token=owner_cli_token,
+        approval_kind="normative_approval",
+        reason="owner approved",
+    )
+    view = call(f"/projects/{project}/entities/{req['entity_id']}")
+    assert view["approved"]["rev"] == 1
+    assert len(view["approval_events"]) == 2
+
+    # Revocation clears active normative approval and allows re-approval.
+    approve(
+        project,
+        req,
+        expected=403,
+        token=agent_token,
+        approval_kind="revocation",
+        revokes_event_id=norm_event["event_id"],
+    )
+    rev_event = approve(
+        project,
+        req,
+        expected=201,
+        token=owner_cli_token,
+        approval_kind="revocation",
+        reason="reopened after review",
+        revokes_event_id=norm_event["event_id"],
+    )
+    assert rev_event["revokes_event_id"] == norm_event["event_id"]
+    view = call(f"/projects/{project}/entities/{req['entity_id']}")
+    assert view["approved"] is None and view["approval"] is None
+    assert len(view["approval_events"]) == 3
+    renorm = approve(
+        project,
+        req,
+        expected=201,
+        token=owner_cli_token,
+        approval_kind="normative_approval",
+        reason="re-approved",
+    )
+    assert renorm["event_id"] != norm_event["event_id"]
+    assert call(f"/projects/{project}/entities/{req['entity_id']}")["approved"]["rev"] == 1
+
+    # Owner Web UI flow: login -> dashboard (escaped HTML) -> CSRF & reason checks -> approve.
+    opener, _ = _owner_opener()
+    status, _, headers = _form_call(opener, "/owner")
+    assert status == 303 and headers["Location"].endswith("/owner/login")
+
+    status, _, _ = _form_call(opener, "/owner/login", {"token": agent_token})
+    assert status == 403
+
+    status, _, headers = _form_call(opener, "/owner/login", {"token": owner_web_token})
+    assert status == 303 and headers["Location"] == "/owner"
+    set_cookie = headers.get("Set-Cookie", "")
+    assert "httponly" in set_cookie.lower() and "samesite=strict" in set_cookie.lower()
+
+    status, body, _ = _form_call(opener, f"/owner?project_id={project}")
+    assert status == 200
+    assert "<script>" not in body
+    csrf_match = re.search(r"name='csrf_token' value='([0-9a-f]{64})'", body)
+    assert csrf_match, "CSRF token missing from owner UI form"
+    csrf_token = csrf_match.group(1)
+
+    status, _, _ = _form_call(opener, "/owner/approve", {
+        "csrf_token": "0" * 64,
+        "project_id": project,
+        "entity_id": criterion["entity_id"],
+        "rev": str(criterion["rev"]),
+        "digest": criterion["digest"],
+        "approval_kind": "normative_approval",
+        "reason": "bad csrf",
+    })
+    assert status == 403
+
+    status, _, _ = _form_call(opener, "/owner/approve", {
+        "csrf_token": csrf_token,
+        "project_id": project,
+        "entity_id": criterion["entity_id"],
+        "rev": str(criterion["rev"]),
+        "digest": criterion["digest"],
+        "approval_kind": "normative_approval",
+        "reason": "   ",
+    })
+    assert status == 400
+
+    status, _, headers = _form_call(opener, "/owner/approve", {
+        "csrf_token": csrf_token,
+        "project_id": project,
+        "entity_id": criterion["entity_id"],
+        "rev": str(criterion["rev"]),
+        "digest": criterion["digest"],
+        "approval_kind": "normative_approval",
+        "reason": "Approved via owner web UI",
+    })
+    assert status == 303 and f"project_id={project}" in headers["Location"]
+    crit_view = call(f"/projects/{project}/entities/{criterion['entity_id']}")
+    assert crit_view["approved"]["rev"] == 1
+    assert crit_view["approval"]["channel"] == "owner_web_ui"
+    assert crit_view["approval"]["reason"] == "Approved via owner web UI"
+
+    report = call(f"/projects/{project}/check")
+    assert report["integrity"] == "pass", report
+    print("AUTHORITY_AND_OWNER_UI_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
@@ -297,5 +553,7 @@ if __name__ == "__main__":
         conflicts()
     elif sys.argv[1] == "decision_and_task":
         decision_and_task()
+    elif sys.argv[1] == "authority_and_owner_ui":
+        authority_and_owner_ui()
     else:
         persistence(json.loads(sys.argv[2]))

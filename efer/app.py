@@ -1,27 +1,69 @@
-"""Experimental EFER HTTP service. Project scope is not user authentication."""
+"""Experimental EFER HTTP service with subject authentication, PEP/PDP authorization, and owner UI."""
 
 import hashlib
+import hmac
+import html
 import json
+import os
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
+from urllib.parse import parse_qs
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request as FastAPIRequest
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from psycopg import errors
 from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
-app = FastAPI(title="EFER", version="0.1.0", description="Experimental, non-normative registry")
+app = FastAPI(title="EFER", version="0.2.0", description="Experimental, non-normative registry")
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
-    "check_action", "check_result", "evidence", "decision", "task"
+    "check_action", "check_result", "evidence", "decision", "task",
+    "policy", "acceptance_criterion", "evidence_obligation",
 ]
+ApprovalKind = Literal[
+    "normative_approval",
+    "technical_verification",
+    "semantic_check",
+    "user_acceptance",
+    "risk_acceptance",
+    "deferral",
+    "conflict_resolution",
+    "revocation",
+]
+OWNER_ONLY_OPS = frozenset({
+    "normative_approval",
+    "risk_acceptance",
+    "deferral",
+    "conflict_resolution",
+    "revocation",
+})
+DELEGABLE_OPS = frozenset({
+    "technical_verification",
+    "semantic_check",
+    "user_acceptance",
+})
+TRUSTED_OWNER_CHANNELS = frozenset({"owner_web_ui", "owner_cli"})
+NORMATIVE_APPROVAL_KINDS = ("normative_approval", "conflict_resolution")
+OWNER_SESSION_COOKIE = "efer_owner_session"
+
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Relation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
 Digest = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{64}$")]
+
+
+@dataclass(frozen=True)
+class Principal:
+    subject_id: UUID
+    kind: str
+    display_name: str
+    channel: str
+    credential_id: UUID
 
 
 class Request(BaseModel):
@@ -54,7 +96,12 @@ class EntityRequest(RevisionRequest):
 class ApprovalRequest(Request):
     rev: int = Field(gt=0)
     digest: Digest
-    asserted_by: Name
+    asserted_by: Name | None = None
+    approval_kind: ApprovalKind = "normative_approval"
+    reason: str | None = Field(default=None, max_length=2000)
+    authority_basis_entity_id: UUID | None = None
+    authority_basis_rev: int | None = Field(default=None, gt=0)
+    revokes_event_id: UUID | None = None
 
 
 @contextmanager
@@ -74,8 +121,104 @@ def canonical(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
-def sha256(text):
+def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def cookie_secure() -> bool:
+    return os.environ.get("EFER_COOKIE_SECURE") == "1"
+
+
+def csrf_token_for(session_token: str) -> str:
+    return hmac.new(
+        session_token.encode("utf-8"),
+        b"efer-owner-csrf-v1",
+        hashlib.sha256,
+    ).hexdigest()
+
+
+def extract_token(request: FastAPIRequest) -> str | None:
+    auth = request.headers.get("authorization")
+    if auth:
+        parts = auth.split(None, 1)
+        if len(parts) == 2 and parts[0].lower() == "bearer" and parts[1].strip():
+            return parts[1].strip()
+    cookie_token = request.cookies.get(OWNER_SESSION_COOKIE)
+    if cookie_token and cookie_token.strip():
+        return cookie_token.strip()
+    return None
+
+
+def resolve_principal(conn, raw_token: str | None) -> Principal | None:
+    if not raw_token:
+        return None
+    token_hash = sha256(raw_token)
+    row = conn.execute(
+        """SELECT s.id AS subject_id, s.kind, s.display_name,
+                  c.channel, c.id AS credential_id
+           FROM subject_credentials c
+           JOIN subjects s ON s.id = c.subject_id
+           WHERE c.token_hash = %s
+             AND c.revoked_at IS NULL
+             AND (c.expires_at IS NULL OR c.expires_at > now())
+             AND s.active = true
+             AND s.revoked_at IS NULL""",
+        (token_hash,),
+    ).fetchone()
+    if not row:
+        return None
+    return Principal(
+        subject_id=row["subject_id"],
+        kind=row["kind"],
+        display_name=row["display_name"],
+        channel=row["channel"],
+        credential_id=row["credential_id"],
+    )
+
+
+def evaluate_policy(
+    conn,
+    project_id: UUID,
+    principal: Principal | None,
+    operation: str,
+    target_kind: str,
+) -> None:
+    if operation in OWNER_ONLY_OPS or (operation == "write_entity" and target_kind == "policy"):
+        if (
+            principal is None
+            or principal.kind != "human_owner"
+            or principal.channel not in TRUSTED_OWNER_CHANNELS
+        ):
+            raise HTTPException(
+                403,
+                "Operation requires an authenticated human_owner on a trusted owner channel",
+            )
+        return
+    if operation in DELEGABLE_OPS:
+        if principal is None:
+            raise HTTPException(403, "Authentication required for attestation operation")
+        if principal.kind == "human_owner" and principal.channel in TRUSTED_OWNER_CHANNELS:
+            return
+        mandate = conn.execute(
+            """SELECT 1 FROM mandates
+               WHERE project_id = %s
+                 AND subject_id = %s
+                 AND operation = %s
+                 AND target_kind = %s
+                 AND revoked_at IS NULL
+                 AND (expires_at IS NULL OR expires_at > now())
+               LIMIT 1""",
+            (project_id, principal.subject_id, operation, target_kind),
+        ).fetchone()
+        if not mandate:
+            raise HTTPException(
+                403,
+                "Subject lacks an active mandate for this operation and target kind",
+            )
+        return
+    if operation == "write_entity":
+        return
+    raise HTTPException(403, "Operation denied by policy")
 
 
 def read_entity(conn, project_id, entity_id, lock=False):
@@ -158,6 +301,118 @@ def append_revision(conn, entity, request):
     return {**payload, "digest": digest}
 
 
+def extract_title(content: dict | None, fallback: str) -> str:
+    if isinstance(content, dict):
+        for field in ("title", "name", "term", "text", "statement", "description"):
+            val = content.get(field)
+            if isinstance(val, str) and val.strip():
+                return val.strip()
+    return fallback
+
+
+def record_approval(
+    conn,
+    project_id: UUID,
+    entity_id: UUID,
+    principal: Principal,
+    *,
+    rev: int,
+    digest: str,
+    approval_kind: str,
+    asserted_by: str | None = None,
+    reason: str | None = None,
+    authority_basis_entity_id: UUID | None = None,
+    authority_basis_rev: int | None = None,
+    revokes_event_id: UUID | None = None,
+):
+    entity = read_entity(conn, project_id, entity_id, lock=True)
+    evaluate_policy(conn, project_id, principal, approval_kind, entity["kind"])
+
+    if (authority_basis_entity_id is None) != (authority_basis_rev is None):
+        raise HTTPException(
+            422,
+            "authority_basis_entity_id and authority_basis_rev must be provided together",
+        )
+    if (approval_kind == "revocation") != (revokes_event_id is not None):
+        raise HTTPException(
+            422,
+            "revokes_event_id is required if and only if approval_kind is 'revocation'",
+        )
+    if authority_basis_entity_id is not None:
+        if not conn.execute(
+            "SELECT 1 FROM revisions WHERE project_id=%s AND entity_id=%s AND rev=%s",
+            (project_id, authority_basis_entity_id, authority_basis_rev),
+        ).fetchone():
+            raise HTTPException(409, "Authority basis revision not found in project")
+
+    revision = read_revision(conn, project_id, entity_id, rev)
+    if revision["digest"] != digest or sha256(revision["payload"]) != digest:
+        raise HTTPException(409, "Revision digest mismatch")
+
+    if approval_kind == "revocation":
+        target = conn.execute(
+            """SELECT event_id, project_id, entity_id, rev, digest, approval_kind
+               FROM approvals
+               WHERE event_id = %s AND project_id = %s AND entity_id = %s AND rev = %s""",
+            (revokes_event_id, project_id, entity_id, rev),
+        ).fetchone()
+        if not target or target["approval_kind"] == "revocation":
+            raise HTTPException(404, "Target approval event not found on this revision")
+        if target["digest"] != digest:
+            raise HTTPException(409, "Target approval digest mismatch")
+        already_revoked = conn.execute(
+            "SELECT 1 FROM approvals WHERE revokes_event_id = %s LIMIT 1",
+            (revokes_event_id,),
+        ).fetchone()
+        if already_revoked:
+            raise HTTPException(409, "Approval event already revoked")
+    else:
+        if rev != entity["head_rev"]:
+            raise HTTPException(409, {"code": "stale_approval", "current_rev": entity["head_rev"]})
+        duplicate = conn.execute(
+            """SELECT 1 FROM approvals a
+               WHERE a.project_id = %s
+                 AND a.entity_id = %s
+                 AND a.rev = %s
+                 AND a.approval_kind = %s
+                 AND NOT EXISTS (
+                     SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                 )
+               LIMIT 1""",
+            (project_id, entity_id, rev, approval_kind),
+        ).fetchone()
+        if duplicate:
+            raise HTTPException(409, "Revision already has an active approval of this kind")
+
+    clean_reason = reason.strip() if isinstance(reason, str) and reason.strip() else None
+    actor_name = asserted_by or principal.display_name
+    return conn.execute(
+        """INSERT INTO approvals (
+               project_id, entity_id, rev, digest, asserted_by,
+               approval_kind, subject_id, authority_basis_entity_id,
+               authority_basis_rev, revokes_event_id, reason, channel
+           )
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)
+           RETURNING event_id, rev, digest, asserted_by, approval_kind,
+                     subject_id, authority_basis_entity_id, authority_basis_rev,
+                     revokes_event_id, reason, channel, created_at""",
+        (
+            project_id,
+            entity_id,
+            rev,
+            digest,
+            actor_name,
+            approval_kind,
+            principal.subject_id,
+            authority_basis_entity_id,
+            authority_basis_rev,
+            revokes_event_id,
+            clean_reason,
+            principal.channel,
+        ),
+    ).fetchone()
+
+
 @app.get("/health")
 def health():
     with transaction(readonly=True) as conn:
@@ -180,11 +435,14 @@ def list_projects():
 
 
 @app.post("/projects/{project_id}/entities", status_code=201)
-def create_entity(project_id: UUID, request: EntityRequest):
+def create_entity(project_id: UUID, request: EntityRequest, http_request: FastAPIRequest):
     if request.base_rev != 0:
         raise HTTPException(409, "New entity requires base_rev=0")
+    token = extract_token(http_request)
     try:
         with transaction(project_id) as conn:
+            principal = resolve_principal(conn, token)
+            evaluate_policy(conn, project_id, principal, "write_entity", request.kind)
             entity = conn.execute(
                 "INSERT INTO entities (project_id,id,kind) VALUES (%s,%s,%s) RETURNING *",
                 (project_id, request.id, request.kind),
@@ -195,9 +453,17 @@ def create_entity(project_id: UUID, request: EntityRequest):
 
 
 @app.post("/projects/{project_id}/entities/{entity_id}/revisions", status_code=201)
-def create_revision(project_id: UUID, entity_id: UUID, request: RevisionRequest):
+def create_revision(
+    project_id: UUID,
+    entity_id: UUID,
+    request: RevisionRequest,
+    http_request: FastAPIRequest,
+):
+    token = extract_token(http_request)
     with transaction(project_id) as conn:
+        principal = resolve_principal(conn, token)
         entity = read_entity(conn, project_id, entity_id, lock=True)
+        evaluate_policy(conn, project_id, principal, "write_entity", entity["kind"])
         return append_revision(conn, entity, request)
 
 
@@ -206,11 +472,17 @@ def list_entities(project_id: UUID):
     with transaction(project_id, readonly=True) as conn:
         return conn.execute(
             """SELECT e.id,e.kind,e.head_rev,
-                (SELECT max(a.rev) FROM approvals a WHERE a.project_id=e.project_id
-                AND a.entity_id=e.id) AS approved_rev,
+                (SELECT max(a.rev) FROM approvals a
+                 WHERE a.project_id = e.project_id
+                   AND a.entity_id = e.id
+                   AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                   AND NOT EXISTS (
+                       SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                   )) AS approved_rev,
                 (SELECT r.payload::jsonb->>'normative_status' FROM revisions r
                  WHERE (r.project_id,r.entity_id,r.rev)=(e.project_id,e.id,e.head_rev)) AS normative_status
-            FROM entities e WHERE e.project_id=%s ORDER BY e.id""", (project_id,)
+            FROM entities e WHERE e.project_id=%s ORDER BY e.id""",
+            (project_id,),
         ).fetchall()
 
 
@@ -219,9 +491,32 @@ def get_entity(project_id: UUID, entity_id: UUID):
     with transaction(project_id, readonly=True) as conn:
         entity = read_entity(conn, project_id, entity_id)
         approval = conn.execute(
-            """SELECT rev,digest,asserted_by FROM approvals WHERE project_id=%s
-            AND entity_id=%s ORDER BY rev DESC LIMIT 1""", (project_id, entity_id),
+            """SELECT a.event_id, a.rev, a.digest, a.asserted_by, a.approval_kind,
+                      a.subject_id, a.authority_basis_entity_id, a.authority_basis_rev,
+                      a.revokes_event_id, a.reason, a.channel, a.created_at
+               FROM approvals a
+               WHERE a.project_id = %s
+                 AND a.entity_id = %s
+                 AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                 AND NOT EXISTS (
+                     SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                 )
+               ORDER BY a.rev DESC, a.created_at DESC, a.event_id DESC
+               LIMIT 1""",
+            (project_id, entity_id),
         ).fetchone()
+        events = conn.execute(
+            """SELECT a.event_id, a.rev, a.digest, a.asserted_by, a.approval_kind,
+                      a.subject_id, a.authority_basis_entity_id, a.authority_basis_rev,
+                      a.revokes_event_id, a.reason, a.channel, a.created_at,
+                      EXISTS (
+                          SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                      ) AS revoked
+               FROM approvals a
+               WHERE a.project_id = %s AND a.entity_id = %s
+               ORDER BY a.created_at ASC, a.rev ASC, a.event_id ASC""",
+            (project_id, entity_id),
+        ).fetchall()
         approved = None
         if approval:
             approved = revision_view(read_revision(conn, project_id, entity_id, approval["rev"]))
@@ -229,6 +524,7 @@ def get_entity(project_id: UUID, entity_id: UUID):
             "latest": revision_view(read_revision(conn, project_id, entity_id, entity["head_rev"])),
             "approved": approved,
             "approval": approval,
+            "approval_events": events,
         }
 
 
@@ -250,22 +546,31 @@ def get_revision(project_id: UUID, entity_id: UUID, rev: int):
 
 
 @app.post("/projects/{project_id}/entities/{entity_id}/approvals", status_code=201)
-def approve(project_id: UUID, entity_id: UUID, request: ApprovalRequest):
+def approve(
+    project_id: UUID,
+    entity_id: UUID,
+    request: ApprovalRequest,
+    http_request: FastAPIRequest,
+):
+    token = extract_token(http_request)
     with transaction(project_id) as conn:
-        entity = read_entity(conn, project_id, entity_id, lock=True)
-        if request.rev != entity["head_rev"]:
-            raise HTTPException(409, {"code": "stale_approval", "current_rev": entity["head_rev"]})
-        revision = read_revision(conn, project_id, entity_id, request.rev)
-        if revision["digest"] != request.digest or sha256(revision["payload"]) != request.digest:
-            raise HTTPException(409, "Revision digest mismatch")
-        try:
-            return conn.execute(
-                """INSERT INTO approvals (project_id,entity_id,rev,digest,asserted_by)
-                VALUES (%s,%s,%s,%s,%s) RETURNING rev,digest,asserted_by""",
-                (project_id, entity_id, request.rev, request.digest, request.asserted_by),
-            ).fetchone()
-        except errors.UniqueViolation as exc:
-            raise HTTPException(409, "Revision already approved") from exc
+        principal = resolve_principal(conn, token)
+        if principal is None:
+            raise HTTPException(403, "Authentication required")
+        return record_approval(
+            conn,
+            project_id,
+            entity_id,
+            principal,
+            rev=request.rev,
+            digest=request.digest,
+            approval_kind=request.approval_kind,
+            asserted_by=request.asserted_by,
+            reason=request.reason,
+            authority_basis_entity_id=request.authority_basis_entity_id,
+            authority_basis_rev=request.authority_basis_rev,
+            revokes_event_id=request.revokes_event_id,
+        )
 
 
 @app.get("/projects/{project_id}/check")
@@ -275,7 +580,8 @@ def check(project_id: UUID):
         revisions = conn.execute(
             """SELECT r.entity_id,r.rev,r.payload,r.digest,e.kind
             FROM revisions r JOIN entities e ON (e.project_id,e.id)=(r.project_id,r.entity_id)
-            WHERE r.project_id=%s ORDER BY r.entity_id,r.rev""", (project_id,),
+            WHERE r.project_id=%s ORDER BY r.entity_id,r.rev""",
+            (project_id,),
         ).fetchall()
         links = conn.execute(
             """SELECT l.from_id,l.from_rev,l.to_id,l.to_rev,l.rel_type,
@@ -287,16 +593,27 @@ def check(project_id: UUID):
             (project_id,),
         ).fetchall()
         entity_rows = conn.execute(
-            """SELECT e.id,e.head_rev,(SELECT max(a.rev) FROM approvals a
-            WHERE (a.project_id,a.entity_id)=(e.project_id,e.id)) AS approved_rev
-            FROM entities e WHERE e.project_id=%s""", (project_id,),
+            """SELECT e.id,e.head_rev,
+                (SELECT max(a.rev) FROM approvals a
+                 WHERE (a.project_id,a.entity_id)=(e.project_id,e.id)
+                   AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                   AND NOT EXISTS (
+                       SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                   )) AS approved_rev
+            FROM entities e WHERE e.project_id=%s""",
+            (project_id,),
         ).fetchall()
         approval_rows = conn.execute(
-            """SELECT a.entity_id,a.rev,a.digest AS approval_digest,
-                r.digest AS revision_digest,r.payload AS revision_payload
+            """SELECT a.event_id, a.entity_id, a.rev, a.approval_kind,
+                a.digest AS approval_digest,
+                r.digest AS revision_digest, r.payload AS revision_payload,
+                EXISTS (
+                    SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                ) AS revoked
             FROM approvals a LEFT JOIN revisions r
             ON (r.project_id,r.entity_id,r.rev)=(a.project_id,a.entity_id,a.rev)
-            WHERE a.project_id=%s ORDER BY a.entity_id,a.rev""", (project_id,),
+            WHERE a.project_id=%s ORDER BY a.entity_id,a.rev,a.created_at,a.event_id""",
+            (project_id,),
         ).fetchall()
         entity_heads = {row["id"]: row for row in entity_rows}
         link_map = {}
@@ -312,7 +629,8 @@ def check(project_id: UUID):
                   or sha256(approval["revision_payload"]) != approval["approval_digest"]):
                 findings.append({"code": "approval_digest_mismatch",
                                  "entity_id": approval["entity_id"], "rev": approval["rev"]})
-            else:
+            elif (not approval["revoked"]
+                  and approval["approval_kind"] in NORMATIVE_APPROVAL_KINDS):
                 valid_approvals.add((approval["entity_id"], approval["rev"]))
         for link in links:
             key = (link["from_id"], link["from_rev"])
@@ -378,9 +696,7 @@ def check(project_id: UUID):
                     and not codes and key not in invalid_keys):
                 conflicts.pop(key[0], None)
                 continue
-            title = next((content[field].strip() for field in
-                          ("title", "name", "term", "text", "statement", "description")
-                          if isinstance(content.get(field), str) and content[field].strip()), str(key[0]))
+            title = extract_title(content, str(key[0]))
             related_links = {(link["target_id"], link["target_rev"]): link
                              for link in (previous["links"] if previous else [])}
             for link in link_map.get(key, []):
@@ -392,6 +708,235 @@ def check(project_id: UUID):
         return {"integrity": "pass" if not findings else "fail", "findings": findings,
                 "term_impacts": impacts, "revisions_checked": len(revisions),
                 "open_conflicts": list(conflicts.values())}
+
+
+# --- Minimal secured owner web UI (stdlib only) ---
+
+def _owner_html_headers() -> dict[str, str]:
+    return {
+        "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'",
+        "X-Content-Type-Options": "nosniff",
+        "Cache-Control": "no-store",
+    }
+
+
+def _owner_page(title: str, body: str, status_code: int = 200) -> HTMLResponse:
+    esc_title = html.escape(title, quote=True)
+    doc = (
+        "<!DOCTYPE html><html lang='en'><head><meta charset='utf-8'>"
+        f"<title>{esc_title}</title>"
+        "<style>"
+        "body{font-family:system-ui,sans-serif;max-width:960px;margin:2rem auto;padding:0 1rem;line-height:1.4;}"
+        "table{border-collapse:collapse;width:100%;margin-top:1rem;}"
+        "th,td{border:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top;}"
+        ".error{color:#a00;font-weight:600;}"
+        "code{font-size:.9em;word-break:break-all;}"
+        "</style></head><body>"
+        f"{body}</body></html>"
+    )
+    return HTMLResponse(content=doc, status_code=status_code, headers=_owner_html_headers())
+
+
+def _render_login(error_msg: str | None = None, status_code: int = 200) -> HTMLResponse:
+    err_html = f"<p class='error'>{html.escape(error_msg, quote=True)}</p>" if error_msg else ""
+    body = (
+        "<h1>EFER Owner Login</h1>"
+        f"{err_html}"
+        "<form method='post' action='/owner/login'>"
+        "<label for='token'>Owner Web UI token:</label><br>"
+        "<input id='token' name='token' type='password' required autocomplete='off' style='width:24rem;'> "
+        "<button type='submit'>Sign in</button>"
+        "</form>"
+    )
+    return _owner_page("EFER Owner Login", body, status_code=status_code)
+
+
+async def _parse_form(request: FastAPIRequest) -> dict[str, str]:
+    raw = await request.body()
+    parsed = parse_qs(raw.decode("utf-8", errors="replace"), keep_blank_values=True)
+    return {key: values[0] for key, values in parsed.items() if values}
+
+
+def _resolve_owner_web_session(conn, request: FastAPIRequest) -> tuple[str, Principal] | None:
+    session_token = request.cookies.get(OWNER_SESSION_COOKIE)
+    if not session_token:
+        return None
+    principal = resolve_principal(conn, session_token)
+    if principal is None or principal.kind != "human_owner" or principal.channel != "owner_web_ui":
+        return None
+    return session_token, principal
+
+
+@app.get("/owner/login", response_class=HTMLResponse)
+def owner_login_form():
+    return _render_login()
+
+
+@app.post("/owner/login")
+async def owner_login_submit(request: FastAPIRequest):
+    form = await _parse_form(request)
+    token = form.get("token", "").strip()
+    with transaction(readonly=True) as conn:
+        principal = resolve_principal(conn, token)
+    if principal is None or principal.kind != "human_owner" or principal.channel != "owner_web_ui":
+        return _render_login("Invalid or unauthorized owner_web_ui token.", status_code=403)
+    response = RedirectResponse(url="/owner", status_code=303, headers=_owner_html_headers())
+    response.set_cookie(
+        key=OWNER_SESSION_COOKIE,
+        value=token,
+        httponly=True,
+        samesite="strict",
+        secure=cookie_secure(),
+        path="/",
+    )
+    return response
+
+
+@app.post("/owner/logout")
+def owner_logout():
+    response = RedirectResponse(url="/owner/login", status_code=303, headers=_owner_html_headers())
+    response.delete_cookie(key=OWNER_SESSION_COOKIE, path="/")
+    return response
+
+
+@app.get("/owner", response_class=HTMLResponse)
+def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None):
+    with transaction(readonly=True) as conn:
+        session = _resolve_owner_web_session(conn, request)
+        if session is None:
+            return RedirectResponse(url="/owner/login", status_code=303, headers=_owner_html_headers())
+        session_token, principal = session
+        projects = conn.execute("SELECT id, name FROM projects ORDER BY id").fetchall()
+        csrf = csrf_token_for(session_token)
+
+        parts = [
+            f"<h1>EFER Owner Console</h1>",
+            f"<p>Signed in as <strong>{html.escape(principal.display_name, quote=True)}</strong> "
+            f"(channel: <code>{html.escape(principal.channel, quote=True)}</code>)</p>",
+            "<form method='post' action='/owner/logout'><button type='submit'>Sign out</button></form>",
+            "<h2>Projects</h2><ul>",
+        ]
+        for proj in projects:
+            pid = str(proj["id"])
+            pname = html.escape(proj["name"], quote=True)
+            parts.append(f"<li><a href='/owner?project_id={html.escape(pid, quote=True)}'>{pname}</a> (<code>{html.escape(pid, quote=True)}</code>)</li>")
+        parts.append("</ul>")
+
+        if project_id is not None:
+            conn.execute("SELECT set_config('efer.project_id', %s, true)", (str(project_id),))
+            proj_row = conn.execute("SELECT id, name FROM projects WHERE id = %s", (project_id,)).fetchone()
+            if not proj_row:
+                parts.append("<p class='error'>Project not found.</p>")
+            else:
+                parts.append(f"<h2>Draft revisions in {html.escape(proj_row['name'], quote=True)}</h2>")
+                rows = conn.execute(
+                    """SELECT e.id, e.kind, e.head_rev, r.digest, r.payload
+                       FROM entities e
+                       JOIN revisions r
+                         ON (r.project_id, r.entity_id, r.rev) = (e.project_id, e.id, e.head_rev)
+                       WHERE e.project_id = %s
+                         AND NOT EXISTS (
+                             SELECT 1 FROM approvals a
+                             WHERE a.project_id = e.project_id
+                               AND a.entity_id = e.id
+                               AND a.rev = e.head_rev
+                               AND a.approval_kind IN ('normative_approval','conflict_resolution')
+                               AND NOT EXISTS (
+                                   SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
+                               )
+                         )
+                       ORDER BY e.kind, e.id""",
+                    (project_id,),
+                ).fetchall()
+                if not rows:
+                    parts.append("<p>No unapproved head revisions.</p>")
+                else:
+                    parts.append(
+                        "<table><thead><tr>"
+                        "<th>Entity</th><th>Kind</th><th>Rev</th><th>Summary</th><th>Digest</th><th>Approve</th>"
+                        "</tr></thead><tbody>"
+                    )
+                    approval_options = (
+                        "normative_approval",
+                        "conflict_resolution",
+                        "risk_acceptance",
+                        "deferral",
+                        "technical_verification",
+                        "semantic_check",
+                        "user_acceptance",
+                    )
+                    options_html = "".join(
+                        f"<option value='{html.escape(opt, quote=True)}'>{html.escape(opt, quote=True)}</option>"
+                        for opt in approval_options
+                    )
+                    for row in rows:
+                        payload = json.loads(row["payload"])
+                        summary = extract_title(payload.get("content"), str(row["id"]))
+                        eid_esc = html.escape(str(row["id"]), quote=True)
+                        kind_esc = html.escape(row["kind"], quote=True)
+                        rev_esc = html.escape(str(row["head_rev"]), quote=True)
+                        sum_esc = html.escape(summary, quote=True)
+                        dig_esc = html.escape(row["digest"], quote=True)
+                        pid_esc = html.escape(str(project_id), quote=True)
+                        csrf_esc = html.escape(csrf, quote=True)
+                        parts.append(
+                            f"<tr><td><code>{eid_esc}</code></td>"
+                            f"<td>{kind_esc}</td>"
+                            f"<td>{rev_esc}</td>"
+                            f"<td>{sum_esc}</td>"
+                            f"<td><code>{dig_esc}</code></td>"
+                            f"<td><form method='post' action='/owner/approve'>"
+                            f"<input type='hidden' name='csrf_token' value='{csrf_esc}'>"
+                            f"<input type='hidden' name='project_id' value='{pid_esc}'>"
+                            f"<input type='hidden' name='entity_id' value='{eid_esc}'>"
+                            f"<input type='hidden' name='rev' value='{rev_esc}'>"
+                            f"<input type='hidden' name='digest' value='{dig_esc}'>"
+                            f"<select name='approval_kind'>{options_html}</select><br>"
+                            f"<input type='text' name='reason' required placeholder='Reason (required)' style='width:14rem;margin-top:.25rem;'><br>"
+                            f"<button type='submit' style='margin-top:.25rem;'>Confirm</button>"
+                            f"</form></td></tr>"
+                        )
+                    parts.append("</tbody></table>")
+        return _owner_page("EFER Owner Console", "".join(parts))
+
+
+@app.post("/owner/approve")
+async def owner_approve(request: FastAPIRequest):
+    form = await _parse_form(request)
+    reason = form.get("reason", "").strip()
+    if not reason:
+        raise HTTPException(400, "Reason is required")
+    try:
+        project_id = UUID(form.get("project_id", ""))
+        entity_id = UUID(form.get("entity_id", ""))
+        rev = int(form.get("rev", ""))
+    except (ValueError, TypeError) as exc:
+        raise HTTPException(400, "Invalid form parameters") from exc
+    digest = form.get("digest", "").strip()
+    approval_kind = form.get("approval_kind", "normative_approval").strip()
+    supplied_csrf = form.get("csrf_token", "")
+
+    with transaction(project_id) as conn:
+        session = _resolve_owner_web_session(conn, request)
+        if session is None:
+            raise HTTPException(403, "Owner web UI session required")
+        session_token, principal = session
+        expected_csrf = csrf_token_for(session_token)
+        if not hmac.compare_digest(supplied_csrf, expected_csrf):
+            raise HTTPException(403, "Invalid CSRF token")
+        if approval_kind not in OWNER_ONLY_OPS | DELEGABLE_OPS or approval_kind == "revocation":
+            raise HTTPException(422, "Unsupported approval_kind for owner web form")
+        record_approval(
+            conn,
+            project_id,
+            entity_id,
+            principal,
+            rev=rev,
+            digest=digest,
+            approval_kind=approval_kind,
+            reason=reason,
+        )
+    return RedirectResponse(url=f"/owner?project_id={project_id}", status_code=303, headers=_owner_html_headers())
 
 
 ui_dist = Path(__file__).parent / "ui-dist"

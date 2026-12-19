@@ -97,13 +97,39 @@ async def run(api_url: str):
             assert task["kind"] == "task" and task["normative_status"] == "draft"
             assert (await call("efer_get_entity", project_id=project, entity_id=decision["entity_id"]))["latest"] == decision
             assert (await call("efer_get_entity", project_id=project, entity_id=task["entity_id"]))["latest"] == task
+            criterion = await call(
+                "efer_create_entity",
+                project_id=project,
+                kind="acceptance_criterion",
+                content={"title": "Draft acceptance criterion"},
+                provenance=provenance,
+                links=[{"target_id": entity, "target_rev": 2, "rel_type": "verifies"}],
+            )
+            assert criterion["kind"] == "acceptance_criterion" and criterion["normative_status"] == "draft"
+            obligation = await call(
+                "efer_create_entity",
+                project_id=project,
+                kind="evidence_obligation",
+                content={"title": "Draft evidence obligation"},
+                provenance=provenance,
+                links=[{"target_id": criterion["entity_id"], "target_rev": 1, "rel_type": "supports"}],
+            )
+            assert obligation["kind"] == "evidence_obligation" and obligation["normative_status"] == "draft"
+            await reject(
+                "efer_create_entity",
+                "403",
+                project_id=project,
+                kind="policy",
+                content={"title": "Unauthorized policy"},
+                provenance=provenance,
+            )
             await reject("efer_get_entity", "404", project_id=other, entity_id=entity)
             await reject("efer_create_entity", "409", project_id=other, kind="requirement",
                          content={"title": "Cross-project link"}, provenance=provenance, links=[link])
             assert await call("efer_list_entities", project_id=other) == []
             check = await call("efer_check_project", project_id=project)
             assert check["findings"] == [] and check["open_conflicts"] == []
-            assert check["revisions_checked"] == 5
+            assert check["revisions_checked"] == 7
             print(json.dumps({"result": "MCP_INTEGRATION_PASS", "tools": sorted(EXPECTED)}))
 
 

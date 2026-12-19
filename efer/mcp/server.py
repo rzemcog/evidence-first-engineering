@@ -13,9 +13,11 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
 mcp = FastMCP("EFER")
 API_URL = os.environ.get("EFER_API_URL", "http://127.0.0.1:8000")
+MCP_TOKEN = os.environ.get("EFER_MCP_TOKEN")
 Kind = Literal[
     "source", "intent", "term", "requirement", "evidence_ref",
     "check_action", "check_result", "evidence", "decision", "task",
+    "policy", "acceptance_criterion", "evidence_obligation",
 ]
 DraftStatus = Literal["draft", "informational"]
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
@@ -31,9 +33,12 @@ class Link(BaseModel):
 
 
 def request(method: str, path: str, payload: dict[str, Any] | None = None) -> Any:
+    headers = {}
+    if MCP_TOKEN and MCP_TOKEN.strip():
+        headers["Authorization"] = f"Bearer {MCP_TOKEN.strip()}"
     try:
         with httpx.Client(base_url=API_URL, timeout=15, trust_env=False) as client:
-            response = client.request(method, path, json=payload)
+            response = client.request(method, path, json=payload, headers=headers or None)
     except httpx.RequestError as exc:
         raise ToolError(f"EFER transport error: {exc}") from exc
     if not response.is_success:
