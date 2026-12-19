@@ -53,7 +53,7 @@
 
 ### Rattle и AnTT (2026-12-19)
 
-**Частично сохранён:** [снимок](repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.source.md), README, threat model, AnTT README, LICENSE, NOTICE и оба основных SKILL.md. SHA-256 отсутствует, Git blob SHA сохранены; байтовая идентичность не установлена. Пост не сохранён: прямой URL и право перепубликации неизвестны. [Исследование](../docs/research/2026-12-19-rattle.md).
+**Частично сохранён:** [снимок](repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.source.md), README, threat model, AnTT README, LICENSE, NOTICE и оба основных SKILL.md, три reference-файла. SHA-256 отсутствует, Git blob SHA сохранены; байтовая идентичность не установлена. Пост не сохранён: прямой URL и право перепубликации неизвестны. [Исследование](../docs/research/2026-12-19-rattle.md).
 
 ## Пользовательские и пилотные наблюдения
 

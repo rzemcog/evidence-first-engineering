@@ -50,6 +50,24 @@
         "git_blob_sha": "47770c9d8014dcb04ce4054ae6b66cc747a8a77b",
         "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md",
         "sha256": null
+      },
+      {
+        "path": "skills/rattle/references/errors.md",
+        "git_blob_sha": "be83c80ecf20dcf01e2bfc2b16ae97990e0305f9",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/errors.md",
+        "sha256": null
+      },
+      {
+        "path": "skills/rattle/references/large.md",
+        "git_blob_sha": "01c528fbf58129d21b16f97c1a7ab58c3b345b3d",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "sha256": null
+      },
+      {
+        "path": "skills/rattle/references/lemmas.md",
+        "git_blob_sha": "39a82192eb8f566713a8ed4d7e74053afb909231",
+        "url": "https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/lemmas.md",
+        "sha256": null
       }
     ]
   },
@@ -905,6 +923,907 @@
       "questions": [
         "Q-05"
       ]
+    },
+    {
+      "id": "FV-37",
+      "statement": "Проверка значимости контракта",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "До проверки искать допустимый, но неприемлемый результат; уточнение утверждённого контракта требует согласования.",
+        "decision_status": "not_decided",
+        "conditions": "До проверки искать допустимый, но неприемлемый результат; уточнение утверждённого контракта требует согласования.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 5,
+        "line_end": 5
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-12"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-38",
+      "statement": "Простой эталон и оптимизированная реализация",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "При оптимизации под фиксированным контрактом использовать простой независимый эталон и сравнение результатов; общий дефект спецификации остаётся возможным.",
+        "decision_status": "not_decided",
+        "conditions": "При оптимизации под фиксированным контрактом использовать простой независимый эталон и сравнение результатов; общий дефект спецификации остаётся возможным.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 7,
+        "line_end": 7
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-23"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-39",
+      "statement": "Недоверенная эвристика с проверяемым выходом",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Когда валидность результата проверяется дешевле поиска, отделять поиск от проверки; при отказе использовать корректный fallback.",
+        "decision_status": "not_decided",
+        "conditions": "Когда валидность результата проверяется дешевле поиска, отделять поиск от проверки; при отказе использовать корректный fallback.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 8,
+        "line_end": 8
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-01"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-40",
+      "statement": "Переиспользуемые леммы вне конкретной цели",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Выделять независимые леммы с явными предпосылками для повторного применения.",
+        "decision_status": "not_decided",
+        "conditions": "Выделять независимые леммы с явными предпосылками для повторного применения.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 9,
+        "line_end": 9
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-33"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-41",
+      "statement": "Стабилизация дизайна перед дорогим доказательством",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "При дорогом доказательстве изменчивого дизайна сравнить стоимость ранней проверки и повторной работы; не вводить обязательную линейную фазу.",
+        "decision_status": "not_decided",
+        "conditions": "При дорогом доказательстве изменчивого дизайна сравнить стоимость ранней проверки и повторной работы; не вводить обязательную линейную фазу.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 6,
+        "line_end": 6
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-21"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-42",
+      "statement": "Измерение оптимизаций и holdout",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "При оценке оптимизации измерять на входах вне настройки; отделять скорость от доказанности.",
+        "decision_status": "not_decided",
+        "conditions": "При оценке оптимизации измерять на входах вне настройки; отделять скорость от доказанности.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 16,
+        "line_end": 16
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-28"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-43",
+      "statement": "Различие логических моделей и типов",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Проверять достижимость предусловий и смысл операторов; PASS при невозможном предусловии не подтверждает полезное поведение.",
+        "decision_status": "not_decided",
+        "conditions": "Проверять достижимость предусловий и смысл операторов; PASS при невозможном предусловии не подтверждает полезное поведение.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/errors.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 22,
+        "line_end": 22
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-11"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-44",
+      "statement": "Каталог лемм по типам и областям",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Индексировать леммы по типам, предпосылкам и области; проверять применимость перед импортом.",
+        "decision_status": "not_decided",
+        "conditions": "Индексировать леммы по типам, предпосылкам и области; проверять применимость перед импортом.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/lemmas.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 133,
+        "line_end": 133
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-33"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
+    },
+    {
+      "id": "FV-45",
+      "statement": "Проверка фактического оптимизированного артефакта",
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "При заявлении об оптимизации проверять фактический код и диагностику; непроверенная сборка может исполнять эталон вместо asm.",
+        "decision_status": "not_decided",
+        "conditions": "При заявлении об оптимизации проверять фактический код и диагностику; непроверенная сборка может исполнять эталон вместо asm.",
+        "revisit_when": "После контрпримера или пилота."
+      },
+      "source": {
+        "path": "../../sources/repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md",
+        "upstream_revision": "3237c1496bb7566637d2bacf51c67d8c984d4e56",
+        "line_start": 13,
+        "line_end": 13
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-18"
+        }
+      ],
+      "questions": [
+        "Q-01",
+        "Q-05"
+      ]
     }
-  ]
+  ],
+  "crosswalk": {
+    "status": "research_not_normative",
+    "basis_revision": "a234b9dc15a14bc01c0aca4879c14fa3186b3154",
+    "scope": "Все FV; тематическая связь с D, AN и SG, не доказанная эквивалентность.",
+    "entries": [
+      {
+        "id": "FV-01",
+        "decisions": [
+          "D-003",
+          "D-004"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-06",
+          "SG-02",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение независимости: недоверенный поиск и проверяемый результат."
+      },
+      {
+        "id": "FV-10",
+        "decisions": [
+          "D-003",
+          "D-004"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-06",
+          "SG-02",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение независимости: недоверенный поиск и проверяемый результат."
+      },
+      {
+        "id": "FV-24",
+        "decisions": [
+          "D-003",
+          "D-004"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-06",
+          "SG-02",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение независимости: недоверенный поиск и проверяемый результат."
+      },
+      {
+        "id": "FV-32",
+        "decisions": [
+          "D-003",
+          "D-004"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-06",
+          "SG-02",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение независимости: недоверенный поиск и проверяемый результат."
+      },
+      {
+        "id": "FV-39",
+        "decisions": [
+          "D-003",
+          "D-004"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-06",
+          "SG-02",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение независимости: недоверенный поиск и проверяемый результат."
+      },
+      {
+        "id": "FV-02",
+        "decisions": [
+          "D-005"
+        ],
+        "prior": [
+          "AN-03",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контракты, обязательства и переиспользуемые леммы; не новая норма."
+      },
+      {
+        "id": "FV-03",
+        "decisions": [
+          "D-005"
+        ],
+        "prior": [
+          "AN-03",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контракты, обязательства и переиспользуемые леммы; не новая норма."
+      },
+      {
+        "id": "FV-04",
+        "decisions": [
+          "D-005"
+        ],
+        "prior": [
+          "AN-03",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контракты, обязательства и переиспользуемые леммы; не новая норма."
+      },
+      {
+        "id": "FV-34",
+        "decisions": [
+          "D-005"
+        ],
+        "prior": [
+          "AN-03",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контракты, обязательства и переиспользуемые леммы; не новая норма."
+      },
+      {
+        "id": "FV-40",
+        "decisions": [
+          "D-005"
+        ],
+        "prior": [
+          "AN-03",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контракты, обязательства и переиспользуемые леммы; не новая норма."
+      },
+      {
+        "id": "FV-44",
+        "decisions": [
+          "D-005"
+        ],
+        "prior": [
+          "AN-03",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контракты, обязательства и переиспользуемые леммы; не новая норма."
+      },
+      {
+        "id": "FV-05",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-07",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-08",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-18",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-22",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-23",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-45",
+        "decisions": [
+          "D-003",
+          "D-005"
+        ],
+        "prior": [
+          "AN-01",
+          "AN-03",
+          "AN-07",
+          "SG-08"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Расширение scope до компиляции и явные границы композиции."
+      },
+      {
+        "id": "FV-06",
+        "decisions": [
+          "D-004",
+          "D-008"
+        ],
+        "prior": [
+          "AN-02",
+          "AN-03",
+          "AN-04",
+          "SG-02"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение receipt: зависимости, кеш и неизменяемые входы."
+      },
+      {
+        "id": "FV-09",
+        "decisions": [
+          "D-004",
+          "D-008"
+        ],
+        "prior": [
+          "AN-02",
+          "AN-03",
+          "AN-04",
+          "SG-02"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение receipt: зависимости, кеш и неизменяемые входы."
+      },
+      {
+        "id": "FV-15",
+        "decisions": [
+          "D-004",
+          "D-008"
+        ],
+        "prior": [
+          "AN-02",
+          "AN-03",
+          "AN-04",
+          "SG-02"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение receipt: зависимости, кеш и неизменяемые входы."
+      },
+      {
+        "id": "FV-19",
+        "decisions": [
+          "D-004",
+          "D-008"
+        ],
+        "prior": [
+          "AN-02",
+          "AN-03",
+          "AN-04",
+          "SG-02"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение receipt: зависимости, кеш и неизменяемые входы."
+      },
+      {
+        "id": "FV-11",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-12",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-20",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-27",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-28",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-37",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-43",
+        "decisions": [
+          "D-005",
+          "D-006",
+          "D-010"
+        ],
+        "prior": [
+          "AN-04",
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Повторное подтверждение защиты спецификации; конкретизация мутационной проверки."
+      },
+      {
+        "id": "FV-13",
+        "decisions": [
+          "D-001",
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-07",
+          "SG-03",
+          "SG-05",
+          "SG-06"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контекстный выбор инструмента, стоимость и измерение."
+      },
+      {
+        "id": "FV-41",
+        "decisions": [
+          "D-001",
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-07",
+          "SG-03",
+          "SG-05",
+          "SG-06"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контекстный выбор инструмента, стоимость и измерение."
+      },
+      {
+        "id": "FV-42",
+        "decisions": [
+          "D-001",
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-07",
+          "SG-03",
+          "SG-05",
+          "SG-06"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Контекстный выбор инструмента, стоимость и измерение."
+      },
+      {
+        "id": "FV-14",
+        "decisions": [
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-08",
+          "SG-01",
+          "SG-04"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение progressive disclosure и reuse."
+      },
+      {
+        "id": "FV-16",
+        "decisions": [
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-08",
+          "SG-01",
+          "SG-04"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение progressive disclosure и reuse."
+      },
+      {
+        "id": "FV-17",
+        "decisions": [
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-08",
+          "SG-01",
+          "SG-04"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение progressive disclosure и reuse."
+      },
+      {
+        "id": "FV-33",
+        "decisions": [
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-08",
+          "SG-01",
+          "SG-04"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение progressive disclosure и reuse."
+      },
+      {
+        "id": "FV-35",
+        "decisions": [
+          "D-013",
+          "D-014"
+        ],
+        "prior": [
+          "AN-08",
+          "SG-01",
+          "SG-04"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Уточнение progressive disclosure и reuse."
+      },
+      {
+        "id": "FV-21",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-25",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-26",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-29",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-30",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-31",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-36",
+        "decisions": [
+          "D-006",
+          "D-007"
+        ],
+        "prior": [
+          "AN-05",
+          "SG-02",
+          "SG-07"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Конкретизация промежуточных результатов, лимитов, охвата и диагностики."
+      },
+      {
+        "id": "FV-38",
+        "decisions": [
+          "D-004",
+          "D-005"
+        ],
+        "prior": [
+          "AN-06",
+          "SG-05"
+        ],
+        "relation": "thematic_overlap_or_refinement",
+        "reason": "Простой эталон как кандидат независимого оракула."
+      }
+    ]
+  }
 }

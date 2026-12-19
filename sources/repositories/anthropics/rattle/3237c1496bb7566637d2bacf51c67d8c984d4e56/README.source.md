@@ -11,3 +11,8 @@
 Дополнительные снимки skills (Apache-2.0):
 - [skills/rattle/SKILL.md](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/SKILL.md): f4551a4687c1c7a8cba5ec72384d0d5bf404b228
 - [skills/antt/SKILL.md](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/antt/SKILL.md): 47770c9d8014dcb04ce4054ae6b66cc747a8a77b
+
+Reference-файлы:
+- [skills/rattle/references/errors.md](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/errors.md): be83c80ecf20dcf01e2bfc2b16ae97990e0305f9
+- [skills/rattle/references/large.md](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/large.md): 01c528fbf58129d21b16f97c1a7ab58c3b345b3d
+- [skills/rattle/references/lemmas.md](https://github.com/anthropics/rattle/blob/3237c1496bb7566637d2bacf51c67d8c984d4e56/skills/rattle/references/lemmas.md): 39a82192eb8f566713a8ed4d7e74053afb909231
