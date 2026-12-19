@@ -40,15 +40,24 @@ CREATE TABLE subjects (
     id uuid PRIMARY KEY,
     kind text NOT NULL CHECK (kind IN ('human_owner', 'agent', 'service', 'verifier')),
     display_name text NOT NULL CHECK (length(display_name) BETWEEN 1 AND 200),
+    username text NULL UNIQUE,
+    password_hash text NULL,
     active boolean NOT NULL DEFAULT true,
     revoked_at timestamptz NULL,
-    created_at timestamptz NOT NULL DEFAULT now()
+    created_at timestamptz NOT NULL DEFAULT now(),
+    CONSTRAINT subjects_username_password_check CHECK (
+        username IS NULL OR (
+            password_hash IS NOT NULL
+            AND length(username) BETWEEN 3 AND 100
+        )
+    )
 );
 CREATE TABLE subject_credentials (
     id uuid PRIMARY KEY,
     subject_id uuid NOT NULL REFERENCES subjects(id),
     token_hash text NOT NULL UNIQUE CHECK (token_hash ~ '^[0-9a-f]{64}$'),
     channel text NOT NULL CHECK (channel IN ('owner_web_ui', 'owner_cli', 'mcp', 'api_service')),
+    auth_assurance text NULL,
     expires_at timestamptz NULL,
     revoked_at timestamptz NULL,
     created_at timestamptz NOT NULL DEFAULT now()

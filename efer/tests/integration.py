@@ -45,6 +45,25 @@ def create_subject(kind: str, display_name: str, channel: str) -> tuple[str, str
     return subject_id, raw_token
 
 
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt, 260_000)
+    return f"pbkdf2_sha256$260000${salt.hex()}${digest.hex()}"
+
+
+def create_password_owner(username: str, display_name: str, password: str) -> str:
+    subject_id = str(uuid4())
+    pw_hash = hash_password(password)
+    with psycopg.connect(ADMIN_DSN) as conn:
+        with conn.transaction():
+            conn.execute(
+                """INSERT INTO subjects (id, kind, display_name, username, password_hash)
+                   VALUES (%s, 'human_owner', %s, %s, %s)""",
+                (subject_id, display_name, username, pw_hash),
+            )
+    return subject_id
+
+
 def create_mandate(
     project_id: str,
     subject_id: str,
@@ -546,6 +565,91 @@ def authority_and_owner_ui():
     print("AUTHORITY_AND_OWNER_UI_PASS")
 
 
+def owner_password_auth():
+    # Ensure at least one active owner exists so /owner/setup is locked.
+    username = f"owner_{uuid4().hex[:10]}"
+    password = f"Secur3!{secrets.token_urlsafe(8)}"
+    owner_id = create_password_owner(username, "Password Owner", password)
+
+    project = new_project("Synthetic Password Owner Auth")
+    req = entity(project, "requirement", "req for password login approval", normative_status="draft")
+
+    opener, _ = _owner_opener()
+
+    # /owner/setup must be blocked once an active human_owner exists.
+    status, _, headers = _form_call(opener, "/owner/setup")
+    assert status == 303 and headers["Location"].endswith("/owner/login")
+
+    status, _, _ = _form_call(opener, "/owner/setup", {
+        "username": f"attacker_{uuid4().hex[:8]}",
+        "display_name": "Attacker",
+        "password": "password123",
+        "password_confirm": "password123",
+    })
+    assert status == 403
+
+    # /owner/login shows username+password form plus collapsible token login.
+    status, body, _ = _form_call(opener, "/owner/login")
+    assert status == 200
+    assert "name='username'" in body and "name='password'" in body
+    assert "<details" in body and "name='token'" in body
+
+    # Wrong password rejected with 403.
+    status, _, _ = _form_call(opener, "/owner/login", {
+        "username": username,
+        "password": "wrong-password",
+    })
+    assert status == 403
+
+    # Valid username + password issues a password_session cookie and redirects to /owner.
+    status, _, headers = _form_call(opener, "/owner/login", {
+        "username": username,
+        "password": password,
+    })
+    assert status == 303 and headers["Location"] == "/owner"
+    set_cookie = headers.get("Set-Cookie", "")
+    assert "httponly" in set_cookie.lower() and "samesite=strict" in set_cookie.lower()
+
+    with psycopg.connect(ADMIN_DSN) as conn:
+        cred = conn.execute(
+            """SELECT channel, auth_assurance, expires_at
+               FROM subject_credentials
+               WHERE subject_id = %s
+               ORDER BY created_at DESC
+               LIMIT 1""",
+            (owner_id,),
+        ).fetchone()
+    assert cred is not None
+    assert cred[0] == "owner_web_ui"
+    assert cred[1] == "password_session"
+    assert cred[2] is not None
+
+    # Authenticated session can open /owner and approve via CSRF-protected form.
+    status, body, _ = _form_call(opener, f"/owner?project_id={project}")
+    assert status == 200
+    csrf_match = re.search(r"name='csrf_token' value='([0-9a-f]{64})'", body)
+    assert csrf_match, "CSRF token missing from owner UI form"
+    csrf_token = csrf_match.group(1)
+
+    status, _, headers = _form_call(opener, "/owner/approve", {
+        "csrf_token": csrf_token,
+        "project_id": project,
+        "entity_id": req["entity_id"],
+        "rev": str(req["rev"]),
+        "digest": req["digest"],
+        "approval_kind": "normative_approval",
+        "reason": "Approved after password login",
+    })
+    assert status == 303 and f"project_id={project}" in headers["Location"]
+
+    req_view = call(f"/projects/{project}/entities/{req['entity_id']}")
+    assert req_view["approved"]["rev"] == 1
+    assert req_view["approval"]["channel"] == "owner_web_ui"
+    assert req_view["approval"]["reason"] == "Approved after password login"
+
+    print("OWNER_PASSWORD_AUTH_PASS")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "initial":
         print(json.dumps(initial()))
@@ -555,5 +659,7 @@ if __name__ == "__main__":
         decision_and_task()
     elif sys.argv[1] == "authority_and_owner_ui":
         authority_and_owner_ui()
+    elif sys.argv[1] == "owner_password_auth":
+        owner_password_auth()
     else:
         persistence(json.loads(sys.argv[2]))

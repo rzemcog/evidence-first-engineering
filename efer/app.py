@@ -5,6 +5,7 @@ import hmac
 import html
 import json
 import os
+import secrets
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +52,8 @@ DELEGABLE_OPS = frozenset({
 TRUSTED_OWNER_CHANNELS = frozenset({"owner_web_ui", "owner_cli"})
 NORMATIVE_APPROVAL_KINDS = ("normative_approval", "conflict_resolution")
 OWNER_SESSION_COOKIE = "efer_owner_session"
+PASSWORD_HASH_ITERATIONS = 260_000
+OWNER_SETUP_LOCK_ID = 734021901
 
 Name = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Relation = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
@@ -123,6 +126,40 @@ def canonical(value):
 
 def sha256(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        PASSWORD_HASH_ITERATIONS,
+    )
+    return f"pbkdf2_sha256${PASSWORD_HASH_ITERATIONS}${salt.hex()}${digest.hex()}"
+
+
+def verify_password(password: str, stored_hash: str | None) -> bool:
+    if not stored_hash or not password:
+        return False
+    parts = stored_hash.split("$")
+    if len(parts) != 4 or parts[0] != "pbkdf2_sha256":
+        return False
+    try:
+        iterations = int(parts[1])
+        salt = bytes.fromhex(parts[2])
+        expected = bytes.fromhex(parts[3])
+    except ValueError:
+        return False
+    if iterations <= 0 or not salt or not expected:
+        return False
+    actual = hashlib.pbkdf2_hmac(
+        "sha256",
+        password.encode("utf-8"),
+        salt,
+        iterations,
+    )
+    return hmac.compare_digest(actual, expected)
 
 
 def cookie_secure() -> bool:
@@ -737,18 +774,86 @@ def _owner_page(title: str, body: str, status_code: int = 200) -> HTMLResponse:
     return HTMLResponse(content=doc, status_code=status_code, headers=_owner_html_headers())
 
 
+def _active_owner_count(conn) -> int:
+    row = conn.execute(
+        """SELECT count(*) AS cnt FROM subjects
+           WHERE kind = 'human_owner'
+             AND active = true
+             AND revoked_at IS NULL"""
+    ).fetchone()
+    return int(row["cnt"]) if row else 0
+
+
+def _create_owner_web_session(conn, subject_id: UUID) -> str:
+    raw_token = secrets.token_urlsafe(32)
+    conn.execute(
+        """INSERT INTO subject_credentials (
+               id, subject_id, token_hash, channel, auth_assurance, expires_at
+           ) VALUES (%s, %s, %s, 'owner_web_ui', 'password_session', now() + interval '30 days')""",
+        (uuid4(), subject_id, sha256(raw_token)),
+    )
+    return raw_token
+
+
+def _set_owner_session_cookie(response: RedirectResponse, token: str) -> RedirectResponse:
+    response.set_cookie(
+        key=OWNER_SESSION_COOKIE,
+        value=token,
+        httponly=True,
+        samesite="strict",
+        secure=cookie_secure(),
+        path="/",
+    )
+    return response
+
+
+def _render_setup(error_msg: str | None = None, status_code: int = 200) -> HTMLResponse:
+    err_html = f"<p class='error'>{html.escape(error_msg, quote=True)}</p>" if error_msg else ""
+    body = (
+        "<h1>EFER — Первичная настройка владельца</h1>"
+        "<p>Активный владелец ещё не создан. Задайте учётную запись для входа в консоль владельца.</p>"
+        f"{err_html}"
+        "<form method='post' action='/owner/setup'>"
+        "<p><label for='username'>Логин (3–100 символов):</label><br>"
+        "<input id='username' name='username' type='text' required minlength='3' maxlength='100' "
+        "autocomplete='username' style='width:24rem;'></p>"
+        "<p><label for='display_name'>Имя (отображаемое):</label><br>"
+        "<input id='display_name' name='display_name' type='text' required maxlength='200' "
+        "autocomplete='name' style='width:24rem;'></p>"
+        "<p><label for='password'>Пароль (минимум 8 символов):</label><br>"
+        "<input id='password' name='password' type='password' required minlength='8' "
+        "autocomplete='new-password' style='width:24rem;'></p>"
+        "<p><label for='password_confirm'>Повтор пароля:</label><br>"
+        "<input id='password_confirm' name='password_confirm' type='password' required minlength='8' "
+        "autocomplete='new-password' style='width:24rem;'></p>"
+        "<button type='submit'>Создать владельца и войти</button>"
+        "</form>"
+    )
+    return _owner_page("EFER — Первичная настройка", body, status_code=status_code)
+
+
 def _render_login(error_msg: str | None = None, status_code: int = 200) -> HTMLResponse:
     err_html = f"<p class='error'>{html.escape(error_msg, quote=True)}</p>" if error_msg else ""
     body = (
-        "<h1>EFER Owner Login</h1>"
+        "<h1>EFER — Вход владельца</h1>"
         f"{err_html}"
         "<form method='post' action='/owner/login'>"
-        "<label for='token'>Owner Web UI token:</label><br>"
-        "<input id='token' name='token' type='password' required autocomplete='off' style='width:24rem;'> "
-        "<button type='submit'>Sign in</button>"
+        "<p><label for='username'>Логин:</label><br>"
+        "<input id='username' name='username' type='text' required autocomplete='username' style='width:24rem;'></p>"
+        "<p><label for='password'>Пароль:</label><br>"
+        "<input id='password' name='password' type='password' required autocomplete='current-password' style='width:24rem;'></p>"
+        "<button type='submit'>Войти</button>"
         "</form>"
+        "<details style='margin-top:1.5rem;'>"
+        "<summary style='cursor:pointer;'>Войти по токену</summary>"
+        "<form method='post' action='/owner/login' style='margin-top:.75rem;'>"
+        "<p><label for='token'>Owner Web UI token:</label><br>"
+        "<input id='token' name='token' type='password' required autocomplete='off' style='width:24rem;'></p>"
+        "<button type='submit'>Войти по токену</button>"
+        "</form>"
+        "</details>"
     )
-    return _owner_page("EFER Owner Login", body, status_code=status_code)
+    return _owner_page("EFER — Вход владельца", body, status_code=status_code)
 
 
 async def _parse_form(request: FastAPIRequest) -> dict[str, str]:
@@ -767,8 +872,61 @@ def _resolve_owner_web_session(conn, request: FastAPIRequest) -> tuple[str, Prin
     return session_token, principal
 
 
+@app.get("/owner/setup", response_class=HTMLResponse)
+def owner_setup_form():
+    with transaction(readonly=True) as conn:
+        if _active_owner_count(conn) > 0:
+            return RedirectResponse(url="/owner/login", status_code=303, headers=_owner_html_headers())
+    return _render_setup()
+
+
+@app.post("/owner/setup")
+async def owner_setup_submit(request: FastAPIRequest):
+    form = await _parse_form(request)
+    username = form.get("username", "").strip()
+    display_name = form.get("display_name", "").strip()
+    password = form.get("password", "")
+    password_confirm = form.get("password_confirm", "")
+
+    try:
+        with transaction() as conn:
+            conn.execute("SELECT pg_advisory_xact_lock(%s)", (OWNER_SETUP_LOCK_ID,))
+            if _active_owner_count(conn) > 0:
+                return _owner_page(
+                    "EFER — Настройка недоступна",
+                    "<h1>Доступ запрещён</h1><p class='error'>Владелец уже создан. Повторная первичная настройка недоступна.</p>"
+                    "<p><a href='/owner/login'>Перейти ко входу</a></p>",
+                    status_code=403,
+                )
+            if not (3 <= len(username) <= 100):
+                return _render_setup("Логин должен содержать от 3 до 100 символов.", status_code=400)
+            if not (1 <= len(display_name) <= 200):
+                return _render_setup("Имя должно содержать от 1 до 200 символов.", status_code=400)
+            if len(password) < 8:
+                return _render_setup("Пароль должен содержать минимум 8 символов.", status_code=400)
+            if not hmac.compare_digest(password, password_confirm):
+                return _render_setup("Пароли не совпадают.", status_code=400)
+
+            subject_id = uuid4()
+            password_hash = hash_password(password)
+            conn.execute(
+                """INSERT INTO subjects (id, kind, display_name, username, password_hash)
+                   VALUES (%s, 'human_owner', %s, %s, %s)""",
+                (subject_id, display_name, username, password_hash),
+            )
+            session_token = _create_owner_web_session(conn, subject_id)
+    except errors.UniqueViolation:
+        return _render_setup("Такой логин уже используется.", status_code=409)
+
+    response = RedirectResponse(url="/owner", status_code=303, headers=_owner_html_headers())
+    return _set_owner_session_cookie(response, session_token)
+
+
 @app.get("/owner/login", response_class=HTMLResponse)
 def owner_login_form():
+    with transaction(readonly=True) as conn:
+        if _active_owner_count(conn) == 0:
+            return RedirectResponse(url="/owner/setup", status_code=303, headers=_owner_html_headers())
     return _render_login()
 
 
@@ -776,20 +934,36 @@ def owner_login_form():
 async def owner_login_submit(request: FastAPIRequest):
     form = await _parse_form(request)
     token = form.get("token", "").strip()
-    with transaction(readonly=True) as conn:
-        principal = resolve_principal(conn, token)
-    if principal is None or principal.kind != "human_owner" or principal.channel != "owner_web_ui":
-        return _render_login("Invalid or unauthorized owner_web_ui token.", status_code=403)
+    username = form.get("username", "").strip()
+    password = form.get("password", "")
+
+    if token and not username:
+        with transaction(readonly=True) as conn:
+            principal = resolve_principal(conn, token)
+        if principal is None or principal.kind != "human_owner" or principal.channel != "owner_web_ui":
+            return _render_login("Неверный или неавторизованный owner_web_ui токен.", status_code=403)
+        response = RedirectResponse(url="/owner", status_code=303, headers=_owner_html_headers())
+        return _set_owner_session_cookie(response, token)
+
+    if not username or not password:
+        return _render_login("Укажите логин и пароль.", status_code=403)
+
+    with transaction() as conn:
+        row = conn.execute(
+            """SELECT id, password_hash
+               FROM subjects
+               WHERE kind = 'human_owner'
+                 AND username = %s
+                 AND active = true
+                 AND revoked_at IS NULL""",
+            (username,),
+        ).fetchone()
+        if not row or not verify_password(password, row["password_hash"]):
+            return _render_login("Неверный логин или пароль.", status_code=403)
+        session_token = _create_owner_web_session(conn, row["id"])
+
     response = RedirectResponse(url="/owner", status_code=303, headers=_owner_html_headers())
-    response.set_cookie(
-        key=OWNER_SESSION_COOKIE,
-        value=token,
-        httponly=True,
-        samesite="strict",
-        secure=cookie_secure(),
-        path="/",
-    )
-    return response
+    return _set_owner_session_cookie(response, session_token)
 
 
 @app.post("/owner/logout")
