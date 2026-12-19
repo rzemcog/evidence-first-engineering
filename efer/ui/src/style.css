@@ -181,6 +181,36 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .overview-groups a:hover { background: var(--selection); text-decoration: none }
 .pagination { display: flex; align-items: center; justify-content: space-between; margin-top: 10px; color: var(--subtle) }
 .pagination button { display: grid; place-items: center; width: 36px; height: 32px; border: 1px solid var(--line); border-radius: 6px; background: var(--raised) }
+.filter-toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; cursor: pointer; font-weight: 500; color: var(--ink) }
+.filter-toggle input[type="checkbox"] { width: auto; margin: 0 }
+.filter-toggle span { flex: 1; font-size: .82rem }
+.overview-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 8px }
+.subhead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px }
+.subhead h3 { margin: 0; font-size: .92rem }
+.compact-list { display: grid; gap: 8px }
+.compact-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 7px; color: var(--ink); background: var(--surface) }
+.compact-item:hover { background: var(--selection); text-decoration: none }
+.compact-item-main { min-width: 0; display: grid; gap: 2px }
+.compact-item-main strong { font-size: .9rem; overflow-wrap: anywhere }
+.queue-more { margin-top: 10px; font-size: .85rem }
+.trace-breadcrumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised) }
+.trace-trail { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .84rem }
+.back-link { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; font-weight: 600; white-space: nowrap }
+.approval-summary { margin-top: 10px; font-size: .85rem }
+.warning-banner { display: flex; align-items: center; gap: 8px; background: var(--warn-bg); color: var(--warn); border-radius: 6px; margin-bottom: 10px }
+.link-rationale { grid-column: 1 / -1; font-size: .8rem; color: var(--ink); overflow-wrap: anywhere }
+.compact-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.obligation-list { display: grid; gap: 8px }
+.obligation-item { border: 1px solid var(--line); border-radius: 7px; padding: 10px 12px; display: grid; gap: 6px; background: var(--surface) }
+.obligation-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap }
+.obligation-meta { font-size: .8rem }
+.chain-summary { margin-bottom: 10px }
+.diff-key-title { display: flex; align-items: center; gap: 8px; margin-bottom: 6px }
+.diff-aligned-item { margin-bottom: 8px }
+.compare-rationale-box { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin: 14px 0; background: var(--raised) }
+.compare-rationale-box h3 { margin-top: 0 }
+.compare-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 8px 0; font-size: .88rem; overflow-wrap: anywhere }
+.mini-event { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: .82rem }
 @media (max-width: 1180px) {
   main { padding: 16px }
   .app-shell { grid-template-columns: 190px minmax(0,1fr); gap: 16px }
@@ -195,7 +225,7 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 }
 @media (max-width: 700px) {
   main { padding: 10px }
-  .workspace,.overview-metrics,.overview-groups { grid-template-columns: 1fr }
+  .workspace,.overview-metrics,.overview-groups,.overview-columns,.compare-meta-grid,.compact-grid { grid-template-columns: 1fr }
   .project-bar { flex-wrap: wrap }
   .project-bar select { min-width: 0 }
   .top { padding: 12px; flex-wrap: wrap; gap: 10px }
