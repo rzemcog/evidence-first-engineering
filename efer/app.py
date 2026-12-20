@@ -11,7 +11,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import parse_qs
+from urllib.parse import parse_qs, quote
 from uuid import UUID, uuid4
 
 import psycopg
@@ -680,11 +680,27 @@ def create_revision(
         return append_revision(conn, entity, request)
 
 
+def _extract_entity_summary_fields(content: dict | None) -> tuple[str | None, str | None]:
+    if not isinstance(content, dict):
+        return None, None
+    key_val = _non_empty_str(content.get("public_key")) or _non_empty_str(content.get("key"))
+    title_val = (
+        _non_empty_str(content.get("title"))
+        or _non_empty_str(content.get("term"))
+        or _non_empty_str(content.get("name"))
+    )
+    if title_val is None:
+        raw_text = _non_empty_str(content.get("statement")) or _non_empty_str(content.get("text"))
+        if raw_text is not None:
+            title_val = raw_text[:120].strip() or None
+    return key_val, title_val
+
+
 @app.get("/projects/{project_id}/entities")
 def list_entities(project_id: UUID):
     with transaction(project_id, readonly=True) as conn:
-        return conn.execute(
-            """SELECT e.id,e.kind,e.head_rev,
+        rows = conn.execute(
+            """SELECT e.id, e.kind, e.head_rev,
                 (SELECT max(a.rev) FROM approvals a
                  WHERE a.project_id = e.project_id
                    AND a.entity_id = e.id
@@ -692,11 +708,28 @@ def list_entities(project_id: UUID):
                    AND NOT EXISTS (
                        SELECT 1 FROM approvals rv WHERE rv.revokes_event_id = a.event_id
                    )) AS approved_rev,
-                (SELECT r.payload::jsonb->>'normative_status' FROM revisions r
-                 WHERE (r.project_id,r.entity_id,r.rev)=(e.project_id,e.id,e.head_rev)) AS normative_status
-            FROM entities e WHERE e.project_id=%s ORDER BY e.id""",
+                r.payload
+            FROM entities e
+            LEFT JOIN revisions r
+              ON (r.project_id, r.entity_id, r.rev) = (e.project_id, e.id, e.head_rev)
+            WHERE e.project_id=%s
+            ORDER BY e.id""",
             (project_id,),
         ).fetchall()
+        result = []
+        for row in rows:
+            payload = json.loads(row["payload"]) if row["payload"] else {}
+            key_val, title_val = _extract_entity_summary_fields(payload.get("content"))
+            result.append({
+                "id": row["id"],
+                "kind": row["kind"],
+                "head_rev": row["head_rev"],
+                "approved_rev": row["approved_rev"],
+                "normative_status": payload.get("normative_status"),
+                "key": key_val,
+                "title": title_val,
+            })
+        return result
 
 
 @app.get("/projects/{project_id}/entities/{entity_id}")
@@ -1783,6 +1816,29 @@ def _owner_html_headers() -> dict[str, str]:
     }
 
 
+_UI_VIEW_BY_KIND = {
+    "intent": "goals",
+    "task": "goals",
+    "decision": "decisions",
+    "policy": "policies",
+    "requirement": "requirements",
+    "acceptance_criterion": "criteria",
+    "evidence_obligation": "criteria",
+    "idea": "ideas",
+    "term": "glossary",
+    "source": "sources",
+    "evidence_ref": "sources",
+    "evidence": "sources",
+    "check_action": "sources",
+    "check_result": "sources",
+}
+
+
+def _ui_entity_href(project_id: UUID, entity_id: UUID, kind: str) -> str:
+    view = _UI_VIEW_BY_KIND.get(kind, "registry")
+    return f"/ui/#/{quote(str(project_id), safe='')}/{quote(str(entity_id), safe='')}?view={quote(view, safe='')}"
+
+
 def _owner_page(title: str, body: str, status_code: int = 200) -> HTMLResponse:
     esc_title = html.escape(title, quote=True)
     doc = (
@@ -1793,6 +1849,10 @@ def _owner_page(title: str, body: str, status_code: int = 200) -> HTMLResponse:
         "table{border-collapse:collapse;width:100%;margin-top:1rem;}"
         "th,td{border:1px solid #ccc;padding:.5rem;text-align:left;vertical-align:top;}"
         ".error{color:#a00;font-weight:600;}"
+        ".selected-row{background:#eef6ff;outline:2px solid #2563eb;outline-offset:-2px;}"
+        ".selected-badge{display:inline-block;margin-top:.35rem;padding:.15rem .45rem;font-size:.75rem;font-weight:600;color:#1d4ed8;background:#dbeafe;border:1px solid #93c5fd;border-radius:4px;}"
+        ".ui-link{display:inline-block;margin-top:.35rem;font-size:.85rem;color:#1d4ed8;text-decoration:none;}"
+        ".ui-link:hover{text-decoration:underline;}"
         "code{font-size:.9em;word-break:break-all;}"
         "</style></head><body>"
         f"{body}</body></html>"
@@ -2000,7 +2060,7 @@ def owner_logout():
 
 
 @app.get("/owner", response_class=HTMLResponse)
-def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None):
+def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None, entity_id: UUID | None = None):
     with transaction(readonly=True) as conn:
         session = _resolve_owner_web_session(conn, request)
         if session is None:
@@ -2051,6 +2111,8 @@ def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None):
                 if not rows:
                     parts.append("<p>No unapproved head revisions.</p>")
                 else:
+                    if entity_id is not None:
+                        rows = sorted(rows, key=lambda r: (r["id"] != entity_id,))
                     parts.append(
                         "<table><thead><tr>"
                         "<th>Entity</th><th>Kind</th><th>Rev</th><th>Summary</th><th>Digest</th><th>Approve</th>"
@@ -2072,6 +2134,17 @@ def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None):
                     for row in rows:
                         payload = json.loads(row["payload"])
                         summary = extract_title(payload.get("content"), str(row["id"]))
+                        is_selected = entity_id is not None and row["id"] == entity_id
+                        row_attrs = " class='selected-row'" if is_selected else ""
+                        selected_badge = (
+                            "<br><span class='selected-badge'>Выбранная сущность</span>"
+                            if is_selected
+                            else ""
+                        )
+                        ui_href_esc = html.escape(
+                            _ui_entity_href(project_id, row["id"], row["kind"]),
+                            quote=True,
+                        )
                         eid_esc = html.escape(str(row["id"]), quote=True)
                         kind_esc = html.escape(row["kind"], quote=True)
                         rev_esc = html.escape(str(row["head_rev"]), quote=True)
@@ -2080,7 +2153,8 @@ def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None):
                         pid_esc = html.escape(str(project_id), quote=True)
                         csrf_esc = html.escape(csrf, quote=True)
                         parts.append(
-                            f"<tr><td><code>{eid_esc}</code></td>"
+                            f"<tr{row_attrs}><td><code>{eid_esc}</code>{selected_badge}"
+                            f"<br><a class='ui-link' href='{ui_href_esc}' target='_blank' rel='noopener noreferrer'>Открыть карточку в /ui/</a></td>"
                             f"<td>{kind_esc}</td>"
                             f"<td>{rev_esc}</td>"
                             f"<td>{sum_esc}</td>"

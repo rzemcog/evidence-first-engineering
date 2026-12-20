@@ -17,7 +17,26 @@ const labels: Record<string, [string, string]> = {
   checks: ['Проверки', 'Checks'], claim: ['Утверждение', 'Claim'], enforcement: ['Механизм обеспечения', 'Enforcement'],
   failure: ['Сбой', 'Failure'], response: ['Реакция', 'Response'],
 }
-const HIDDEN_SERVICE_KEYS = new Set(['record_type', 'normative_status'])
+const HIDDEN_SERVICE_KEYS = new Set([
+  'record_type',
+  'normative_status',
+  'public_key',
+  'key',
+  'work_status',
+  'source_status',
+  'source_acceptance',
+  'bootstrap_variant',
+  'pending_g2_owner_approval',
+  'pending_owner_approval',
+  'efe_commits',
+  'verified_suites',
+  'authority_model_two_axis_audit',
+  'owner_chat_confirmed_items',
+  'schema_split_justification',
+  'packages_implemented',
+  'remaining_human_gates',
+  'decided_without_human',
+])
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -31,7 +50,7 @@ function FieldLabel({ name }: { name: string }) {
 }
 function ContentValue({ value }: { value: unknown }) {
   const { t } = usePreferences()
-  if (value === null) return <span className="muted">null</span>
+  if (value === null) return <span className="muted">—</span>
   if (typeof value === 'string') return value === '' ? <span className="muted">{t('Пустая строка', 'Empty string')}</span> : <div className="content-text">{value}</div>
   if (typeof value === 'boolean') return <span>{value ? t('Да', 'Yes') : t('Нет', 'No')}</span>
   if (typeof value === 'number') return <span>{String(value)}</span>
@@ -48,9 +67,30 @@ function ContentValue({ value }: { value: unknown }) {
   if (isRecord(value)) return <StructuredFields value={value} />
   return <span className="muted">{t('Нет значения', 'No value')}</span>
 }
-export function StructuredFields({ value, hideServiceKeys = true }: { value: Record<string, unknown>; hideServiceKeys?: boolean }) {
+export function hasVisibleStructuredFields(
+  value: Record<string, unknown>,
+  hideServiceKeys = true,
+  excludeKeys?: readonly string[],
+): boolean {
+  const excluded = excludeKeys ? new Set(excludeKeys) : null
+  return Object.keys(value).some(
+    key => (!hideServiceKeys || !HIDDEN_SERVICE_KEYS.has(key)) && (!excluded || !excluded.has(key)),
+  )
+}
+export function StructuredFields({
+  value,
+  hideServiceKeys = true,
+  excludeKeys,
+}: {
+  value: Record<string, unknown>
+  hideServiceKeys?: boolean
+  excludeKeys?: readonly string[]
+}) {
   const { t } = usePreferences()
-  const entries = Object.entries(value).filter(([key]) => !hideServiceKeys || !HIDDEN_SERVICE_KEYS.has(key))
+  const excluded = excludeKeys ? new Set(excludeKeys) : null
+  const entries = Object.entries(value).filter(
+    ([key]) => (!hideServiceKeys || !HIDDEN_SERVICE_KEYS.has(key)) && (!excluded || !excluded.has(key)),
+  )
   return entries.length ? <dl className="fields structured-fields">{entries.map(([key, data]) =>
     <div key={key}><dt><FieldLabel name={key} /></dt><dd><ContentValue value={data} /></dd></div>)}</dl> : <p className="muted">{t('Нет данных', 'No data')}</p>
 }

@@ -5,11 +5,8 @@ import {
   LayoutDashboard,
   List,
   Target,
-  Lightbulb,
-  ClipboardList,
   Scale,
   ListChecks,
-  Shield,
   CheckSquare,
   BookOpen,
   Database,
@@ -31,7 +28,7 @@ import { QuickSearch, type QuickSearchItem } from './components/QuickSearch'
 import { TechnicalInspector, type TechnicalInspectorExtraField } from './components/TechnicalInspector'
 import { PreferencesProvider, usePreferences } from './preferences'
 import { DiffText } from './DiffText'
-import { StructuredFields } from './StructuredFields'
+import { StructuredFields, hasVisibleStructuredFields } from './StructuredFields'
 import './index.css'
 import './style.css'
 
@@ -43,6 +40,8 @@ type Entity = {
   approved_rev: number | null
   normative_status: string | null
   normative_force?: string | null
+  title?: string | null
+  key?: string | null
 }
 type Link = { target_id: string; target_rev: number; rel_type: string; rationale?: string | null }
 type Summary = { rev: number; digest: string; normative_status: string | null }
@@ -280,6 +279,34 @@ type NavSectionDef = {
   readonly pendingOnly?: boolean
 }
 
+type EntityMeta = { title: string; key: string | null }
+
+const DECISIONS_RULES_KINDS = [
+  'decision',
+  'requirement',
+  'policy',
+  'acceptance_criterion',
+  'evidence_obligation',
+  'idea',
+] as const
+
+const DECISION_RULE_CHIPS = [
+  { id: 'all', label: ['Все', 'All'] as const, kinds: DECISIONS_RULES_KINDS },
+  { id: 'decision', label: ['Решения', 'Decisions'] as const, kinds: ['decision'] as const },
+  { id: 'requirement', label: ['Требования', 'Requirements'] as const, kinds: ['requirement'] as const },
+  { id: 'policy', label: ['Политики', 'Policies'] as const, kinds: ['policy'] as const },
+  { id: 'criteria', label: ['Критерии', 'Criteria'] as const, kinds: ['acceptance_criterion', 'evidence_obligation'] as const },
+  { id: 'idea', label: ['Идеи', 'Ideas'] as const, kinds: ['idea'] as const },
+] as const
+
+const LEGACY_CHIP_ALIASES: Record<string, { view: string; chip: string }> = {
+  decisions: { view: 'decisions-rules', chip: 'decision' },
+  requirements: { view: 'decisions-rules', chip: 'requirement' },
+  policies: { view: 'decisions-rules', chip: 'policy' },
+  criteria: { view: 'decisions-rules', chip: 'criteria' },
+  ideas: { view: 'decisions-rules', chip: 'idea' },
+}
+
 const navGroups = [
   {
     id: 'main',
@@ -287,35 +314,29 @@ const navGroups = [
     collapsible: false,
     items: [
       { id: 'overview', label: ['Обзор', 'Overview'] as const, icon: LayoutDashboard },
-      { id: 'goals', label: ['Цели и задачи', 'Goals & tasks'] as const, icon: Target, kinds: ['intent', 'task'] as const },
       { id: 'pending', label: ['Ожидают утверждения', 'Pending approval'] as const, icon: Clock, pendingOnly: true },
+      { id: 'goals', label: ['Цели и задачи', 'Goals & tasks'] as const, icon: Target, kinds: ['intent', 'task'] as const },
+      {
+        id: 'decisions-rules',
+        label: ['Решения и правила', 'Decisions & rules'] as const,
+        icon: Scale,
+        kinds: DECISIONS_RULES_KINDS,
+      },
+      { id: 'checks', label: ['Проверки', 'Checks'] as const, icon: ShieldCheck },
     ],
   },
   {
-    id: 'decisions-rules',
-    label: ['Решения и правила', 'Decisions & rules'] as const,
-    collapsible: false,
-    items: [
-      { id: 'decisions', label: ['Решения', 'Decisions'] as const, icon: Scale, kinds: ['decision'] as const },
-      { id: 'policies', label: ['Политики', 'Policies'] as const, icon: Shield, kinds: ['policy'] as const },
-      { id: 'requirements', label: ['Требования', 'Requirements'] as const, icon: ClipboardList, kinds: ['requirement'] as const },
-      { id: 'criteria', label: ['Критерии', 'Criteria'] as const, icon: CheckSquare, kinds: ['acceptance_criterion', 'evidence_obligation'] as const },
-      { id: 'ideas', label: ['Идеи', 'Ideas'] as const, icon: Lightbulb, kinds: ['idea'] as const },
-    ],
-  },
-  {
-    id: 'audit',
-    label: ['Справочник и аудит', 'Reference & audit'] as const,
+    id: 'reference',
+    label: ['Справочник', 'Reference'] as const,
     collapsible: true,
     items: [
       { id: 'glossary', label: ['Словарь', 'Glossary'] as const, icon: BookOpen, kinds: ['term'] as const },
       {
         id: 'sources',
-        label: ['Источники и проверки', 'Sources & checks'] as const,
+        label: ['Источники', 'Sources'] as const,
         icon: Database,
         kinds: ['source', 'evidence_ref', 'evidence', 'check_action', 'check_result'] as const,
       },
-      { id: 'checks', label: ['Проверки', 'Checks'] as const, icon: ShieldCheck },
     ],
   },
 ] as const
@@ -326,11 +347,16 @@ const legacySections: readonly NavSectionDef[] = [
   { id: 'tasks', label: ['Задачи', 'Tasks'], icon: ListChecks, kinds: ['task'] },
   { id: 'traceability', label: ['Трассировка', 'Traceability'], icon: GitBranch },
   { id: 'history', label: ['История', 'History'], icon: History },
+  { id: 'decisions', label: ['Решения', 'Decisions'], icon: Scale, kinds: ['decision'] },
+  { id: 'policies', label: ['Политики', 'Policies'], icon: Scale, kinds: ['policy'] },
+  { id: 'requirements', label: ['Требования', 'Requirements'], icon: CheckSquare, kinds: ['requirement'] },
+  { id: 'criteria', label: ['Критерии', 'Criteria'], icon: CheckSquare, kinds: ['acceptance_criterion', 'evidence_obligation'] },
+  { id: 'ideas', label: ['Идеи', 'Ideas'], icon: Scale, kinds: ['idea'] },
 ]
 
 const primarySections: readonly NavSectionDef[] = navGroups.flatMap(g => g.items as readonly NavSectionDef[])
 const allSections: readonly NavSectionDef[] = [...primarySections, ...legacySections]
-const auditViewIds = new Set<string>(navGroups[2].items.map(item => item.id))
+const referenceViewIds = new Set<string>(navGroups[1].items.map(item => item.id))
 
 type Section = NavSectionDef
 type View = string
@@ -347,10 +373,18 @@ function parseFrom(raw: string | undefined | null): ParsedFrom | null {
   return { entity, rev }
 }
 
-const href = (project: string, entity?: string, rev?: number, view?: View, trace?: TraceContext) => {
+const href = (
+  project: string,
+  entity?: string,
+  rev?: number,
+  view?: View,
+  trace?: TraceContext,
+  chip?: string,
+) => {
   const base = '#/' + [project, entity, rev].filter(v => v !== undefined).map(v => encodeURIComponent(String(v))).join('/')
   const params = new URLSearchParams()
   if (view) params.set('view', view)
+  if (chip && chip !== 'all') params.set('chip', chip)
   if (trace?.from) params.set('from', trace.from)
   if (trace?.fromView) params.set('from_view', trace.fromView)
   if (trace?.rel) params.set('rel', trace.rel)
@@ -370,8 +404,14 @@ function useRoute() {
   const revision = Number(parts[2])
   const params = new URLSearchParams(query)
   const requested = params.get('view')
+  const legacyAlias = requested ? LEGACY_CHIP_ALIASES[requested] : undefined
+  const chipParam = params.get('chip')
+  const validChip = DECISION_RULE_CHIPS.find(c => c.id === chipParam)?.id
   const fromViewRaw = params.get('from_view')
-  const view = allSections.find(s => s.id === requested)?.id ?? (parts[1] ? 'registry' : 'overview')
+  const view = legacyAlias
+    ? legacyAlias.view
+    : allSections.find(s => s.id === requested)?.id ?? (parts[1] ? 'registry' : 'overview')
+  const chip = legacyAlias ? legacyAlias.chip : validChip ?? 'all'
   const fromView = allSections.find(s => s.id === fromViewRaw)?.id
   const fromRaw = params.get('from') || ''
   const parsedFrom = parseFrom(fromRaw)
@@ -381,6 +421,7 @@ function useRoute() {
     entity: parts[1] || '',
     rev: Number.isSafeInteger(revision) && revision > 0 ? revision : undefined,
     view,
+    chip,
     trace: {
       from: parsedFrom ? `${parsedFrom.entity}@${parsedFrom.rev}` : undefined,
       fromView,
@@ -471,8 +512,34 @@ function titleOf(revision: Revision): string {
 }
 
 function keyOf(revision: Revision): string | null {
-  const value = revision.content['key']
-  return typeof value === 'string' && value.trim() ? value.trim() : null
+  for (const field of ['key', 'public_key']) {
+    const value = revision.content[field]
+    if (typeof value === 'string' && value.trim()) return value.trim()
+  }
+  return null
+}
+
+function leadFieldOf(content: Record<string, unknown>): { key: string; text: string } | null {
+  for (const field of ['statement', 'text', 'definition', 'description']) {
+    const value = content[field]
+    if (typeof value === 'string' && value.trim()) return { key: field, text: value.trim() }
+  }
+  return null
+}
+
+function resolveEntityMeta(
+  item: Entity | undefined,
+  cached?: EntityMeta,
+): { title: string; key: string | null } {
+  const title = (item?.title && item.title.trim()) || cached?.title || ''
+  const key = (item?.key && item.key.trim()) || cached?.key || null
+  return { title, key }
+}
+
+function formatKeyPrefix(key: string | null, title: string): string {
+  if (!key) return title
+  if (!title) return key
+  return title.startsWith(key) ? title : `${key} · ${title}`
 }
 
 function viewForKind(kind: string): View {
@@ -595,6 +662,7 @@ function App() {
                     key={current.id}
                     project={current}
                     view={route.view}
+                    chip={route.chip}
                     entity={route.project === current.id ? route.entity : ''}
                     rev={route.project === current.id ? route.rev : undefined}
                     trace={route.trace}
@@ -614,6 +682,7 @@ function App() {
 function ProjectWorkspace({
   project,
   view,
+  chip,
   entity,
   rev,
   trace,
@@ -622,6 +691,7 @@ function ProjectWorkspace({
 }: {
   project: Project
   view: View
+  chip: string
   entity: string
   rev?: number
   trace: TraceContext
@@ -635,6 +705,7 @@ function ProjectWorkspace({
       <ProjectContent
         project={project}
         view={view}
+        chip={chip}
         entity={entity}
         rev={rev}
         trace={trace}
@@ -648,6 +719,7 @@ function ProjectWorkspace({
 function ProjectContent({
   project,
   view,
+  chip,
   entity,
   rev,
   trace,
@@ -656,6 +728,7 @@ function ProjectContent({
 }: {
   project: Project
   view: View
+  chip: string
   entity: string
   rev?: number
   trace: TraceContext
@@ -667,23 +740,32 @@ function ProjectContent({
   const list = useResource<Entity[]>(entityPath(project.id))
   const checkRes = useResource<Check>('/projects/' + encodeURIComponent(project.id) + '/check')
   const section = allSections.find(s => s.id === view) ?? allSections[0]
-  const [resolvedMeta, setResolvedMeta] = useState<Map<string, { title: string; key: string | null }>>(() => new Map())
+  const [resolvedMeta, setResolvedMeta] = useState<Map<string, EntityMeta>>(() => new Map())
   const [auditOpen, setAuditOpen] = useState(() => (typeof window === 'undefined' ? true : window.innerWidth > 960))
 
   useEffect(() => {
-    if (auditViewIds.has(view)) setAuditOpen(true)
+    if (referenceViewIds.has(view)) setAuditOpen(true)
   }, [view])
+
+  const entityIndex = useMemo(() => {
+    const map = new Map<string, Entity>()
+    if (list.state === 'ready') {
+      for (const item of list.value) map.set(item.id, item)
+    }
+    return map
+  }, [list])
 
   useEffect(() => {
     if (list.state !== 'ready' || !cache) return
-    const entities = list.value
+    const missing = list.value.filter(item => !(item.title && item.title.trim()))
+    if (!missing.length) return
     const controller = new AbortController()
     let next = 0
-    const updates = new Map<string, { title: string; key: string | null }>()
+    const updates = new Map<string, EntityMeta>()
 
     async function worker() {
-      while (!controller.signal.aborted && next < entities.length) {
-        const item = entities[next++]
+      while (!controller.signal.aborted && next < missing.length) {
+        const item = missing[next++]
         try {
           const detail = await cache!.read<Detail>(entityPath(project.id, item.id))
           if (controller.signal.aborted) return
@@ -694,7 +776,7 @@ function ProjectContent({
       }
     }
 
-    void Promise.all(Array.from({ length: Math.min(6, entities.length) }, worker)).then(() => {
+    void Promise.all(Array.from({ length: Math.min(6, missing.length) }, worker)).then(() => {
       if (!controller.signal.aborted && updates.size > 0) {
         setResolvedMeta(prev => {
           const merged = new Map(prev)
@@ -716,7 +798,7 @@ function ProjectContent({
         : 0
 
     const quickItems: QuickSearchItem[] = items.map(item => {
-      const meta = resolvedMeta.get(item.id)
+      const meta = resolveEntityMeta(item, resolvedMeta.get(item.id))
       const isWithdrawn = item.normative_force === 'withdrawn' || item.normative_status === 'withdrawn'
       const pending = isPendingApproval(item)
       const statusTone: QuickSearchItem['statusTone'] = isWithdrawn
@@ -728,8 +810,8 @@ function ProjectContent({
         id: item.id,
         kind: item.kind,
         kindLabel: kindLabel(t, item.kind),
-        title: meta?.title || kindLabel(t, item.kind),
-        key: meta?.key ?? null,
+        title: meta.title || kindLabel(t, item.kind),
+        key: meta.key,
         status: item.normative_status,
         statusLabel: statusLabel(t, item.normative_status),
         statusTone,
@@ -809,12 +891,12 @@ function ProjectContent({
           <p className="muted">{project.name}</p>
         </div>
         {view === 'checks' ? (
-          <CheckPanel project={project.id} />
+          <CheckPanel project={project.id} entityIndex={entityIndex} resolvedMeta={resolvedMeta} />
         ) : (
           <State resource={list}>
             {items =>
               view === 'overview' ? (
-                <Overview project={project.id} items={items} checkRes={checkRes} />
+                <Overview project={project.id} items={items} checkRes={checkRes} resolvedMeta={resolvedMeta} />
               ) : (
                 <Workspace
                   key={view}
@@ -822,7 +904,10 @@ function ProjectContent({
                   entity={entity}
                   rev={rev}
                   section={section}
+                  initialChip={chip}
                   items={items}
+                  entityIndex={entityIndex}
+                  resolvedMeta={resolvedMeta}
                   trace={trace}
                   parsedFrom={parsedFrom}
                 />
@@ -835,15 +920,27 @@ function ProjectContent({
   )
 }
 
-function MiniEntityLink({ project, item, view }: { project: string; item: Entity; view: View }) {
+function MiniEntityLink({
+  project,
+  item,
+  view,
+  cachedMeta,
+}: {
+  project: string
+  item: Entity
+  view: View
+  cachedMeta?: EntityMeta
+}) {
   const { t } = usePreferences()
-  const detail = useResource<Detail>(entityPath(project, item.id))
-  const title = detail.state === 'ready' ? titleOf(detail.value.latest) : ''
+  const meta = resolveEntityMeta(item, cachedMeta)
   const isWithdrawn = item.normative_force === 'withdrawn' || item.normative_status === 'withdrawn'
   return (
     <a className="compact-item" href={href(project, item.id, undefined, view, { fromView: 'overview' })}>
       <div className="compact-item-main">
-        <strong>{title || kindLabel(t, item.kind)}</strong>
+        <strong>
+          {meta.key && <span className="entity-key">{meta.key}</span>}
+          {meta.title || kindLabel(t, item.kind)}
+        </strong>
         <small className="muted">
           {kindLabel(t, item.kind)} · v{item.head_rev}
           {item.approved_rev !== null ? ` · ${t('утв.', 'appr.')} v${item.approved_rev}` : ''}
@@ -868,10 +965,12 @@ function Overview({
   project,
   items,
   checkRes,
+  resolvedMeta,
 }: {
   project: string
   items: Entity[]
   checkRes: Resource<Check>
+  resolvedMeta: Map<string, EntityMeta>
 }) {
   const { t } = usePreferences()
   const intents = items.filter(item => item.kind === 'intent')
@@ -933,7 +1032,7 @@ function Overview({
             {intents.length ? (
               <div className="compact-list">
                 {intents.slice(0, 6).map(item => (
-                  <MiniEntityLink key={item.id} project={project} item={item} view="goals" />
+                  <MiniEntityLink key={item.id} project={project} item={item} view="goals" cachedMeta={resolvedMeta.get(item.id)} />
                 ))}
               </div>
             ) : (
@@ -948,7 +1047,7 @@ function Overview({
             {tasks.length ? (
               <div className="compact-list">
                 {tasks.slice(0, 6).map(item => (
-                  <MiniEntityLink key={item.id} project={project} item={item} view="goals" />
+                  <MiniEntityLink key={item.id} project={project} item={item} view="goals" cachedMeta={resolvedMeta.get(item.id)} />
                 ))}
               </div>
             ) : (
@@ -973,7 +1072,7 @@ function Overview({
           <>
             <div className="compact-list">
               {pending.slice(0, 8).map(item => (
-                <MiniEntityLink key={item.id} project={project} item={item} view="pending" />
+                <MiniEntityLink key={item.id} project={project} item={item} view="pending" cachedMeta={resolvedMeta.get(item.id)} />
               ))}
             </div>
             {pending.length > 8 && (
@@ -995,9 +1094,29 @@ function Overview({
   )
 }
 
-function CheckPanel({ project }: { project: string }) {
+function CheckPanel({
+  project,
+  entityIndex,
+  resolvedMeta,
+}: {
+  project: string
+  entityIndex: Map<string, Entity>
+  resolvedMeta: Map<string, EntityMeta>
+}) {
   const { t } = usePreferences()
   const result = useResource<Check>('/projects/' + encodeURIComponent(project) + '/check')
+
+  const lookup = (entityId: string) => {
+    const item = entityIndex.get(entityId)
+    const meta = resolveEntityMeta(item, resolvedMeta.get(entityId))
+    const fallbackKind = item ? kindLabel(t, item.kind) : t('Сущность', 'Entity')
+    return {
+      title: meta.title || fallbackKind,
+      key: meta.key,
+      view: item ? viewForKind(item.kind) : 'registry',
+    }
+  }
+
   return (
     <State resource={result}>
       {value => (
@@ -1015,32 +1134,46 @@ function CheckPanel({ project }: { project: string }) {
               <p>{t('Сведения о конфликтах недоступны.', 'Conflict information unavailable.')}</p>
             ) : value.open_conflicts.length ? (
               <div className="check-list">
-                {value.open_conflicts.map(conflict => (
-                  <div key={conflict.entity_id} className="impact">
-                    <a
-                      href={href(project, conflict.entity_id, conflict.rev, 'registry', {
-                        fromView: 'checks',
-                        rel: 'open_conflict',
-                      })}
-                    >
-                      <strong>{conflict.title}</strong>
-                      <code>{conflict.entity_id} · v{conflict.rev}</code>
-                    </a>
-                    {conflict.links?.map(link => (
+                {value.open_conflicts.map(conflict => {
+                  const info = lookup(conflict.entity_id)
+                  return (
+                    <div key={conflict.entity_id} className="impact">
                       <a
-                        key={link.target_id + '@' + link.target_rev}
-                        href={href(project, link.target_id, link.target_rev, 'registry', {
-                          from: `${conflict.entity_id}@${conflict.rev}`,
+                        href={href(project, conflict.entity_id, conflict.rev, info.view, {
                           fromView: 'checks',
-                          rel: link.rel_type,
+                          rel: 'open_conflict',
                         })}
+                        title={conflict.entity_id}
                       >
-                        {t('Связанная сущность', 'Related entity')} · v{link.target_rev}
-                        <code>{link.target_id}</code>
+                        <strong>
+                          {info.key && <span className="entity-key">{info.key}</span>}
+                          {conflict.title || info.title}
+                        </strong>
+                        <span className="muted">v{conflict.rev}</span>
                       </a>
-                    ))}
-                  </div>
-                ))}
+                      {conflict.links?.map(link => {
+                        const target = lookup(link.target_id)
+                        return (
+                          <a
+                            key={link.target_id + '@' + link.target_rev}
+                            href={href(project, link.target_id, link.target_rev, target.view, {
+                              from: `${conflict.entity_id}@${conflict.rev}`,
+                              fromView: 'checks',
+                              rel: link.rel_type,
+                            })}
+                            title={link.target_id}
+                          >
+                            <span>
+                              {target.key && <span className="entity-key">{target.key}</span>}
+                              {target.title}
+                            </span>
+                            <span className="muted">v{link.target_rev}</span>
+                          </a>
+                        )
+                      })}
+                    </div>
+                  )
+                })}
               </div>
             ) : (
               <p>{t('Открытых конфликтов не обнаружено.', 'No open conflicts found.')}</p>
@@ -1059,19 +1192,33 @@ function CheckPanel({ project }: { project: string }) {
             </p>
             {value.findings.length ? (
               <div className="check-list">
-                {value.findings.map((finding, i) => (
-                  <a
-                    key={i}
-                    href={href(project, finding.entity_id, finding.rev, 'registry', {
-                      fromView: 'checks',
-                      rel: finding.code,
-                    })}
-                  >
-                    <strong>{finding.code}</strong>
-                    <code>{finding.entity_id}{finding.rev ? ' · v' + finding.rev : ''}</code>
-                    {finding.target_id && <code>{finding.target_id}</code>}
-                  </a>
-                ))}
+                {value.findings.map((finding, i) => {
+                  const info = lookup(finding.entity_id)
+                  const target = finding.target_id ? lookup(finding.target_id) : null
+                  return (
+                    <a
+                      key={i}
+                      href={href(project, finding.entity_id, finding.rev, info.view, {
+                        fromView: 'checks',
+                        rel: finding.code,
+                      })}
+                      title={finding.target_id ? `${finding.entity_id} → ${finding.target_id}` : finding.entity_id}
+                    >
+                      <strong>{finding.code}</strong>
+                      <span className="check-entity-label">
+                        {info.key && <span className="entity-key">{info.key}</span>}
+                        {info.title}
+                        {finding.rev ? ` · v${finding.rev}` : ''}
+                      </span>
+                      {target && (
+                        <span className="muted check-entity-label" title={finding.target_id}>
+                          → {target.key && <span className="entity-key">{target.key}</span>}
+                          {target.title}
+                        </span>
+                      )}
+                    </a>
+                  )
+                })}
               </div>
             ) : (
               <p>{t('Нарушений целостности не обнаружено.', 'No integrity issues found.')}</p>
@@ -1091,41 +1238,54 @@ function CheckPanel({ project }: { project: string }) {
             </p>
             {value.term_impacts.length ? (
               <div className="check-list">
-                {value.term_impacts.map((impact, i) => (
-                  <div key={i} className="impact">
-                    <a
-                      href={href(project, impact.entity_id, impact.rev, 'registry', {
-                        fromView: 'checks',
-                        rel: 'term_impact',
-                      })}
-                    >
-                      <strong>{t('Связанная сущность', 'Related entity')} · v{impact.rev}</strong>
-                      <code>{impact.entity_id}</code>
-                    </a>
-                    <a
-                      href={href(project, impact.term_id, impact.pinned_rev, 'glossary', {
-                        from: `${impact.entity_id}@${impact.rev}`,
-                        fromView: 'checks',
-                        rel: 'pinned_term',
-                      })}
-                    >
-                      {t('Закреплённый термин', 'Pinned term')} v{impact.pinned_rev}
-                    </a>
-                    <a
-                      href={href(project, impact.term_id, impact.latest_term_rev, 'glossary', {
-                        from: `${impact.entity_id}@${impact.rev}`,
-                        fromView: 'checks',
-                        rel: 'latest_term',
-                      })}
-                    >
-                      {t('Новая редакция', 'New revision')} v{impact.latest_term_rev}
-                    </a>
-                    <div className="badges">
-                      {impact.is_latest && <Badge>{t('Последняя', 'Latest')}</Badge>}
-                      {impact.is_approved && <Badge tone="approved">{t('Утверждена', 'Approved')}</Badge>}
+                {value.term_impacts.map((impact, i) => {
+                  const info = lookup(impact.entity_id)
+                  const termInfo = lookup(impact.term_id)
+                  return (
+                    <div key={i} className="impact">
+                      <a
+                        href={href(project, impact.entity_id, impact.rev, info.view, {
+                          fromView: 'checks',
+                          rel: 'term_impact',
+                        })}
+                        title={impact.entity_id}
+                      >
+                        <strong>
+                          {info.key && <span className="entity-key">{info.key}</span>}
+                          {info.title}
+                        </strong>
+                        <span className="muted">v{impact.rev}</span>
+                      </a>
+                      <a
+                        href={href(project, impact.term_id, impact.pinned_rev, 'glossary', {
+                          from: `${impact.entity_id}@${impact.rev}`,
+                          fromView: 'checks',
+                          rel: 'pinned_term',
+                        })}
+                        title={impact.term_id}
+                      >
+                        <span>
+                          {termInfo.key && <span className="entity-key">{termInfo.key}</span>}
+                          {termInfo.title} · v{impact.pinned_rev}
+                        </span>
+                      </a>
+                      <a
+                        href={href(project, impact.term_id, impact.latest_term_rev, 'glossary', {
+                          from: `${impact.entity_id}@${impact.rev}`,
+                          fromView: 'checks',
+                          rel: 'latest_term',
+                        })}
+                        title={impact.term_id}
+                      >
+                        {t('Новая редакция', 'New revision')} v{impact.latest_term_rev}
+                      </a>
+                      <div className="badges">
+                        {impact.is_latest && <Badge>{t('Последняя', 'Latest')}</Badge>}
+                        {impact.is_approved && <Badge tone="approved">{t('Утверждена', 'Approved')}</Badge>}
+                      </div>
                     </div>
-                  </div>
-                ))}
+                  )
+                })}
               </div>
             ) : (
               <p>{t('Потенциальных влияний не обнаружено.', 'No potential impacts found.')}</p>
@@ -1154,8 +1314,20 @@ function useSearch(project: string, candidates: Entity[], query: string, languag
       async function worker() {
         while (!controller.signal.aborted && next < candidates.length) {
           const item = candidates[next++]
-          if ((item.id + ' ' + item.kind + ' ' + kindLabel(t, item.kind)).toLowerCase().includes(key)) {
+          const directHaystack = [
+            item.id,
+            item.kind,
+            kindLabel(t, item.kind),
+            item.key ?? '',
+            item.title ?? '',
+          ]
+            .join(' ')
+            .toLowerCase()
+          if (directHaystack.includes(key)) {
             found.add(item.id)
+            continue
+          }
+          if (item.title && item.title.trim()) {
             continue
           }
           try {
@@ -1191,7 +1363,10 @@ function Workspace({
   entity,
   rev,
   section,
+  initialChip,
   items,
+  entityIndex,
+  resolvedMeta,
   trace,
   parsedFrom,
 }: {
@@ -1199,22 +1374,44 @@ function Workspace({
   entity: string
   rev?: number
   section: Section
+  initialChip: string
   items: Entity[]
+  entityIndex: Map<string, Entity>
+  resolvedMeta: Map<string, EntityMeta>
   trace: TraceContext
   parsedFrom: ParsedFrom | null
 }) {
   const { t, language } = usePreferences()
+  const isDecisionsRules = section.id === 'decisions-rules'
+  const [chip, setChip] = useState(initialChip)
   const [kind, setKind] = useState('')
   const [normative, setNormative] = useState('')
   const [onlyDraft, setOnlyDraft] = useState(Boolean(section.pendingOnly))
   const [query, setQuery] = useState('')
   const [page, setPage] = useState(0)
 
+  useEffect(() => {
+    setChip(initialChip)
+    setPage(0)
+  }, [initialChip])
+
   const scoped = useMemo(() => {
     if (section.pendingOnly) return items.filter(isPendingApproval)
     if (section.kinds) return items.filter(item => section.kinds!.includes(item.kind))
     return items
   }, [items, section])
+
+  const chipDef = isDecisionsRules
+    ? DECISION_RULE_CHIPS.find(c => c.id === chip) ?? DECISION_RULE_CHIPS[0]
+    : null
+  const chipCounts = useMemo(() => {
+    if (!isDecisionsRules) return null
+    const counts = new Map<string, number>()
+    for (const def of DECISION_RULE_CHIPS) {
+      counts.set(def.id, scoped.filter(item => (def.kinds as readonly string[]).includes(item.kind)).length)
+    }
+    return counts
+  }, [isDecisionsRules, scoped])
 
   const options = [...new Set(scoped.map(item => item.kind))].sort()
   const statusOptions = [...new Set(scoped.map(item => item.normative_status))].sort((a, b) =>
@@ -1225,11 +1422,12 @@ function Workspace({
     () =>
       scoped.filter(
         item =>
+          (!chipDef || chipDef.id === 'all' || (chipDef.kinds as readonly string[]).includes(item.kind)) &&
           (!kind || item.kind === kind) &&
           (!normative || JSON.stringify(item.normative_status) === normative) &&
           (!onlyDraft || isPendingApproval(item)),
       ),
-    [scoped, kind, normative, onlyDraft],
+    [scoped, chipDef, kind, normative, onlyDraft],
   )
   const search = useSearch(project, candidates, query, language)
   const pageSize = 16
@@ -1238,7 +1436,36 @@ function Workspace({
   const visible = search?.items.slice(currentPage * pageSize, (currentPage + 1) * pageSize) ?? []
 
   return (
-    <div className="workspace">
+    <div className="workspace-stack">
+      {isDecisionsRules && chipCounts && (
+        <div className="chip-bar" role="group" aria-label={t('Фильтр по типу', 'Filter by type')}>
+          {DECISION_RULE_CHIPS.map(def => {
+            const count = chipCounts.get(def.id) ?? 0
+            const active = (chipDef?.id ?? 'all') === def.id
+            return (
+              <button
+                key={def.id}
+                type="button"
+                className={
+                  'filter-chip' +
+                  (active ? ' is-active' : '') +
+                  (count === 0 && def.id !== 'all' ? ' is-zero' : '')
+                }
+                aria-pressed={active}
+                onClick={() => {
+                  setChip(def.id)
+                  setKind('')
+                  setPage(0)
+                }}
+              >
+                <span>{t(def.label[0], def.label[1])}</span>
+                <span className="chip-count">{count}</span>
+              </button>
+            )
+          })}
+        </div>
+      )}
+      <div className="workspace">
       <aside className="sidebar">
         <div className="list-heading">
           <h2>{t('Сущности', 'Entities')}</h2>
@@ -1324,6 +1551,7 @@ function Workspace({
                   project={project}
                   selected={entity === item.id}
                   view={section.id}
+                  cachedMeta={resolvedMeta.get(item.id)}
                 />
               ))}
             </nav>
@@ -1362,6 +1590,8 @@ function Workspace({
             entity={entity}
             rev={rev}
             view={section.id}
+            entityIndex={entityIndex}
+            resolvedMeta={resolvedMeta}
             trace={trace}
             parsedFrom={parsedFrom}
           />
@@ -1373,13 +1603,25 @@ function Workspace({
         )}
       </article>
     </div>
+    </div>
   )
 }
 
-function EntityRow({ item, project, selected, view }: { item: Entity; project: string; selected: boolean; view: View }) {
+function EntityRow({
+  item,
+  project,
+  selected,
+  view,
+  cachedMeta,
+}: {
+  item: Entity
+  project: string
+  selected: boolean
+  view: View
+  cachedMeta?: EntityMeta
+}) {
   const { t } = usePreferences()
-  const detail = useResource<Detail>(entityPath(project, item.id))
-  const title = detail.state === 'ready' ? titleOf(detail.value.latest) : ''
+  const meta = resolveEntityMeta(item, cachedMeta)
   const isWithdrawn = item.normative_force === 'withdrawn' || item.normative_status === 'withdrawn'
   return (
     <a
@@ -1388,11 +1630,14 @@ function EntityRow({ item, project, selected, view }: { item: Entity; project: s
       aria-current={selected ? 'page' : undefined}
     >
       <div className="entity-meta">
-        <span>{kindLabel(t, item.kind)}</span>
+        <span>
+          {meta.key && <span className="entity-key">{meta.key}</span>}
+          {kindLabel(t, item.kind)}
+        </span>
         <span>v{item.head_rev}</span>
       </div>
-      <div className="entity-title" title={title || kindLabel(t, item.kind)}>
-        {title || (detail.state === 'loading' ? t('Загрузка…', 'Loading…') : kindLabel(t, item.kind))}
+      <div className="entity-title" title={meta.title || kindLabel(t, item.kind)}>
+        {meta.title || kindLabel(t, item.kind)}
       </div>
       <div className="badges">
         <Badge tone={isWithdrawn ? 'danger' : undefined}>{statusLabel(t, item.normative_status)}</Badge>
@@ -1499,6 +1744,8 @@ function EntityDetail({
   entity,
   rev,
   view,
+  entityIndex,
+  resolvedMeta,
   trace,
   parsedFrom,
 }: {
@@ -1506,6 +1753,8 @@ function EntityDetail({
   entity: string
   rev?: number
   view: View
+  entityIndex: Map<string, Entity>
+  resolvedMeta: Map<string, EntityMeta>
   trace: TraceContext
   parsedFrom: ParsedFrom | null
 }) {
@@ -1530,6 +1779,8 @@ function EntityDetail({
             entity={entity}
             activeRev={activeRev}
             view={view}
+            entityIndex={entityIndex}
+            resolvedMeta={resolvedMeta}
             trace={trace}
             parsedFrom={parsedFrom}
             detail={value}
@@ -1551,6 +1802,8 @@ function EntityDetailLoaded({
   entity,
   activeRev,
   view,
+  entityIndex,
+  resolvedMeta,
   trace,
   parsedFrom,
   detail,
@@ -1565,6 +1818,8 @@ function EntityDetailLoaded({
   entity: string
   activeRev: number
   view: View
+  entityIndex: Map<string, Entity>
+  resolvedMeta: Map<string, EntityMeta>
   trace: TraceContext
   parsedFrom: ParsedFrom | null
   detail: Detail
@@ -1578,6 +1833,10 @@ function EntityDetailLoaded({
   const { t } = usePreferences()
   const path = entityPath(project, entity)
   const activeRevision = useResource<Revision>(path + '/revisions/' + activeRev)
+  const displayKey = keyOf(detail.latest) ?? entityIndex.get(entity)?.key ?? resolvedMeta.get(entity)?.key ?? null
+  const decidedWithoutHuman = detail.latest.content['decided_without_human'] === true
+  const approveHref =
+    '/owner?project_id=' + encodeURIComponent(project) + '&entity_id=' + encodeURIComponent(entity)
 
   const inspectorExtraFields = useMemo<TechnicalInspectorExtraField[]>(() => {
     const extras: TechnicalInspectorExtraField[] = []
@@ -1617,37 +1876,43 @@ function EntityDetailLoaded({
 
       <div className="detail-heading">
         <div>
-          <div className="eyebrow">{kindLabel(t, detail.latest.kind)}</div>
           <h1>{displayTitle}</h1>
-        </div>
-        <div className="badges">
-          <Badge tone={forceTone(force)}>{forceLabel(t, force)}</Badge>
-          {hasDraftAhead && <Badge tone="warning">{t('Ожидает утверждения', 'Pending approval')}</Badge>}
-          <Badge tone="neutral">v{detail.latest.rev}</Badge>
         </div>
       </div>
 
-      <div className="status-grid">
-        <div>
-          <small>{t('Последняя редакция', 'Latest revision')}</small>
-          <a href={href(project, entity, detail.latest.rev, view)}>v{detail.latest.rev}</a>
-        </div>
-        <div>
-          <small>{t('Утверждённая редакция', 'Approved revision')}</small>
+      <div className="doc-meta-bar">
+        <div className="doc-meta-items">
+          {displayKey && <span className="entity-key doc-meta-key">{displayKey}</span>}
+          <span className="doc-meta-kind">{kindLabel(t, detail.latest.kind)}</span>
+          <span className="doc-meta-sep" aria-hidden="true">·</span>
+          <a className="doc-meta-rev" href={href(project, entity, detail.latest.rev, view)}>
+            v{detail.latest.rev}
+          </a>
+          <Badge tone={forceTone(force)}>{statusLabel(t, detail.latest.normative_status)}</Badge>
           {detail.approved ? (
-            <a href={href(project, entity, detail.approved.rev, view)}>v{detail.approved.rev}</a>
+            <a className="doc-meta-approved" href={href(project, entity, detail.approved.rev, view)}>
+              <Badge tone={force === 'withdrawn' ? 'danger' : 'approved'}>
+                {force === 'withdrawn'
+                  ? forceLabel(t, force)
+                  : `${t('Утверждена', 'Approved')} v${detail.approved.rev}`}
+              </Badge>
+            </a>
           ) : (
-            <strong>{t('Отсутствует', 'None')}</strong>
+            <Badge tone="neutral">{t('Черновик', 'Draft')}</Badge>
+          )}
+          {hasDraftAhead && detail.approved !== null && (
+            <Badge tone="warning">{t('Есть неутверждённый черновик', 'Draft ahead')}</Badge>
+          )}
+          {decidedWithoutHuman && (
+            <Badge tone="warning">{t('Принято автономно', 'Decided autonomously')}</Badge>
           )}
         </div>
-        <div>
-          <small>{t('Статус последней редакции', 'Latest revision status')}</small>
-          <strong>{statusLabel(t, detail.latest.normative_status)}</strong>
-        </div>
-        <div>
-          <small>{t('Нормативная сила', 'Normative force')}</small>
-          <Badge tone={forceTone(force)}>{forceLabel(t, force)}</Badge>
-        </div>
+        {hasDraftAhead && (
+          <a className="approve-cta" href={approveHref}>
+            <ExternalLink size={14} aria-hidden="true" />
+            <span>{t('Утвердить', 'Approve')}</span>
+          </a>
+        )}
       </div>
 
       <Tabs.Root
@@ -1674,19 +1939,31 @@ function EntityDetailLoaded({
             </p>
           )}
           <State resource={activeRevision}>
-            {value => (
-              <section className="card">
-                <div className="detail-heading">
-                  <h2>
-                    {t('Редакция', 'Revision')} v{value.rev}
-                    {value.rev !== detail.latest.rev && titleOf(value) ? ': ' + titleOf(value) : ''}
-                  </h2>
-                  <Badge>{statusLabel(t, value.normative_status)}</Badge>
-                </div>
-                <h3>{t('Содержимое', 'Content')}</h3>
-                <StructuredFields value={value.content} />
-              </section>
-            )}
+            {value => {
+              const lead = leadFieldOf(value.content)
+              const excludeKeys = lead ? ['title', lead.key] : ['title']
+              const hasMoreFields = hasVisibleStructuredFields(value.content, true, excludeKeys)
+              return (
+                <>
+                  {value.rev !== detail.latest.rev && (
+                    <div className="doc-old-rev-notice">
+                      <Badge tone="neutral">{t('Просмотр редакции', 'Viewing revision')} v{value.rev}</Badge>
+                      {titleOf(value) && <strong>{titleOf(value)}</strong>}
+                      <Badge>{statusLabel(t, value.normative_status)}</Badge>
+                    </div>
+                  )}
+                  {lead && <p className="doc-lead">{lead.text}</p>}
+                  {hasMoreFields && (
+                    <section className="card doc-fields-card">
+                      <StructuredFields value={value.content} excludeKeys={excludeKeys} />
+                    </section>
+                  )}
+                  {!lead && !hasMoreFields && (
+                    <p className="muted notice">{t('Нет дополнительных полей для отображения.', 'No additional fields to display.')}</p>
+                  )}
+                </>
+              )
+            }}
           </State>
           {detail.latest.kind === 'task' && (
             <TaskExecutionEvidence project={project} taskId={entity} taskRev={activeRev} view={view} />
@@ -1702,6 +1979,8 @@ function EntityDetailLoaded({
                 rev={activeRev}
                 revision={value}
                 view={view}
+                entityIndex={entityIndex}
+                resolvedMeta={resolvedMeta}
               />
             )}
           </State>
@@ -1798,19 +2077,36 @@ function EntityLinksTab({
   rev,
   revision,
   view,
+  entityIndex,
+  resolvedMeta,
 }: {
   project: string
   entity: string
   rev: number
   revision: Revision
   view: View
+  entityIndex: Map<string, Entity>
+  resolvedMeta: Map<string, EntityMeta>
 }) {
   const { t } = usePreferences()
   const cache = useContext(ProjectCache)
   const base = entityPath(project, entity)
   const reverseTrace = useResource<ReverseTrace>(base + '/revisions/' + rev + '/reverse-trace')
   const impact = useResource<EntityImpact>(base + '/impact')
-  const [nodeMeta, setNodeMeta] = useState<Map<string, { title: string; kind: string }>>(() => new Map())
+  const [nodeMeta, setNodeMeta] = useState<Map<string, { title: string; kind: string; key: string | null }>>(() => new Map())
+
+  const lookupNode = (entityId: string, nodeRev: number, fallbackKind = 'entity') => {
+    const revMeta = nodeMeta.get(`${entityId}@${nodeRev}`)
+    const item = entityIndex.get(entityId)
+    const cached = resolveEntityMeta(item, resolvedMeta.get(entityId))
+    const title = revMeta?.title || cached.title || ''
+    const key = revMeta?.key ?? cached.key
+    const kind = revMeta?.kind || item?.kind || fallbackKind
+    return {
+      kind,
+      title: formatKeyPrefix(key, title),
+    }
+  }
 
   useEffect(() => {
     if (!cache) return
@@ -1824,11 +2120,15 @@ function EntityLinksTab({
       }
     }
     const unique = new Map<string, { entityId: string; rev: number }>()
-    for (const ref of refs) unique.set(`${ref.entityId}@${ref.rev}`, ref)
+    for (const ref of refs) {
+      const existing = entityIndex.get(ref.entityId)
+      const hasFreshTitle = existing && existing.head_rev === ref.rev && Boolean(existing.title && existing.title.trim())
+      if (!hasFreshTitle) unique.set(`${ref.entityId}@${ref.rev}`, ref)
+    }
     if (unique.size === 0) return
 
     const controller = new AbortController()
-    const updates = new Map<string, { title: string; kind: string }>()
+    const updates = new Map<string, { title: string; kind: string; key: string | null }>()
     const queue = [...unique.values()]
     let next = 0
 
@@ -1839,7 +2139,7 @@ function EntityLinksTab({
         try {
           const target = await cache!.read<Revision>(entityPath(project, ref.entityId) + '/revisions/' + ref.rev)
           if (controller.signal.aborted) return
-          updates.set(key, { title: titleOf(target), kind: target.kind })
+          updates.set(key, { title: titleOf(target), kind: target.kind, key: keyOf(target) })
         } catch {
           // Ignore individual failures; fallback labels apply.
         }
@@ -1857,39 +2157,39 @@ function EntityLinksTab({
     })
 
     return () => controller.abort()
-  }, [cache, project, revision.links, reverseTrace])
+  }, [cache, project, revision.links, reverseTrace, entityIndex])
 
   const outgoingNodes = useMemo<GraphNode[]>(
     () =>
       revision.links.map(link => {
-        const meta = nodeMeta.get(`${link.target_id}@${link.target_rev}`)
+        const meta = lookupNode(link.target_id, link.target_rev, 'entity')
         return {
           entityId: link.target_id,
           rev: link.target_rev,
-          kind: meta?.kind ?? 'entity',
-          title: meta?.title || '',
+          kind: meta.kind,
+          title: meta.title,
           relType: link.rel_type,
           rationale: link.rationale,
         }
       }),
-    [revision.links, nodeMeta],
+    [revision.links, nodeMeta, entityIndex, resolvedMeta],
   )
 
   const incomingNodes = useMemo<GraphNode[]>(() => {
     if (reverseTrace.state !== 'ready') return []
     return reverseTrace.value.dependents.map(dep => {
-      const meta = nodeMeta.get(`${dep.entity_id}@${dep.rev}`)
+      const meta = lookupNode(dep.entity_id, dep.rev, dep.kind)
       return {
         entityId: dep.entity_id,
         rev: dep.rev,
         kind: dep.kind,
-        title: meta?.title || '',
+        title: meta.title,
         relType: dep.rel_type,
         isStale: dep.is_stale,
         rationale: dep.rationale,
       }
     })
-  }, [reverseTrace, nodeMeta])
+  }, [reverseTrace, nodeMeta, entityIndex, resolvedMeta])
 
   const handleSelectNode = (targetId: string, targetRev: number, relType: string) => {
     location.hash = href(project, targetId, targetRev, view, {
@@ -1962,7 +2262,7 @@ function EntityLinksTab({
               {data.dependents.length ? (
                 <div className="links">
                   {data.dependents.map((dep, i) => {
-                    const meta = nodeMeta.get(`${dep.entity_id}@${dep.rev}`)
+                    const meta = lookupNode(dep.entity_id, dep.rev, dep.kind)
                     return (
                       <a
                         key={`${dep.entity_id}@${dep.rev}:${dep.rel_type}:${i}`}
@@ -1973,7 +2273,7 @@ function EntityLinksTab({
                         })}
                       >
                         <div>
-                          <strong>{meta?.title || kindLabel(t, dep.kind)}</strong>
+                          <strong>{meta.title || kindLabel(t, dep.kind)}</strong>
                         </div>
                         <div className="badges">
                           <span>v{dep.rev}</span>
@@ -2007,7 +2307,7 @@ function EntityLinksTab({
             data.stale_dependents.length ? (
               <div className="links">
                 {data.stale_dependents.map((dep, i) => {
-                  const meta = nodeMeta.get(`${dep.entity_id}@${dep.rev}`)
+                  const meta = lookupNode(dep.entity_id, dep.rev, dep.kind)
                   return (
                     <a
                       key={`${dep.entity_id}@${dep.rev}:${dep.rel_type}:${i}`}
@@ -2018,7 +2318,7 @@ function EntityLinksTab({
                       })}
                     >
                       <div>
-                        <strong>{meta?.title || kindLabel(t, dep.kind)}</strong>
+                        <strong>{meta.title || kindLabel(t, dep.kind)}</strong>
                       </div>
                       <div className="badges">
                         <span>v{dep.rev}</span>
