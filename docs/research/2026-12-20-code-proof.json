@@ -1,0 +1,254 @@
+{
+  "kind": "research_delta",
+  "schema_version": "0.1.0",
+  "status": "preliminary_non_normative",
+  "date": "2026-12-20",
+  "basis_revision": "de7992961f59d16fb974b4219f1326f7ecf18f4f",
+  "upstream": {
+    "repository": "facebookresearch/code-proof",
+    "revision": "a9855841611852b50c570ee90a2f27e60556946c",
+    "files": [
+      {
+        "path": "README.md",
+        "git_blob_sha": "9858291c14022d62c2f2f7163841ae4358e71160",
+        "url": "https://github.com/facebookresearch/code-proof/blob/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "sha256": null
+      },
+      {
+        "path": "LICENSE",
+        "git_blob_sha": "e2b4baff2bb25d888d909cf0802bb3eb36150007",
+        "url": "https://github.com/facebookresearch/code-proof/blob/a9855841611852b50c570ee90a2f27e60556946c/LICENSE",
+        "sha256": null
+      },
+      {
+        "path": "skills/code-proof/SKILL.md",
+        "git_blob_sha": "3360181be058e0a727f8e2dfe12d6f40cb1bb32b",
+        "url": "https://github.com/facebookresearch/code-proof/blob/a9855841611852b50c570ee90a2f27e60556946c/skills/code-proof/SKILL.md",
+        "sha256": null
+      },
+      {
+        "path": "skills/code-proof/PINS.toml",
+        "git_blob_sha": "f5f9ce63646b8151db02d8c38cb321c19b2f2792",
+        "url": "https://github.com/facebookresearch/code-proof/blob/a9855841611852b50c570ee90a2f27e60556946c/skills/code-proof/PINS.toml",
+        "sha256": null
+      }
+    ]
+  },
+  "records": [
+    {
+      "id": "CP-01",
+      "statement": "Три уровня проверки",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 7,
+        "line_end": 7
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Выбирать силу гарантии по свойству, риску и бюджету; не считать режимы обязательными этапами.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-21"
+        }
+      ]
+    },
+    {
+      "id": "CP-02",
+      "statement": "Воспроизведение контрпримера",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 13,
+        "line_end": 13
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Проверять контрпример на исходной реализации; отсутствие воспроизведения оставляет вопрос открытым.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-29"
+        }
+      ]
+    },
+    {
+      "id": "CP-03",
+      "statement": "Журнал упрощений модели",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 9,
+        "line_end": 9
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Фиксировать упрощения и их влияние на область доказательства.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-07"
+        }
+      ]
+    },
+    {
+      "id": "CP-04",
+      "statement": "Проверяемая семантика языка",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 13,
+        "line_end": 13
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Тестировать формальную семантику относительно закреплённого компилятора; тесты не доказывают полную эквивалентность.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-05"
+        }
+      ]
+    },
+    {
+      "id": "CP-05",
+      "statement": "Расширяемые модели языков",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 17,
+        "line_end": 17
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Расширять семантику только для используемых конструкций и проверять расширения.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-15"
+        }
+      ]
+    },
+    {
+      "id": "CP-06",
+      "statement": "Доверенная база Cert",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 13,
+        "line_end": 13
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Явно фиксировать Csem, frontend, libc, утверждение и изменения SafeC; не переносить гарантию на бинарник.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-06"
+        }
+      ]
+    },
+    {
+      "id": "CP-07",
+      "statement": "Невакуозность и повторное извлечение",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 79,
+        "line_end": 79
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Проверять достижимость предпосылок, отсутствие sorry, аксиомы, replay и соответствие извлечения.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-11"
+        }
+      ]
+    },
+    {
+      "id": "CP-08",
+      "statement": "Безопасность запуска проверок",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 101,
+        "line_end": 101
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Изолировать недоверенный код: Lean и replay исполняют код.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-18"
+        }
+      ]
+    },
+    {
+      "id": "CP-09",
+      "statement": "Закрепление компонентов",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 15,
+        "line_end": 15
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Привязывать свидетельство к версиям семантики и инструментов.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-19"
+        }
+      ]
+    },
+    {
+      "id": "CP-10",
+      "statement": "Границы отчёта",
+      "source": {
+        "path": "../../sources/repositories/facebookresearch/code-proof/a9855841611852b50c570ee90a2f27e60556946c/README.md",
+        "upstream_revision": "a9855841611852b50c570ee90a2f27e60556946c",
+        "line_start": 5,
+        "line_end": 5
+      },
+      "assessment": {
+        "recommendation": "adapt",
+        "rationale": "Указывать режим, свойство и непроверенную область.",
+        "decision_status": "not_decided"
+      },
+      "relations": [
+        {
+          "kind": "complements",
+          "target_id": "FV-23"
+        }
+      ]
+    }
+  ],
+  "open_questions": [
+    "CA-04: условия делегирования формализации",
+    "FRET: проверка выразительности и смыслового соответствия",
+    "Сравнение режимов с Rattle и Anneal"
+  ]
+}
