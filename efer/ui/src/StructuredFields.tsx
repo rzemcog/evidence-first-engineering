@@ -2,6 +2,10 @@ import { usePreferences } from './preferences'
 
 const labels: Record<string, [string, string]> = {
   title: ['Название', 'Title'], name: ['Название', 'Name'], term: ['Термин', 'Term'],
+  key: ['Код', 'Key'], category: ['Категория', 'Category'], categories: ['Категории', 'Categories'],
+  reason: ['Причина', 'Reason'], basis_intent: ['Основание', 'Basis intent'],
+  decided_without_human: ['Принято автономно', 'Decided autonomously'],
+  idea_status: ['Статус идеи', 'Idea status'],
   text: ['Текст', 'Text'], statement: ['Формулировка', 'Statement'], description: ['Описание', 'Description'],
   definition: ['Определение', 'Definition'], rationale: ['Обоснование', 'Rationale'],
   criteria: ['Критерии', 'Criteria'], acceptance_criteria: ['Критерии приёмки', 'Acceptance criteria'],
@@ -9,10 +13,11 @@ const labels: Record<string, [string, string]> = {
   source: ['Источник', 'Source'], evidence: ['Свидетельства', 'Evidence'],
   status: ['Статус', 'Status'], result: ['Результат', 'Result'], notes: ['Примечания', 'Notes'],
   alternatives: ['Альтернативы', 'Alternatives'], consequences: ['Последствия', 'Consequences'],
-  scope: ['Область применения', 'Scope'], value: ['Значение', 'Value'],
+  scope: ['Область действия', 'Scope'], value: ['Значение', 'Value'],
   checks: ['Проверки', 'Checks'], claim: ['Утверждение', 'Claim'], enforcement: ['Механизм обеспечения', 'Enforcement'],
   failure: ['Сбой', 'Failure'], response: ['Реакция', 'Response'],
 }
+const HIDDEN_SERVICE_KEYS = new Set(['record_type', 'normative_status'])
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value)
 }
@@ -28,7 +33,8 @@ function ContentValue({ value }: { value: unknown }) {
   const { t } = usePreferences()
   if (value === null) return <span className="muted">null</span>
   if (typeof value === 'string') return value === '' ? <span className="muted">{t('Пустая строка', 'Empty string')}</span> : <div className="content-text">{value}</div>
-  if (typeof value === 'boolean' || typeof value === 'number') return <span>{String(value)}</span>
+  if (typeof value === 'boolean') return <span>{value ? t('Да', 'Yes') : t('Нет', 'No')}</span>
+  if (typeof value === 'number') return <span>{String(value)}</span>
   if (Array.isArray(value)) {
     if (!value.length) return <span className="muted">{t('Пустой список', 'Empty list')}</span>
     if (value.every(isRecord)) {
@@ -42,8 +48,9 @@ function ContentValue({ value }: { value: unknown }) {
   if (isRecord(value)) return <StructuredFields value={value} />
   return <span className="muted">{t('Нет значения', 'No value')}</span>
 }
-export function StructuredFields({ value }: { value: Record<string, unknown> }) {
+export function StructuredFields({ value, hideServiceKeys = true }: { value: Record<string, unknown>; hideServiceKeys?: boolean }) {
   const { t } = usePreferences()
-  return Object.keys(value).length ? <dl className="fields structured-fields">{Object.entries(value).map(([key, data]) =>
+  const entries = Object.entries(value).filter(([key]) => !hideServiceKeys || !HIDDEN_SERVICE_KEYS.has(key))
+  return entries.length ? <dl className="fields structured-fields">{entries.map(([key, data]) =>
     <div key={key}><dt><FieldLabel name={key} /></dt><dd><ContentValue value={data} /></dd></div>)}</dl> : <p className="muted">{t('Нет данных', 'No data')}</p>
 }

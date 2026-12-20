@@ -76,15 +76,26 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .project-bar select { width: auto; min-width: 220px; max-width: 100% }
 .project-id { overflow-wrap: anywhere; font-family: ui-monospace, monospace; font-size: .74rem }
 .app-shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 24px; align-items: start }
-.navigation { display: grid; gap: 4px; padding: 10px 0; position: sticky; top: 16px }
-.nav-project { min-width: 0; padding: 0 12px 12px; margin-bottom: 6px; border-bottom: 1px solid var(--line) }
+.navigation { display: grid; gap: 14px; padding: 10px 0; position: sticky; top: 16px }
+.nav-project { min-width: 0; padding: 0 12px 12px; border-bottom: 1px solid var(--line) }
 .nav-project small,.nav-project strong { display: block; overflow-wrap: anywhere }
 .nav-project strong { margin-top: 4px; font-size: 1rem; font-weight: 650 }
-.navigation a { display: flex; position: relative; align-items: center; gap: 10px; min-height: 40px; padding: 9px 11px; border: 1px solid transparent; border-radius: 7px; color: var(--subtle); font-weight: 500; line-height: 1.3 }
+.nav-group { display: grid; gap: 4px }
+.nav-group-label { padding: 0 11px 2px; font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--subtle) }
+.nav-group-items { display: grid; gap: 2px }
+.nav-group-collapsible { border-top: 1px solid var(--line); padding-top: 10px }
+.nav-group-summary { list-style: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 11px; border-radius: 6px; font-size: .72rem; font-weight: 650; text-transform: uppercase; letter-spacing: .06em; color: var(--subtle); cursor: pointer; user-select: none }
+.nav-group-summary::-webkit-details-marker { display: none }
+.nav-group-summary:hover { color: var(--ink); background: var(--raised) }
+.nav-chevron { flex-shrink: 0; transition: transform 150ms ease }
+.nav-group-collapsible[open] .nav-chevron { transform: rotate(180deg) }
+.nav-group-collapsible[open] .nav-group-summary { margin-bottom: 4px }
+.navigation a { display: flex; position: relative; align-items: center; gap: 10px; min-height: 38px; padding: 8px 11px; border: 1px solid transparent; border-radius: 7px; color: var(--subtle); font-weight: 500; line-height: 1.3 }
 .navigation a svg { flex: 0 0 auto }
 .navigation a span:first-of-type { flex: 1 }
 .navigation a:hover,.navigation a[aria-current="page"] { color: var(--ink); background: var(--selection); text-decoration: none }
 .navigation a[aria-current="page"] { border-color: var(--line); font-weight: 650 }
+.nav-count { display: inline-flex; align-items: center; justify-content: center; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: var(--warn-bg); color: var(--warn); font-size: .7rem; font-weight: 700; font-variant-numeric: tabular-nums }
 .planned-dot { width: 6px; height: 6px; background: var(--subtle); border-radius: 50%; flex: 0 0 6px }
 .section-body { min-width: 0 }
 .section-heading { margin: 8px 0 20px }
@@ -113,10 +124,19 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .detail-heading h1 { font-size: 1.45rem }
 .detail-heading>.badge { flex-shrink: 0 }
 .eyebrow { font-size: .75rem; color: var(--subtle); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px }
-.status-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 8px; margin: 12px 0 }
+.status-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 12px 0 }
 .status-grid>div { background: var(--raised); padding: 12px; border-radius: 7px; overflow-wrap: anywhere }
 .status-grid small,.status-grid strong,.status-grid a { display: block }
 .status-grid a,.status-grid strong { font-size: 1rem; font-weight: 650; margin-top: 4px }
+.entity-tabs { margin-top: 14px }
+.entity-tablist { display: flex; gap: 4px; flex-wrap: wrap; border-bottom: 1px solid var(--line); padding-bottom: 0; margin-bottom: 4px }
+.entity-tab { appearance: none; background: transparent; border: 0; border-bottom: 2px solid transparent; padding: 9px 14px; font-size: .88rem; font-weight: 600; color: var(--subtle); cursor: pointer; margin-bottom: -1px; border-radius: 6px 6px 0 0; transition: color 120ms ease, background 120ms ease, border-color 120ms ease }
+.entity-tab:hover { color: var(--ink); background: var(--raised) }
+.entity-tab[data-active],.entity-tab[aria-selected="true"] { color: var(--link); border-bottom-color: var(--focus); background: transparent }
+.entity-tabpanel { min-width: 0; outline: none }
+.links-tab { display: grid; gap: 0 }
+.ov-health-cta:hover,.ov-status-draft:hover,.ov-group-row:hover { border-color: var(--focus) !important; background: var(--selection) !important; text-decoration: none }
+.ov-visuals { margin-bottom: 4px }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; margin-top: 16px; min-width: 0 }
 .card>p:last-child { margin-bottom: 0 }
 .history { display: flex; gap: 8px; flex-wrap: wrap }
@@ -194,7 +214,10 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .compact-item-main strong { font-size: .9rem; overflow-wrap: anywhere }
 .queue-more { margin-top: 10px; font-size: .85rem }
 .trace-breadcrumbs { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 12px; margin-bottom: 14px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised) }
-.trace-trail { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .84rem }
+.trace-trail { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .84rem; list-style: none; margin: 0; padding: 0 }
+.trace-trail li { display: inline-flex; align-items: center; gap: 6px; margin: 0 }
+.trace-trail li[aria-current="page"] { color: var(--ink); font-weight: 600 }
+.trace-sep { color: var(--subtle) }
 .back-link { display: inline-flex; align-items: center; gap: 5px; font-size: .82rem; font-weight: 600; white-space: nowrap }
 .approval-summary { margin-top: 10px; font-size: .85rem }
 .warning-banner { display: flex; align-items: center; gap: 8px; background: var(--warn-bg); color: var(--warn); border-radius: 6px; margin-bottom: 10px }
@@ -213,15 +236,19 @@ main { max-width: 1800px; margin: auto; padding: 18px 24px }
 .mini-event { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: .82rem }
 @media (max-width: 1180px) {
   main { padding: 16px }
-  .app-shell { grid-template-columns: 190px minmax(0,1fr); gap: 16px }
+  .app-shell { grid-template-columns: 196px minmax(0,1fr); gap: 16px }
   .workspace { grid-template-columns: minmax(240px, 280px) minmax(0,1fr) }
-  .status-grid { grid-template-columns: 1fr }
 }
 @media (max-width: 960px) {
   .app-shell { grid-template-columns: 1fr; gap: 12px }
-  .navigation { display: flex; overflow-x: auto; position: static; padding: 4px 0 }
+  .navigation { display: grid; gap: 8px; position: static; padding: 6px 0 }
   .nav-project { display: none }
+  .nav-group-items { display: flex; overflow-x: auto; gap: 4px; padding-bottom: 2px }
   .navigation a { flex-shrink: 0; white-space: nowrap }
+  .nav-group-collapsible { border-top: 0; padding-top: 0 }
+}
+@media (max-width: 720px) {
+  .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
 }
 @media (max-width: 700px) {
   main { padding: 10px }
