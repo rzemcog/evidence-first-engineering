@@ -532,8 +532,13 @@ export function EntityGraph({ current, incoming, outgoing, onSelectNode, t }: En
             style={{ cursor: 'pointer', outline: 'none' }}
             onClick={() => setExpandedIn(v => !v)}
             onKeyDown={e => handleToggleKey(e, () => setExpandedIn(v => !v))}
+            onFocus={() => setFocusedKey('toggle-in')}
+            onBlur={() => setFocusedKey(prev => (prev === 'toggle-in' ? null : prev))}
           >
-            <rect width={nodeW} height={26} rx={6} fill="var(--raised)" stroke="var(--line)" strokeWidth={1} />
+            {focusedKey === 'toggle-in' && (
+              <rect x={-3} y={-3} width={nodeW + 6} height={32} rx={9} fill="none" stroke="var(--focus)" strokeWidth={2} />
+            )}
+            <rect width={nodeW} height={26} rx={6} fill="var(--raised)" stroke={focusedKey === 'toggle-in' ? 'var(--focus)' : 'var(--line)'} strokeWidth={1} />
             <text x={nodeW / 2} y={17} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--link)">
               {hiddenIn > 0 ? t(`+${hiddenIn} ещё`, `+${hiddenIn} more`) : t('Свернуть', 'Collapse')}
             </text>
@@ -549,8 +554,13 @@ export function EntityGraph({ current, incoming, outgoing, onSelectNode, t }: En
             style={{ cursor: 'pointer', outline: 'none' }}
             onClick={() => setExpandedOut(v => !v)}
             onKeyDown={e => handleToggleKey(e, () => setExpandedOut(v => !v))}
+            onFocus={() => setFocusedKey('toggle-out')}
+            onBlur={() => setFocusedKey(prev => (prev === 'toggle-out' ? null : prev))}
           >
-            <rect width={nodeW} height={26} rx={6} fill="var(--raised)" stroke="var(--line)" strokeWidth={1} />
+            {focusedKey === 'toggle-out' && (
+              <rect x={-3} y={-3} width={nodeW + 6} height={32} rx={9} fill="none" stroke="var(--focus)" strokeWidth={2} />
+            )}
+            <rect width={nodeW} height={26} rx={6} fill="var(--raised)" stroke={focusedKey === 'toggle-out' ? 'var(--focus)' : 'var(--line)'} strokeWidth={1} />
             <text x={nodeW / 2} y={17} textAnchor="middle" fontSize={11} fontWeight={600} fill="var(--link)">
               {hiddenOut > 0 ? t(`+${hiddenOut} ещё`, `+${hiddenOut} more`) : t('Свернуть', 'Collapse')}
             </text>

@@ -55,6 +55,10 @@
 
 **Частично сохранён:** [снимок](repositories/anthropics/rattle/3237c1496bb7566637d2bacf51c67d8c984d4e56/README.source.md), README, threat model, AnTT README, LICENSE, NOTICE и оба основных SKILL.md, три reference-файла. SHA-256 отсутствует, Git blob SHA сохранены; байтовая идентичность не установлена. Пост не сохранён: прямой URL и право перепубликации неизвестны. [Исследование](../docs/research/2026-12-19-rattle.md).
 
+### Visual-First UI/UX EFER (2026-12-20)
+
+[Исследование](../docs/research/2026-12-20-efer-visual-first-ui-research.md). Внешние справочные материалы веб-документации ([Linear Docs](https://linear.app/docs), [GitHub Keyboard Shortcuts](https://docs.github.com/en/get-started/accessibility/keyboard-shortcuts), [GitHub Status Checks](https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-status-checks), [Stripe Workbench](https://docs.stripe.com/workbench), [Apple HIG — Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Base UI Accessibility](https://base-ui.com/react/overview/accessibility), [WAI-ARIA APG](https://www.w3.org/WAI/ARIA/apg/patterns/landmarks/)): **не сохранены**. Дата обзора `2026-12-20`; динамические веб-страницы, исходные байты, SHA-256 и права полного воспроизведения в публичном репозитории не установлены. Локальный код `efer/ui/package.json` и `efer/ui/src/` проверен напрямую в репозитории.
+
 ## Пользовательские и пилотные наблюдения
 
 - Обезличенное внешнее наблюдение о потере пользовательских возможностей при консолидации UI, приведённое в [исследовательском draft от 2026-12-11](../docs/research/requirements-management/2026-12-11-consolidation-parity-gate.md): статус — **не сохранён**. Исходные прикладные артефакты и их точная версия в репозитории EFE отсутствуют; разрешение на их публикацию не установлено. Идентификация и оригинальный URL — `UNKNOWN` в публичном контуре. Пределы проверки: сообщение о наблюдении, независимая проверка первичных артефактов и воспроизведение не выполнены (`UNVERIFIED`); локальная копия и SHA-256 отсутствуют.
