@@ -1918,12 +1918,23 @@ def _render_setup(error_msg: str | None = None, status_code: int = 200) -> HTMLR
     return _owner_page("EFER — Первичная настройка", body, status_code=status_code)
 
 
-def _render_login(error_msg: str | None = None, status_code: int = 200) -> HTMLResponse:
+def _safe_owner_next(value: str | None) -> str:
+    if not value:
+        return "/owner"
+    v = value.strip()
+    if (v == "/owner" or v.startswith("/owner?")) and not v.startswith("//") and "\\" not in v and "\r" not in v and "\n" not in v:
+        return v
+    return "/owner"
+
+
+def _render_login(error_msg: str | None = None, status_code: int = 200, next_url: str = "/owner") -> HTMLResponse:
     err_html = f"<p class='error'>{html.escape(error_msg, quote=True)}</p>" if error_msg else ""
+    safe_next = html.escape(_safe_owner_next(next_url), quote=True)
     body = (
         "<h1>EFER — Вход владельца</h1>"
         f"{err_html}"
         "<form method='post' action='/owner/login'>"
+        f"<input type='hidden' name='next' value='{safe_next}'>"
         "<p><label for='username'>Логин:</label><br>"
         "<input id='username' name='username' type='text' required autocomplete='username' style='width:24rem;'></p>"
         "<p><label for='password'>Пароль:</label><br>"
@@ -1933,6 +1944,7 @@ def _render_login(error_msg: str | None = None, status_code: int = 200) -> HTMLR
         "<details style='margin-top:1.5rem;'>"
         "<summary style='cursor:pointer;'>Войти по токену</summary>"
         "<form method='post' action='/owner/login' style='margin-top:.75rem;'>"
+        f"<input type='hidden' name='next' value='{safe_next}'>"
         "<p><label for='token'>Owner Web UI token:</label><br>"
         "<input id='token' name='token' type='password' required autocomplete='off' style='width:24rem;'></p>"
         "<button type='submit'>Войти по токену</button>"
@@ -2009,11 +2021,11 @@ async def owner_setup_submit(request: FastAPIRequest):
 
 
 @app.get("/owner/login", response_class=HTMLResponse)
-def owner_login_form():
+def owner_login_form(next: str | None = None):
     with transaction(readonly=True) as conn:
         if _active_owner_count(conn) == 0:
             return RedirectResponse(url="/owner/setup", status_code=303, headers=_owner_html_headers())
-    return _render_login()
+    return _render_login(next_url=_safe_owner_next(next))
 
 
 @app.post("/owner/login")
@@ -2022,17 +2034,18 @@ async def owner_login_submit(request: FastAPIRequest):
     token = form.get("token", "").strip()
     username = form.get("username", "").strip()
     password = form.get("password", "")
+    next_url = _safe_owner_next(form.get("next"))
 
     if token and not username:
         with transaction(readonly=True) as conn:
             principal = resolve_principal(conn, token)
         if principal is None or principal.kind != "human_owner" or principal.channel != "owner_web_ui":
-            return _render_login("Неверный или неавторизованный owner_web_ui токен.", status_code=403)
-        response = RedirectResponse(url="/owner", status_code=303, headers=_owner_html_headers())
+            return _render_login("Неверный или неавторизованный owner_web_ui токен.", status_code=403, next_url=next_url)
+        response = RedirectResponse(url=next_url, status_code=303, headers=_owner_html_headers())
         return _set_owner_session_cookie(response, token)
 
     if not username or not password:
-        return _render_login("Укажите логин и пароль.", status_code=403)
+        return _render_login("Укажите логин и пароль.", status_code=403, next_url=next_url)
 
     with transaction() as conn:
         row = conn.execute(
@@ -2045,10 +2058,10 @@ async def owner_login_submit(request: FastAPIRequest):
             (username,),
         ).fetchone()
         if not row or not verify_password(password, row["password_hash"]):
-            return _render_login("Неверный логин или пароль.", status_code=403)
+            return _render_login("Неверный логин или пароль.", status_code=403, next_url=next_url)
         session_token = _create_owner_web_session(conn, row["id"])
 
-    response = RedirectResponse(url="/owner", status_code=303, headers=_owner_html_headers())
+    response = RedirectResponse(url=next_url, status_code=303, headers=_owner_html_headers())
     return _set_owner_session_cookie(response, session_token)
 
 
@@ -2064,7 +2077,14 @@ def owner_dashboard(request: FastAPIRequest, project_id: UUID | None = None, ent
     with transaction(readonly=True) as conn:
         session = _resolve_owner_web_session(conn, request)
         if session is None:
-            return RedirectResponse(url="/owner/login", status_code=303, headers=_owner_html_headers())
+            q_parts: list[str] = []
+            if project_id is not None:
+                q_parts.append(f"project_id={quote(str(project_id), safe='')}")
+            if entity_id is not None:
+                q_parts.append(f"entity_id={quote(str(entity_id), safe='')}")
+            next_target = "/owner" + (f"?{'&'.join(q_parts)}" if q_parts else "")
+            login_url = f"/owner/login?next={quote(next_target, safe='')}" if q_parts else "/owner/login"
+            return RedirectResponse(url=login_url, status_code=303, headers=_owner_html_headers())
         session_token, principal = session
         projects = conn.execute("SELECT id, name FROM projects ORDER BY id").fetchall()
         csrf = csrf_token_for(session_token)
